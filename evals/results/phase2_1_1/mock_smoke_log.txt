@@ -1,0 +1,62 @@
+D|claude-code      technical-prompt-claude-code.zip   b01987742275c966  11 files  matches plan  
+D|codex            technical-prompt-codex.zip         e860c512813ecc54  11 files  matches plan  removed frontmatter field argument-hint
+E|claude-code      technical-prompt-claude-code.zip   bfee74db147de336  12 files  matches plan  
+E|codex            technical-prompt-codex.zip         181e30141cfe8881  12 files  matches plan  removed frontmatter field argument-hint
+records: /tmp/mk/work/keys/distributions.json
+20 runs prepared for claude-code (10 items x 2 candidates x 1 trials); manifest /tmp/mk/work/keys/manifest_smoke-cc.json
+20 runs prepared for codex (10 items x 2 candidates x 1 trials); manifest /tmp/mk/work/keys/manifest_smoke-cx.json
+{
+ "executed": 20,
+ "skipped_ok": 0,
+ "stopped": null,
+ "status_counts": {
+  "ok": 20
+ },
+ "preflight_problems": [],
+ "ledger": {
+  "host": "claude-code",
+  "billing": "subscription",
+  "limits": {
+   "total_usd": 12.0,
+   "per_run_usd": 0.5,
+   "total_runs": 25
+  },
+  "attempts_started": 20,
+  "spent_usd_conservative": 8.0,
+  "remaining_usd": 4.0,
+  "unknown_cost_attempts": 0,
+  "open_reservations": 0,
+  "entries_by_cost_kind": {
+   "estimated_usd_subscription_usage": 20
+  }
+ }
+}
+{
+ "executed": 20,
+ "skipped_ok": 0,
+ "stopped": null,
+ "status_counts": {
+  "ok": 20
+ },
+ "preflight_problems": [],
+ "ledger": {
+  "host": "codex",
+  "billing": "unknown",
+  "limits": {
+   "total_usd": null,
+   "per_run_usd": null,
+   "total_runs": 25
+  },
+  "attempts_started": 20,
+  "spent_usd_conservative": 0.0,
+  "remaining_usd": null,
+  "unknown_cost_attempts": 0,
+  "open_reservations": 0,
+  "entries_by_cost_kind": {
+   "not_reported_by_host": 20
+  }
+ }
+}
+graded 20 runs -> /tmp/mk/results/smoke-cc
+graded 20 runs -> /tmp/mk/results/smoke-cx
+976 files -> /tmp/mk/MOCK_smoke_evidence.zip (project copies left out; grades hold their diffs)

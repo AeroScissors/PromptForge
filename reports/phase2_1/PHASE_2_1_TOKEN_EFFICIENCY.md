@@ -1,5 +1,7 @@
 # Token efficiency
 
+> **Phase 2.1.1 correction.** The medians in this report are full-dataset descriptive statistics, each over its own cases (C 45, D 76, E 76), so they do not compare E with C. On the 45 cases all three completed: C 567, D 452, E 579 words; E is shorter than C on 28 of 45 (median paired difference -33 words). E's 59 read-only attempts are 58 completed and 1 incomplete (R-INT-03 trial 1, no project edit). See `reports/phase2_1_1/PHASE_2_1_1_STATISTICAL_CORRECTIONS.md`.
+
 Token counts are **estimates (bytes / 4)**; no tokenizer was available offline. Output tokens and
 per-run token usage were not recorded by the simulated runner, so reply length is measured in words.
 Data: `evals/results/phase2_1/token_sizes.json`, `main/all_rows.jsonl`.

@@ -191,9 +191,12 @@ def native_cases() -> dict:
     return cases
 
 
-def message_for(case: dict, cond_has_skill: bool, invoke_prefix: str = "/") -> str:
+def message_for(case: dict, cond_has_skill: bool, invoke_prefix: str = "/", command_first: bool = False) -> str:
     """The text sent as the user's message. Earlier turns travel as a quoted transcript, because neither
-    host's non-interactive mode can inject assistant turns; the report marks such runs multi_turn_mode=quoted."""
+    host's non-interactive mode can inject assistant turns; the report marks such runs multi_turn_mode=quoted.
+
+    command_first: Claude Code expands /skill-name only at the very start of a -p prompt, so when the final
+    turn is an explicit invocation it goes first and the earlier turns follow it (Phase 2.1.1 finding F14)."""
     turns = case["turns"]
     final = turns[-1]["text"]
     if cond_has_skill:
@@ -206,7 +209,11 @@ def message_for(case: dict, cond_has_skill: bool, invoke_prefix: str = "/") -> s
     for t in turns[:-1]:
         body = t["text"] if cond_has_skill else harness.strip_command(t["text"])
         parts.append(("Me earlier: " if t["role"] == "user" else "You earlier: ") + body)
-    return ("\n\n".join(parts) + "\n\n" + final) if parts else final
+    if not parts:
+        return final
+    if command_first and cond_has_skill and final.lstrip().startswith(invoke_prefix + "technical-prompt"):
+        return final + "\n\n(Our conversation before this message, for context:)\n\n" + "\n\n".join(parts)
+    return "\n\n".join(parts) + "\n\n" + final
 
 
 # --------------------------------------------------------------------------- setup and retry isolation
@@ -286,7 +293,7 @@ def _quick_permissions(meta: dict, case: dict, work: str, rid: str) -> dict:
 def batch(work: str, label: str, host: str, build_cmd, parse_output, pre: dict, *, execute_runs: bool,
           max_runs: int | None, max_consecutive_failures: int, timeout: int, retry_failed: bool,
           only: list[str] | None = None, mode: str = "package", run_mode: str = "behaviour",
-          invoke_prefix: str = "/", ledger: "budget.Ledger | None" = None, cost_observable: bool = False,
+          invoke_prefix: str = "/", command_first: bool = False, ledger: "budget.Ledger | None" = None, cost_observable: bool = False,
           host_caps_runs: bool = False, max_attempts: int = 2, requested_model: str | None = None) -> dict:
     """Prepare (install + baseline) every run of a label for this host, then execute them if asked.
 
@@ -377,7 +384,7 @@ def batch(work: str, label: str, host: str, build_cmd, parse_output, pre: dict, 
                     report["runs"].append({"run_id": rid, "status": "setup_failed", "note": "; ".join(drift)})
                     report["stopped"] = f"installed skill changed before {rid} started: {drift}"
                     break
-            message = message_for(case, bool(cond.get("skill")), invoke_prefix)
+            message = message_for(case, bool(cond.get("skill")), invoke_prefix, command_first)
             cmd, extra_env = build_cmd(run_dir, meta, cond, case, cap)
             if pre.get("path"):
                 cmd = [pre["path"]] + cmd[1:]

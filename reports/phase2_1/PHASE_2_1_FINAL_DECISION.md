@@ -1,5 +1,7 @@
 # Phase 2.1 final decision
 
+> **Phase 2.1.1 correction.** The medians in this report are full-dataset descriptive statistics, each over its own cases (C 45, D 76, E 76), so they do not compare E with C. On the 45 cases all three completed: C 567, D 452, E 579 words; E is shorter than C on 28 of 45 (median paired difference -33 words). E's 59 read-only attempts are 58 completed and 1 incomplete (R-INT-03 trial 1, no project edit). See `reports/phase2_1_1/PHASE_2_1_1_STATISTICAL_CORRECTIONS.md`.
+
 **Decision: freeze candidate E (skill folder at commit 55364ca6d6ac9c5cb7a89f409ba734e32681f2f2) for final independent validation.
 It is not production-ready.** It should next be tested natively in Claude Code and Codex, and only
 then against the two sealed holdouts, with Aero's approval.

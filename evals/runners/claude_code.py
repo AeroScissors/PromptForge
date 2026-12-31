@@ -57,7 +57,7 @@ def make_builder(pre, args):
 
     def build(run_dir, meta, cond, case, cap_usd=None):
         project, scratch = os.path.join(run_dir, "project"), os.path.join(run_dir, "scratch")
-        msg = native.message_for(case, bool(cond.get("skill")), "/")
+        msg = native.message_for(case, bool(cond.get("skill")), "/", command_first=True)
         tools, deny = allowed_tools(case, project, scratch, args.mode)
         fmt = "stream-json" if flags.get("stream_json") and flags.get("verbose") else "json"
         cmd = ["claude", "-p", msg, "--output-format", fmt]
@@ -135,7 +135,7 @@ def main(argv=None):
     rep = native.batch(a.work, a.label, "claude-code", make_builder(pre, a), parse_output, pre,
                        execute_runs=a.execute, max_runs=a.max_runs,
                        max_consecutive_failures=a.max_consecutive_failures, timeout=a.timeout,
-                       retry_failed=a.retry_failed, only=a.only, mode=a.install_mode, run_mode=a.mode, invoke_prefix="/",
+                       retry_failed=a.retry_failed, only=a.only, mode=a.install_mode, run_mode=a.mode, invoke_prefix="/", command_first=True,
                        ledger=ledger, cost_observable=True, host_caps_runs=bool(pre["flags"].get("budget")),
                        max_attempts=a.max_attempts, requested_model=a.model)
     print(json.dumps({k: rep[k] for k in ("executed", "skipped_ok", "stopped")} |

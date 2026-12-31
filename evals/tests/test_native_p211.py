@@ -476,6 +476,15 @@ class ClaudeActivationTests(unittest.TestCase):
         self.assertTrue(cc_act(cc(init=init))["host_lists_skill"])
         self.assertIsNone(cc_act(cc())["host_lists_skill"])
 
+    def test_multi_turn_explicit_command_goes_first_for_claude_code(self):
+        cases = native.native_cases()
+        msg = native.message_for(cases["SE-06"], True, "/", command_first=True)
+        self.assertTrue(msg.startswith("/technical-prompt"))
+        self.assertIn("Me earlier:", msg)
+        self.assertEqual(cc_act(cc(), message=msg)["invocation_mechanism"], "slash-command")
+        self.assertTrue(native.message_for(cases["SE-06"], True, "$").startswith("Me earlier:"))
+        self.assertNotIn("technical-prompt", native.message_for(cases["SE-06"], False, "/", command_first=True))
+
     def test_raw_evidence_is_kept(self):
         a = cc_act(cc(cc_skill("t1", "pdf")))
         self.assertEqual(a["skill_calls"][0]["tool_use_id"], "t1")

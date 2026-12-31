@@ -1,0 +1,37 @@
+# Phase 2.1.1 final verification (2026-12-31T18:59Z)
+branch commit at check: 8c46f14e2d296f29d36f1754108a139c39deed74
+
+## technical-prompt/ vs 55364ca
+(no output above = identical)
+
+## remote main
+8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514	refs/heads/main
+
+## five distributions rebuilt from 55364ca vs Phase 2.1 SHA256SUMS
+technical-prompt-claude-code.zip       bfee74db147de336  12 files  problems=0  
+technical-prompt-codex.zip             181e30141cfe8881  12 files  problems=0  removed frontmatter field argument-hint
+technical-prompt-claude-ai.zip         32789b224459ac18  11 files  problems=0  removed frontmatter field argument-hint; removed agents/ (Codex and ChatGPT metadata)
+technical-prompt-universal.zip         32789b224459ac18  11 files  problems=0  removed frontmatter field argument-hint; removed agents/ (Codex and ChatGPT metadata)
+technical-prompt.skill                 32789b224459ac18  11 files  problems=0  removed frontmatter field argument-hint; removed agents/ (Codex and ChatGPT metadata)
+reproducible: {'claude-code': True, 'codex': True, 'claude-ai': True, 'universal': True, 'skill': True}
+SHA256SUMS identical to evals/results/phase2_1/packaging/SHA256SUMS
+
+## native packages vs plan
+D|claude-code      b01987742275c966 ok
+D|codex            e860c512813ecc54 ok
+E|claude-code      bfee74db147de336 ok
+E|codex            181e30141cfe8881 ok
+technical-prompt/ equals 55364ca and every planned package rebuilds to its recorded hash
+
+## case configuration
+ok: 130 cases
+plan is current
+
+## unit tests
+Ran 194 tests in 8.757s
+OK
+same technical-prompt-codex.zip 181e30141cfe8881547a6ae0953b86489d8bdada74c17d152c6a77cc3a8ac002
+same technical-prompt-claude-code.zip bfee74db147de336dc5e6db18b5e224d0bd36f6716fb28c6f1294cc6c6c4792e
+same technical-prompt-claude-ai.zip 32789b224459ac18447bc00147e784484553b24737883f1ba2f6d3882e4f064f
+same technical-prompt.skill 32789b224459ac18447bc00147e784484553b24737883f1ba2f6d3882e4f064f
+same technical-prompt-universal.zip 32789b224459ac18447bc00147e784484553b24737883f1ba2f6d3882e4f064f
