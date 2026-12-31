@@ -46,7 +46,7 @@ Map meaning, whatever the spelling, language or fragment:
 
 Length follows what the result depends on, not a word count: complexity, the cost of a mistake, the evidence, the destination, the user's stated expertise and preferences, and whether an existing project changes (then name what must not change).
 
-- A simple, low-risk request: the finding in a few lines and a short prompt.
+- A simple, low-risk request: the finding in a few lines and a short prompt with the one or two checks that prove it.
 - A moderate one: the findings that change the result, then the prompt.
 - Complex or costly to get wrong (data and money, security, concurrency, migrations, a tuning change that moves behaviour the user relies on): every requirement the outcome depends on, the invariants to keep and how to prove each, however long that takes. The guide lists what to consider; include only what applies.
 
@@ -82,7 +82,7 @@ Before building one, read `references/preview.md` (where to build it, the offlin
 
 ## 6. Write the prompt
 
-The reader has only the prompt: give the goal, the context and evidence they need, requirements with concrete values, what must stay unchanged, optional items marked as such, how to verify, and the attachments that must travel with it. No secrets, personal details or "as above". Do not add features or raise version requirements: the receiver will build them. Fit the destination: a coding agent gets real paths, an order of work and existing commands, and is told to read the named files first and trust the code where it differs; an image or video generator gets scene, action and timing in its own style, with review checks outside the prompt; a person gets decisions, states and trade-offs.
+The reader has only the prompt: give the goal, the context and evidence they need, requirements with concrete values, what must stay unchanged, optional items marked as such, how to verify, and the attachments that must travel with it. No secrets, personal details or "as above". Keep the work to what was asked: do not add features, extra fixes or version requirements, because the receiver will build them. Other problems you noticed go in your notes or one optional line. Test with the project's existing setup; add or rewrite a test suite only when asked. Fit the destination: a coding agent gets real paths, an order of work and existing commands, and is told to read the named files first and trust the code where it differs; an image or video generator gets scene, action and timing in its own style, with review checks outside the prompt; a person gets decisions, states and trade-offs.
 
 Before sending, check it against what you actually read or ran:
 - Every path, line number, count, name, version, command and expected result; fix, remove or mark as an assumption what you cannot back. Never say a test ran or a value was measured unless it did.
