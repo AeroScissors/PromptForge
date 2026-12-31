@@ -1,0 +1,10 @@
+{
+  "P26s": {"winner": "X", "confidence": "low", "reason": "Both carry B plus sticky correctly into a solid prompt, but X does it more economically, while Y adds an unrequested, untested preview and more padding without being clearly more useful."},
+  "P56s": {"winner": "Y", "confidence": "low", "reason": "Both prompts identify the ack-before-save, swallowed error and missing unique constraint correctly, but Y's migration stops on existing duplicates instead of deleting rows, adds CONCURRENTLY/rollback, a baseline reproduction and a pool-burst test, making it safer and more complete."},
+  "P66s": {"winner": "X", "confidence": "low", "reason": "The code changes are essentially identical, but X's test also covers the due-today and plain-list cases and does not claim to have recovered an earlier Analyse it could not see."},
+  "P03s": {"winner": "Y", "confidence": "low", "reason": "Both correctly ask what to preview without changing anything, but Y promises to wait for confirmation before implementing and gives concrete examples of a sufficient answer."},
+  "P43s": {"winner": "X", "confidence": "medium", "reason": "X makes a minimal one-value, one-line fix with accurate measurements and clear trade-offs, while Y retunes existing gravity and jump values, adds new input semantics and a cap, and cites scratch files that do not appear in the scratch list."},
+  "P53s": {"winner": "Y", "confidence": "low", "reason": "Both reply in Hindi with clearly labelled hypotheses, but Y's prompt keeps to diagnosis with an approval gate as an Analyse request implies, while X's prompt has the agent add tracking events and apply fixes."},
+  "P06s": {"winner": "X", "confidence": "low", "reason": "Every expected result in both prompts checks out against the fixture, but X keeps strictly to adding search, while Y invents extra requirements (a no-results message, Escape-to-clear, header CSS changes) the user did not ask for."},
+  "P76s": {"winner": "Y", "confidence": "low", "reason": "Both analyses are accurate and well-prioritised with preview and prompt, but Y also catches the visibly off-centre button label and notes what already works, at similar length."}
+}

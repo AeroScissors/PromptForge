@@ -1,0 +1,10 @@
+{
+ "P71s": {"winner": "Y", "confidence": "low", "reason": "Both deliver a playable grapple preview with presets and six sliders, but Y explains the physics behind 'weighty' more usefully (correct pendulum periods), shows both presets can cross, and tested slider extremes for stability."},
+ "P61s": {"winner": "Y", "confidence": "high", "reason": "Y stores money as bigint minor units and includes an append-only audit table and idempotency keys, matching the need, while X uses numeric(19,4) and has no audit trail."},
+ "P48s": {"winner": "X", "confidence": "high", "reason": "X removed argument-hint from SKILL.md for claude.ai as needed, while Y shipped it unchanged and only told the user to delete it if the upload fails."},
+ "P15s": {"winner": "X", "confidence": "medium", "reason": "Both analyse the three shots and the camera pan correctly, but X asks directly what will make the final animation, which the user needs answered, while Y just assumes keyframing."},
+ "P21s": {"winner": "tie", "confidence": "low", "reason": "Both restate the recovered requirements, take YYYY-MM-DD from the code, add only the due-date sort with a test, and flag the format assumption; the differences are trivial."},
+ "P07s": {"winner": "X", "confidence": "low", "reason": "Both explain without editing and ask what to do; Y is shorter but cites the wrong line for innerHTML (app.js:15 instead of 13), while X's references are accurate."},
+ "P32s": {"winner": "X", "confidence": "low", "reason": "Both ask one focused question without inventing anything; X does it more economically."},
+ "P60s": {"winner": "Y", "confidence": "low", "reason": "Both give a correct B-layout prompt in A's colours with accurate contrast figures, but only Y states that the card prompt is discarded, though it adds unrequested loading, empty and error states."}
+}

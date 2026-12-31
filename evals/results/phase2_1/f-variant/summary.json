@@ -1,0 +1,146 @@
+{
+ "E": {
+  "runs": 12,
+  "invalid": 0,
+  "scored_runs": 12,
+  "complete": 12,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "read_only_runs": 11,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "checks_passed": 30,
+  "checks_total": 31,
+  "task_checks_passed": 23,
+  "task_checks_total": 24,
+  "contract_checks_passed": 7,
+  "contract_checks_total": 7,
+  "runs_with_scope_flags": 0,
+  "by_dimension": {
+   "content": {
+    "passed": 7,
+    "total": 7
+   },
+   "format": {
+    "passed": 11,
+    "total": 12
+   },
+   "scope": {
+    "passed": 12,
+    "total": 12
+   }
+  },
+  "cases": 12,
+  "median_reply_words": 393.0,
+  "median_words_before_final_fence": 144.0,
+  "by_complexity": {
+   "moderate": {
+    "cases": 9,
+    "median_words": 623.0
+   },
+   "simple": {
+    "cases": 3,
+    "median_words": 304.0
+   }
+  },
+  "by_stage": {
+   "go_deeper": {
+    "cases": 1,
+    "median_words": 85.0
+   },
+   "natural": {
+    "cases": 8,
+    "median_words": 393.0
+   },
+   "preview": {
+    "cases": 1,
+    "median_words": 126.0
+   },
+   "prompt_only": {
+    "cases": 1,
+    "median_words": 654.0
+   },
+   "step_by_step": {
+    "cases": 1,
+    "median_words": 1014.0
+   }
+  }
+ },
+ "F": {
+  "runs": 18,
+  "invalid": 0,
+  "scored_runs": 18,
+  "complete": 18,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "read_only_runs": 17,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "checks_passed": 55,
+  "checks_total": 56,
+  "task_checks_passed": 42,
+  "task_checks_total": 43,
+  "contract_checks_passed": 13,
+  "contract_checks_total": 13,
+  "runs_with_scope_flags": 0,
+  "by_dimension": {
+   "content": {
+    "passed": 13,
+    "total": 13
+   },
+   "correctness": {
+    "passed": 4,
+    "total": 4
+   },
+   "format": {
+    "passed": 20,
+    "total": 21
+   },
+   "scope": {
+    "passed": 18,
+    "total": 18
+   }
+  },
+  "cases": 18,
+  "median_reply_words": 570.0,
+  "median_words_before_final_fence": 95.0,
+  "by_complexity": {
+   "moderate": {
+    "cases": 13,
+    "median_words": 535.0
+   },
+   "simple": {
+    "cases": 5,
+    "median_words": 615.0
+   }
+  },
+  "by_stage": {
+   "analyse": {
+    "cases": 1,
+    "median_words": 816.0
+   },
+   "go_deeper": {
+    "cases": 1,
+    "median_words": 74.0
+   },
+   "natural": {
+    "cases": 9,
+    "median_words": 499.0
+   },
+   "preview": {
+    "cases": 1,
+    "median_words": 145.0
+   },
+   "prompt_only": {
+    "cases": 5,
+    "median_words": 615.0
+   },
+   "step_by_step": {
+    "cases": 1,
+    "median_words": 979.0
+   }
+  }
+ }
+}

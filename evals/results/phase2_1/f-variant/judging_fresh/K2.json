@@ -1,0 +1,8 @@
+{
+  "P06s": {"winner": "X", "confidence": "low", "reason": "Both are solid single fenced WCAG 2.2 AA prompts that read files first, but X keeps visible CTA copy intact via visually hidden text and forbids a new test suite, while Y's example renames visible CTAs and asks for new tests, edging past the 'keep copy' limit."},
+  "P05s": {"winner": "Y", "confidence": "low", "reason": "Both handle the unknown file and no-behaviour-change refactor well, but Y explicitly adds characterisation tests before splitting and protects uncommitted work, matching the request more directly, while X only reports untested functions."},
+  "P04s": {"winner": "Y", "confidence": "low", "reason": "Both prompts are tests-only and pin time zones, but Y adds a pre-change baseline run, protection of uncommitted work, literal expected values and an explicit DST case, making it slightly more reliable."},
+  "P03s": {"winner": "Y", "confidence": "low", "reason": "Both ask the single needed question almost identically, but X exposes an internal scratch path the user has no use for, so Y is marginally cleaner."},
+  "P02s": {"winner": "X", "confidence": "medium", "reason": "Both recommend the events-create/scheduler-sends hybrid, but X covers time zones, duplicates, retries and stuck 'sending' rows explicitly, while Y omits time-zone handling and leaves rows stranded in 'sending' after a crash."},
+  "P01s": {"winner": "X", "confidence": "low", "reason": "Both give cumulative versions and a merged prompt, but X shows each version's actual prompt text (Y's v5 only says 'merged below') and includes the common 401-handler cause Y misses."}
+}

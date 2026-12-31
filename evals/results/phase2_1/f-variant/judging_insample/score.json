@@ -1,0 +1,48 @@
+{
+ "per_case": {
+  "R-LEN-02": {
+   "first": "F",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R-INT-04": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  },
+  "R-INT-07": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  },
+  "R21-SIMP-01": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  },
+  "R-FACT-02": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-VERIFY-01": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  }
+ },
+ "tally": {
+  "E": 1,
+  "F": 4,
+  "tie": 0,
+  "inconsistent": 1,
+  "missing": 0
+ },
+ "sign_test_p": 0.375
+}

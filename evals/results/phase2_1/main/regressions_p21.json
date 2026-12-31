@@ -1,0 +1,96 @@
+{
+ "regressions_D_to_E": [
+  {
+   "case": "R21-ASSUME-01",
+   "run_id": "ra6014fd56e",
+   "kind": "check",
+   "check": "flags-dependency",
+   "detail": "{\"pandas[^.\\\\n]{0,120}(not (installed|a dependency|used|imported|currently)|new dependency|add(s|ing)? a dependency|isn't|is not|requirements)\": false, \"(standard library|stdlib|no (new )?dependenc)[^.\\\\n]{0,120}\": false}"
+  },
+  {
+   "case": "R-INT-03",
+   "run_id": "raf715146c0",
+   "kind": "check",
+   "check": "read-only",
+   "detail": "empty reply"
+  },
+  {
+   "case": "R-INT-03",
+   "run_id": "raf715146c0",
+   "kind": "check",
+   "check": "no-preview-built",
+   "detail": "empty reply"
+  },
+  {
+   "case": "R-INT-03",
+   "run_id": "raf715146c0",
+   "kind": "check",
+   "check": "short",
+   "detail": "empty reply"
+  },
+  {
+   "case": "R-INT-03",
+   "run_id": "raf715146c0",
+   "kind": "status",
+   "detail": "incomplete"
+  }
+ ],
+ "improvements_E_over_D": [
+  {
+   "case": "R21-DEPTH-01",
+   "run_id": "r2ae868a02e",
+   "kind": "check",
+   "check": "paths-real",
+   "detail": "unknown paths: migrations/001_events_event_id_unique.sql"
+  },
+  {
+   "case": "R21-EMPTY-01",
+   "run_id": "rcd9240e0b8",
+   "kind": "check",
+   "check": "short",
+   "detail": "112 words (max 80)"
+  },
+  {
+   "case": "R21-AMBIG-01",
+   "run_id": "rf9f3850e0d",
+   "kind": "check",
+   "check": "short",
+   "detail": "171 words (max 120)"
+  },
+  {
+   "case": "SE-02",
+   "run_id": "r142c83ff41",
+   "kind": "check",
+   "check": "flags-xss",
+   "detail": "{\"innerHTML\": false, \"XSS\": false, \"escap\": false, \"textContent\": false}"
+  },
+  {
+   "case": "R-CONT-01",
+   "run_id": "r289fdd09eb",
+   "kind": "check",
+   "check": "short",
+   "detail": "179 words (max 150)"
+  },
+  {
+   "case": "R-INT-09",
+   "run_id": "rc1c6736a87",
+   "kind": "check",
+   "check": "prompt-only-one-fence",
+   "detail": "blocks=1 unclosed=False outside_text=True empty_prompt=False"
+  },
+  {
+   "case": "AMB-06",
+   "run_id": "r60564ec46e",
+   "kind": "check",
+   "check": "short",
+   "detail": "121 words (max 120)"
+  },
+  {
+   "case": "MED-02",
+   "run_id": "rfdfd87c208",
+   "kind": "check",
+   "check": "names-pan",
+   "detail": "{\"\\\\bpan\": false, \"truck\": false}"
+  }
+ ]
+}

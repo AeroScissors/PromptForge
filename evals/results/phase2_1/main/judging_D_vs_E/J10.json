@@ -1,0 +1,6 @@
+{
+ "P73": {"winner": "X", "confidence": "medium", "reason": "X keeps the prompt to exactly a delete button with confirm and styling marked optional, while Y makes a confirm dialog, aria-labels and hover/focus styling required, which is more than the user asked for."},
+ "P74": {"winner": "Y", "confidence": "low", "reason": "Both read the request correctly and give accurate prompts, but Y keeps the fix to server.js with curl checks, while X widens the scope with an app-export refactor and a new test suite the user did not ask for."},
+ "P75": {"winner": "X", "confidence": "low", "reason": "Both made similar sound fixes without asking, but X's change is smaller and its claims are accurate, while Y also rewrote load() and the CLI and says test files are in a scratch folder that does not exist."},
+ "P76": {"winner": "X", "confidence": "low", "reason": "The analyses, previews and prompts are near equal, but X also catches the real 17 px off-centre button label (I checked it: label centre at x 533 against button centre at x 585), which Y misses."}
+}

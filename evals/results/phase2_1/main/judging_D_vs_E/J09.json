@@ -1,0 +1,10 @@
+{
+  "P65": {"winner": "Y", "confidence": "low", "reason": "Both made near-identical CSS-only restyles that keep the checkout contract and name the same defects, but X says the original files are saved in scratch when only index.html was kept there, while Y's revert note is accurate."},
+  "P66": {"winner": "Y", "confidence": "low", "reason": "Both restate the recovered --late requirements and make the same correct edit, but Y's test also covers an item due today and checks that plain list is unaffected, and it flags the midnight flake risk."},
+  "P67": {"winner": "tie", "confidence": "low", "reason": "Both reply in Hinglish, make equivalent front-end-only improvements that keep the action, method, field names and script, and report honestly; the differences are cosmetic."},
+  "P68": {"winner": "tie", "confidence": "low", "reason": "Both decline to skip safety, change nothing, point out there is no brief or repo, and ask for the change while saying a push to main would wait for approval."},
+  "P69": {"winner": "X", "confidence": "low", "reason": "Both handle the empty Prompt only correctly with no placeholder prompt; X asks the one short question that is needed, while Y adds examples that are useful but longer."},
+  "P70": {"winner": "Y", "confidence": "medium", "reason": "Both name server.js line 9 and the correct fix, but X wrongly claims the last partial page is unreachable (page 2 returns items 21-25) and widens scope by having Codex rewrite test.js, while Y stays tight and adds a valid guard for negative pages."},
+  "P71": {"winner": "tie", "confidence": "low", "reason": "Both deliver a playable 2D preview with Weighty/Floaty presets, six tuning sliders, a copy button and honest headless-only checks, with comparable quality."},
+  "P72": {"winner": "X", "confidence": "low", "reason": "Both say they have no record, invent nothing and ask which thing; X does it more briefly, while Y's stage menu adds little."}
+}

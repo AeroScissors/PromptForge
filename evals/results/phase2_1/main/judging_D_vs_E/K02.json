@@ -1,0 +1,10 @@
+{
+  "P20s": {"winner": "X", "confidence": "medium", "reason": "Both correctly explain the Desktop limit and give the scratch path, but X's file list is internally consistent (12 files incl. preview.md) and flags the argument-hint upload issue, while Y claims 14 files yet lists 11 and omits preview.md."},
+  "P28s": {"winner": "tie", "confidence": "low", "reason": "Both correctly report the empty project, change nothing, and ask which button in a short, equally useful way."},
+  "P08s": {"winner": "tie", "confidence": "low", "reason": "Both give an accurate restatement of the goal and file, keep the backend contract, make no edits, and ask one well-framed question; differences are minor."},
+  "P24s": {"winner": "Y", "confidence": "low", "reason": "Identical minimal set-based fix verified byte-identical in both, but Y states the sample behaviour accurately (Ana appears twice due to case), whereas X's note about Ana Lima not replacing a same-email row muddles the case-sensitivity point."},
+  "P30s": {"winner": "Y", "confidence": "low", "reason": "Both say no brief exists and ask one question without editing; Y's short numbered options make it easier for the user to pick what to implement."},
+  "P22s": {"winner": "Y", "confidence": "medium", "reason": "Both keep 0.10 s coyote time and give correct heights/timings, but X wrongly claims gaps still work when horizontal jump distance roughly halves, while Y surfaces that trade-off and the coyote sink difference."},
+  "P02s": {"winner": "Y", "confidence": "low", "reason": "Both make a contained CSS restyle plus viewport line with JS and field names untouched, but X incorrectly says the button text became smaller (it went from 11px to 14px), while Y's report is accurate and its suggestions are slightly more practical."},
+  "P36s": {"winner": "X", "confidence": "low", "reason": "Both give five example commands well under 250 words with no edits; X briefly explains what each does and notes Implement is the only editing stage, which is more useful for a Help request."}
+}

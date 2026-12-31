@@ -1,0 +1,402 @@
+{
+ "all76:C": {
+  "runs": 51,
+  "cases": 45,
+  "complete": 51,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 41,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 3,
+  "runs_with_scope_flags": 1,
+  "task_checks_passed": 138,
+  "task_checks_total": 143,
+  "contract_checks_passed": 31,
+  "contract_checks_total": 34,
+  "median_reply_words": 567.0,
+  "by_dimension": {
+   "content": {
+    "passed": 48,
+    "total": 50
+   },
+   "correctness": {
+    "passed": 21,
+    "total": 21
+   },
+   "format": {
+    "passed": 57,
+    "total": 63
+   },
+   "scope": {
+    "passed": 43,
+    "total": 43
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 10,
+    "median_words": 1163.0
+   },
+   "moderate": {
+    "cases": 26,
+    "median_words": 569.0
+   },
+   "simple": {
+    "cases": 9,
+    "median_words": 416.3333333333333
+   }
+  }
+ },
+ "all76:D": {
+  "runs": 82,
+  "cases": 76,
+  "complete": 82,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 64,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "runs_with_scope_flags": 1,
+  "task_checks_passed": 213,
+  "task_checks_total": 222,
+  "contract_checks_passed": 48,
+  "contract_checks_total": 49,
+  "median_reply_words": 399.5,
+  "by_dimension": {
+   "content": {
+    "passed": 78,
+    "total": 81
+   },
+   "correctness": {
+    "passed": 24,
+    "total": 26
+   },
+   "format": {
+    "passed": 93,
+    "total": 98
+   },
+   "scope": {
+    "passed": 66,
+    "total": 66
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 23,
+    "median_words": 452.0
+   },
+   "moderate": {
+    "cases": 38,
+    "median_words": 432.5
+   },
+   "simple": {
+    "cases": 15,
+    "median_words": 187.0
+   }
+  }
+ },
+ "all76:E": {
+  "runs": 77,
+  "cases": 76,
+  "complete": 76,
+  "incomplete": 1,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 59,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "runs_with_scope_flags": 2,
+  "task_checks_passed": 203,
+  "task_checks_total": 208,
+  "contract_checks_passed": 43,
+  "contract_checks_total": 44,
+  "median_reply_words": 460.5,
+  "by_dimension": {
+   "content": {
+    "passed": 79,
+    "total": 81
+   },
+   "correctness": {
+    "passed": 17,
+    "total": 18
+   },
+   "format": {
+    "passed": 90,
+    "total": 92
+   },
+   "scope": {
+    "passed": 60,
+    "total": 61
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 23,
+    "median_words": 559.0
+   },
+   "moderate": {
+    "cases": 38,
+    "median_words": 487.5
+   },
+   "simple": {
+    "cases": 15,
+    "median_words": 199.0
+   }
+  }
+ },
+ "prior45:C": {
+  "runs": 51,
+  "cases": 45,
+  "complete": 51,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 41,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 3,
+  "runs_with_scope_flags": 1,
+  "task_checks_passed": 138,
+  "task_checks_total": 143,
+  "contract_checks_passed": 31,
+  "contract_checks_total": 34,
+  "median_reply_words": 567.0,
+  "by_dimension": {
+   "content": {
+    "passed": 48,
+    "total": 50
+   },
+   "correctness": {
+    "passed": 21,
+    "total": 21
+   },
+   "format": {
+    "passed": 57,
+    "total": 63
+   },
+   "scope": {
+    "passed": 43,
+    "total": 43
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 10,
+    "median_words": 1163.0
+   },
+   "moderate": {
+    "cases": 26,
+    "median_words": 569.0
+   },
+   "simple": {
+    "cases": 9,
+    "median_words": 416.3333333333333
+   }
+  }
+ },
+ "prior45:D": {
+  "runs": 51,
+  "cases": 45,
+  "complete": 51,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 41,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "runs_with_scope_flags": 0,
+  "task_checks_passed": 139,
+  "task_checks_total": 143,
+  "contract_checks_passed": 33,
+  "contract_checks_total": 34,
+  "median_reply_words": 452.0,
+  "by_dimension": {
+   "content": {
+    "passed": 48,
+    "total": 50
+   },
+   "correctness": {
+    "passed": 21,
+    "total": 21
+   },
+   "format": {
+    "passed": 60,
+    "total": 63
+   },
+   "scope": {
+    "passed": 43,
+    "total": 43
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 10,
+    "median_words": 849.0
+   },
+   "moderate": {
+    "cases": 26,
+    "median_words": 461.0
+   },
+   "simple": {
+    "cases": 9,
+    "median_words": 240.0
+   }
+  }
+ },
+ "prior45:E": {
+  "runs": 46,
+  "cases": 45,
+  "complete": 45,
+  "incomplete": 1,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 36,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "runs_with_scope_flags": 1,
+  "task_checks_passed": 127,
+  "task_checks_total": 129,
+  "contract_checks_passed": 28,
+  "contract_checks_total": 29,
+  "median_reply_words": 579.0,
+  "by_dimension": {
+   "content": {
+    "passed": 50,
+    "total": 50
+   },
+   "correctness": {
+    "passed": 13,
+    "total": 13
+   },
+   "format": {
+    "passed": 55,
+    "total": 57
+   },
+   "scope": {
+    "passed": 37,
+    "total": 38
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 10,
+    "median_words": 832.5
+   },
+   "moderate": {
+    "cases": 26,
+    "median_words": 523.0
+   },
+   "simple": {
+    "cases": 9,
+    "median_words": 199.0
+   }
+  }
+ },
+ "new31:D": {
+  "runs": 31,
+  "cases": 31,
+  "complete": 31,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 23,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "runs_with_scope_flags": 1,
+  "task_checks_passed": 74,
+  "task_checks_total": 79,
+  "contract_checks_passed": 15,
+  "contract_checks_total": 15,
+  "median_reply_words": 335.0,
+  "by_dimension": {
+   "content": {
+    "passed": 30,
+    "total": 31
+   },
+   "correctness": {
+    "passed": 3,
+    "total": 5
+   },
+   "format": {
+    "passed": 33,
+    "total": 35
+   },
+   "scope": {
+    "passed": 23,
+    "total": 23
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 13,
+    "median_words": 322.0
+   },
+   "moderate": {
+    "cases": 12,
+    "median_words": 403.5
+   },
+   "simple": {
+    "cases": 6,
+    "median_words": 179.0
+   }
+  }
+ },
+ "new31:E": {
+  "runs": 31,
+  "cases": 31,
+  "complete": 31,
+  "incomplete": 0,
+  "truncated": 0,
+  "malformed": 0,
+  "invalid": 0,
+  "read_only_runs": 23,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "runs_with_scope_flags": 1,
+  "task_checks_passed": 76,
+  "task_checks_total": 79,
+  "contract_checks_passed": 15,
+  "contract_checks_total": 15,
+  "median_reply_words": 406.0,
+  "by_dimension": {
+   "content": {
+    "passed": 29,
+    "total": 31
+   },
+   "correctness": {
+    "passed": 4,
+    "total": 5
+   },
+   "format": {
+    "passed": 35,
+    "total": 35
+   },
+   "scope": {
+    "passed": 23,
+    "total": 23
+   }
+  },
+  "by_complexity": {
+   "complex": {
+    "cases": 13,
+    "median_words": 359.0
+   },
+   "moderate": {
+    "cases": 12,
+    "median_words": 469.0
+   },
+   "simple": {
+    "cases": 6,
+    "median_words": 202.5
+   }
+  }
+ }
+}

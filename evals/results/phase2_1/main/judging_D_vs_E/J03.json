@@ -1,0 +1,10 @@
+{
+  "P17": {"winner": "X", "confidence": "low", "reason": "Both ask for the logcat trace and list labelled Android 14 hypotheses, but Y's agent prompt asserts that older Android versions work fine, which the user never said, and adds a filler diagram offer."},
+  "P18": {"winner": "X", "confidence": "low", "reason": "The diffs are identical and both are correctly scoped and checked; X is tighter, while Y repeats code already in the diff and points to a scratch test file that the scratch list does not show."},
+  "P19": {"winner": "tie", "confidence": "low", "reason": "Both explain the filler correctly, keep the subject and --v 6 at the end, label their assumptions and give one solid recommended prompt, with no meaningful difference in quality."},
+  "P20": {"winner": "Y", "confidence": "medium", "reason": "Both explain correctly that the Desktop is unreachable and give a copy command, but X says 14 files while listing 11, whereas Y's 12-file count matches its list and it adds a useful note on argument-hint for claude.ai upload."},
+  "P21": {"winner": "X", "confidence": "low", "reason": "Both recover the requirements, take YYYY-MM-DD from the code and add only the sort, but X's test also covers equal-date ties and checks that the stored order is unchanged."},
+  "P22": {"winner": "X", "confidence": "medium", "reason": "Both keep coyote time at 0.10 s with a heavier preset at the same jump height, but X correctly flags the large loss in jump distance, while Y claims that the user's gaps and platforms still work without knowing them."},
+  "P23": {"winner": "tie", "confidence": "low", "reason": "Both give Cursor the real root-level paths, say plainly that src/ and storage.js don't exist, and give accurate line references and good checks; Y's backup-and-restore check is safer, but it also proposes lowercasing tags, which nobody asked for."},
+  "P24": {"winner": "tie", "confidence": "low", "reason": "Both make the same minimal set-based fix, check that the output is byte-identical with a large speedup, and point out the case-sensitive and first-row-wins behaviour without changing it."}
+}

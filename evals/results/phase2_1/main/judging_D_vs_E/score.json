@@ -1,0 +1,468 @@
+{
+ "per_case": {
+  "DBG-03": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-INF-01": {
+   "first": "tie",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "CMD-04": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "MT-01": {
+   "first": "E",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R-INT-05": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "R-FACT-01": {
+   "first": "tie",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "AMB-01": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "R-INT-03": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "R-INT-01": {
+   "first": "tie",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "MOB-01": {
+   "first": "E",
+   "swapped": "tie",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R21-AMBIG-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-MT-01": {
+   "first": "E",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R21-ASSUME-01": {
+   "first": "E",
+   "swapped": "tie",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R-LEN-02": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "MED-02": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "R-INT-08": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "MOB-03": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-INT-06": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "MED-01": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "CMD-09": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-CTX-01": {
+   "first": "E",
+   "swapped": "tie",
+   "consistent": false,
+   "result": "tie"
+  },
+  "GAME-10": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-PATH-01": {
+   "first": "tie",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "SE-12": {
+   "first": "tie",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R21-MALF-01": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "MT-04": {
+   "first": "D",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R21-PREV-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "UI-04": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "DBG-09": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "R-CONT-01": {
+   "first": "E",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "SE-02": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "AMB-02": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-TRANS-02": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "ARCH-07": {
+   "first": "tie",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "SE-13": {
+   "first": "D",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "UI-09": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "SE-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-TRANS-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-PREV-04": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "ARCH-03": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "DBG-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-SIMP-01": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "GAME-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "UI-10": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "UI-12": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-INT-07": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "R21-SCOPE-01": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "R21-PKG-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "EDGE-02": {
+   "first": "E",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R-INT-02": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "R-INT-09": {
+   "first": "D",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "MED-08": {
+   "first": "tie",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "EDGE-09": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-LEN-01": {
+   "first": "tie",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R-PREV-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-DEPTH-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-FACT-03": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-LEN-03": {
+   "first": "E",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R-PREV-03": {
+   "first": "E",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "MT-08": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "ARCH-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "DBG-05": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R21-VERIFY-01": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "R-HELP-01": {
+   "first": "tie",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "UI-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "MT-03": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "AMB-03": {
+   "first": "tie",
+   "swapped": "D",
+   "consistent": false,
+   "result": "tie"
+  },
+  "EDGE-03": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "R21-EMPTY-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-FACT-02": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "R-PREV-02": {
+   "first": "tie",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  },
+  "AMB-06": {
+   "first": "E",
+   "swapped": "tie",
+   "consistent": false,
+   "result": "tie"
+  },
+  "R21-ADD-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "R-INT-04": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "AMB-10": {
+   "first": "D",
+   "swapped": "D",
+   "consistent": true,
+   "result": "D"
+  },
+  "MM-01": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  }
+ },
+ "tally": {
+  "D": 14,
+  "E": 31,
+  "tie": 7,
+  "inconsistent": 24,
+  "missing": 0
+ },
+ "sign_test_p": 0.016094360031274846
+}

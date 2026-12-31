@@ -1,0 +1,8 @@
+{
+  "P06s": {"winner": "Y", "confidence": "low", "reason": "Both give correct before/after curl outputs from a fresh seeded server, but Y stays within the requested pagination fix, while X also requires a new regression test and changes how negative pages behave."},
+  "P05s": {"winner": "X", "confidence": "medium", "reason": "Both name server.js line 9 correctly, but Y's reproduction step wrongly says page=1 returns [] with 15 todos (it returns ids 11-15), which would mislead the agent; X has only a minor overstatement."},
+  "P04s": {"winner": "Y", "confidence": "low", "reason": "Both keep every requirement at accurate word counts, but Y is more economical and adds no wording the user did not ask for, while X adds 'plain, unmarked' and buries the prompt under a list and a preview offer."},
+  "P03s": {"winner": "X", "confidence": "medium", "reason": "Both give a correct no-edit prompt, but X keeps the window.name bug out of scope as something to report, while Y tells the agent to fix it, which widens the change beyond the save-result fix."},
+  "P02s": {"winner": "X", "confidence": "low", "reason": "Both cover the four analysed bugs accurately, but X keeps server.js's structure and adds fewer extras, while Y also has the app exported for tests and proposes new PATCH type validation."},
+  "P01s": {"winner": "Y", "confidence": "low", "reason": "Both reach the same correct code-based finding and are similarly long, but Y's prompt is CSS-only with HTML and JS left untouched, while X's prompt also edits the HTML."}
+}

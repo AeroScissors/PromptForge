@@ -1,0 +1,84 @@
+{
+ "per_case": {
+  "SE-11": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "ARCH-09": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "CMD-05": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  },
+  "SE-05": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "SE-08": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "UI-05": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  },
+  "GAME-06": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  },
+  "UI-14": {
+   "first": "tie",
+   "swapped": "tie",
+   "consistent": true,
+   "result": "tie"
+  },
+  "DBG-08": {
+   "first": "F",
+   "swapped": "F",
+   "consistent": true,
+   "result": "F"
+  },
+  "EDGE-08": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "MED-06": {
+   "first": "E",
+   "swapped": "E",
+   "consistent": true,
+   "result": "E"
+  },
+  "MT-09": {
+   "first": "tie",
+   "swapped": "E",
+   "consistent": false,
+   "result": "tie"
+  }
+ },
+ "tally": {
+  "E": 6,
+  "F": 4,
+  "tie": 1,
+  "inconsistent": 1,
+  "missing": 0
+ },
+ "sign_test_p": 0.75390625
+}

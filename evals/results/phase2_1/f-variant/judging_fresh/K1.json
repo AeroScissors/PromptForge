@@ -1,0 +1,8 @@
+{
+  "P12s": {"winner": "X", "confidence": "low", "reason": "Both make the same correct code change and continue without redoing the helper, but X's test also confirms plain list still shows every item and X checked that the new tests fail against the old code."},
+  "P11s": {"winner": "Y", "confidence": "low", "reason": "Both correctly say FLUX has no negative prompt and rewrite the street as empty at dawn; Y does it more economically with a tighter prompt and a clear list of changes."},
+  "P10s": {"winner": "X", "confidence": "low", "reason": "Both give a single coherent agent prompt, but X maps scores to levels more consistently and adds that the meter must never call a password the form rejects Strong."},
+  "P09s": {"winner": "Y", "confidence": "medium", "reason": "Both ask for the query and EXPLAIN ANALYZE and list likely index causes, but Y also gives a ready-to-fill prompt plus N+1 and lock causes, which better matches what the user needs."},
+  "P08s": {"winner": "tie", "confidence": "medium", "reason": "Both correctly compute 4.48:1, mark it as just failing AA for normal text, suggest #767676 at 4.54:1 and respect the no-preview limit, with essentially identical content."},
+  "P07s": {"winner": "Y", "confidence": "low", "reason": "Both ask where the code is and offer behaviour options, but Y covers telegraphing (wind-up) and group flanking as readable behaviours and avoids exposing an internal path."}
+}

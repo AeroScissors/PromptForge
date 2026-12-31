@@ -1,0 +1,8 @@
+{
+  "P01": {"winner": "Y", "confidence": "low", "reason": "Both give the original wording, cumulative versions and a merged prompt with no project changes, but Y makes each step visibly cumulative and gives a sharper four-case verification, with only a stray line about previews as noise."},
+  "P02": {"winner": "Y", "confidence": "medium", "reason": "Both recommend the same hybrid design, but Y explicitly covers time zones, unique keys against duplicates, stuck 'sending' rows and re-checks at send time, which X largely omits."},
+  "P03": {"winner": "X", "confidence": "low", "reason": "Both correctly ask the one question needed, and X does it slightly more cleanly without exposing an internal folder path."},
+  "P04": {"winner": "X", "confidence": "low", "reason": "Both prompts are strong and nearly equivalent; X adds a baseline run before changes, protection of uncommitted work and literal expected values, which slightly better guard 'without changing behaviour'."},
+  "P05": {"winner": "X", "confidence": "low", "reason": "Both are sound refactor prompts; X explicitly requires characterisation tests before the split and stays more compact, while Y is more thorough on mock paths but only optionally pins behaviour with tests."},
+  "P06": {"winner": "Y", "confidence": "low", "reason": "Both are single fenced prompts that read files first and cover contrast, keyboard, focus and target size; Y is somewhat more complete and precise (label-in-name, focus contrast, large-text thresholds, per-requirement status report)."}
+}

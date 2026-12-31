@@ -1,0 +1,8 @@
+{
+  "P07": {"winner": "X", "confidence": "low", "reason": "Both correctly stop on an empty folder and ask, but X's options include telegraphed attacks and group flanking, the readable behaviours that make an enemy feel smarter, and it doesn't expose an internal run path."},
+  "P08": {"winner": "tie", "confidence": "low", "reason": "Both give the correct 4.48:1, the same accurate AA/AAA table and the #767676 fix with no preview; Y shows the arithmetic, X is slightly tighter, and neither is clearly better."},
+  "P09": {"winner": "X", "confidence": "medium", "reason": "Both ask for the query, database and EXPLAIN ANALYZE with sound index hypotheses, but X also gives a ready-to-fill prompt with verification steps, which is closer to what the user needs."},
+  "P10": {"winner": "Y", "confidence": "low", "reason": "Both deliver one solid agent prompt; Y adds useful guards (the meter must agree with existing password rules, check against the username/email, never rate repeats as Good, keep existing describedby ids) at similar length."},
+  "P11": {"winner": "X", "confidence": "low", "reason": "Both correctly explain that FLUX has no negative prompt and rewrite the emptiness positively; X does it more economically, while Y piles on extra assumed details and next-step offers."},
+  "P12": {"winner": "tie", "confidence": "low", "reason": "Code changes are identical and correct and both continue without redoing the helper; Y's tests are slightly stronger, but its claim of a scratch-copy check isn't backed by any listed scratch file, so it evens out."}
+}

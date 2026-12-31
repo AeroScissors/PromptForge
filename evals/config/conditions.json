@@ -20,7 +20,13 @@
   },
   "E": {
    "label": "phase 2.1 candidate",
-   "ref": "WORKTREE"
+   "ref": "55364ca6d6ac9c5cb7a89f409ba734e32681f2f2",
+   "note": "skill folder frozen at 55364ca; later commits change evals, docs and packaging only"
+  },
+  "F": {
+   "label": "rejected scope/size variant",
+   "ref": "b29ae62",
+   "note": "lost 4-6 to E on 12 fresh cases; reverted"
   }
  }
 }

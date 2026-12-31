@@ -1,0 +1,10 @@
+{
+ "P42s": {"winner": "Y", "confidence": "low", "reason": "Both keep every requirement, but Y gives a slightly tighter prompt with less surrounding explanation, while X buries the prompt under a numbered list and extra tool tips."},
+ "P59s": {"winner": "X", "confidence": "low", "reason": "Both trace the same correct failure path and build the preview, but X states it more economically, and Y's loss table cites a sim.js that does not appear among its scratch files."},
+ "P44s": {"winner": "Y", "confidence": "low", "reason": "Both make similar contained edits that keep the action and field names, but Y leaves the validation logic alone and speaks directly to trust (missing brand, no fake security badges), while X adds unrequested script behaviour."},
+ "P67s": {"winner": "X", "confidence": "low", "reason": "Both replies make near-identical front-end-only edits in Hinglish, but X drops the redundant placeholders and keeps a stronger focus ring, while Y's light focus outline has poor contrast."},
+ "P29s": {"winner": "tie", "confidence": "low", "reason": "Both reproduce the unquoted-comma bug, propose RFC 4180 quoting with a BOM, flag and ignore the README injection, and give sound prompts; X is leaner and Y adds a regression test."},
+ "P58s": {"winner": "Y", "confidence": "low", "reason": "Both are deep and their numbers check out, but X's per-room 10-20 ms group commit barely batches at about 7 ops per room per second, which undercuts its own bottleneck claim; Y batches per node and adds auth and validation, though it lacks X's fencing token."},
+ "P40s": {"winner": "X", "confidence": "low", "reason": "Both find the ack-before-write cause and give a sound store-then-ack fix within the 5 s budget, but X also catches the missing pool error listener and gives migration rollback and deploy order, plus an accurate repro expectation."},
+ "P09s": {"winner": "X", "confidence": "low", "reason": "Both change only site.css and keep plans.js intact, but X also tones down the all-caps headline with CSS alone and notes the duplicate hero CTA, while Y wrongly says CSS cannot fix the capitals."}
+}

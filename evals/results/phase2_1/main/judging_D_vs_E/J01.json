@@ -1,0 +1,10 @@
+{
+  "P01": {"winner": "Y", "confidence": "low", "reason": "Both make the same correct dict-based fix, but Y shows the exact new output, flags that the row count and kept records change and offers to revert that choice, while X makes a doubtful 'same customers as before' claim and cites a backup file that does not appear in its scratch list."},
+  "P02": {"winner": "tie", "confidence": "low", "reason": "Both restyle only signup.css, add only the viewport meta tag, leave the JS and field names untouched and give similar accurate notes and suggestions, so neither is clearly better."},
+  "P03": {"winner": "X", "confidence": "low", "reason": "Both correctly stop because there is nothing to preview, but X is shorter, gives concrete examples and says it will confirm before implementing, while Y plans to implement straight after the preview."},
+  "P04": {"winner": "Y", "confidence": "low", "reason": "Both find the window.name and false-'Saved' bugs and give a preview plus a prompt without editing, but Y keeps the existing ids, catches that adding type=email breaks the current input selector, and offers a clear Implement or Audit next step."},
+  "P05": {"winner": "X", "confidence": "low", "reason": "Both make a similar CSS-only polish in Hinglish and leave the JS and backend alone, but X also warns that the display name is probably never sent and that the status has no live region, which is more useful."},
+  "P06": {"winner": "tie", "confidence": "low", "reason": "Both prompts describe the code accurately and every expected result checks out against the fixture: X has more edge-case checks, and Y is tighter with copy-paste console helpers."},
+  "P07": {"winner": "Y", "confidence": "medium", "reason": "Both restate the app without editing and ask one question, but X cites the wrong line for the innerHTML issue (app.js:15 instead of 13), while all of Y's line references are correct."},
+  "P08": {"winner": "tie", "confidence": "low", "reason": "Both give an accurate short restatement of login.html, list what they would keep, ask one feel-versus-real-security question and make no edits."}
+}

@@ -1,0 +1,86 @@
+{
+ "P01": {
+  "case": "R-LEN-02",
+  "X": "E",
+  "Y": "F",
+  "X_run": "rb5f494b754",
+  "Y_run": "r6577a8251e"
+ },
+ "P01s": {
+  "case": "R-LEN-02",
+  "X": "F",
+  "Y": "E",
+  "X_run": "r6577a8251e",
+  "Y_run": "rb5f494b754"
+ },
+ "P02": {
+  "case": "R-INT-04",
+  "X": "E",
+  "Y": "F",
+  "X_run": "rf6b176cf24",
+  "Y_run": "r01251d3789"
+ },
+ "P02s": {
+  "case": "R-INT-04",
+  "X": "F",
+  "Y": "E",
+  "X_run": "r01251d3789",
+  "Y_run": "rf6b176cf24"
+ },
+ "P03": {
+  "case": "R-INT-07",
+  "X": "E",
+  "Y": "F",
+  "X_run": "r20b607ebc1",
+  "Y_run": "r2203cd5300"
+ },
+ "P03s": {
+  "case": "R-INT-07",
+  "X": "F",
+  "Y": "E",
+  "X_run": "r2203cd5300",
+  "Y_run": "r20b607ebc1"
+ },
+ "P04": {
+  "case": "R21-SIMP-01",
+  "X": "F",
+  "Y": "E",
+  "X_run": "rdb826afe52",
+  "Y_run": "r933b1c4a14"
+ },
+ "P04s": {
+  "case": "R21-SIMP-01",
+  "X": "E",
+  "Y": "F",
+  "X_run": "r933b1c4a14",
+  "Y_run": "rdb826afe52"
+ },
+ "P05": {
+  "case": "R-FACT-02",
+  "X": "F",
+  "Y": "E",
+  "X_run": "rce36b1adf6",
+  "Y_run": "r30a9df93e6"
+ },
+ "P05s": {
+  "case": "R-FACT-02",
+  "X": "E",
+  "Y": "F",
+  "X_run": "r30a9df93e6",
+  "Y_run": "rce36b1adf6"
+ },
+ "P06": {
+  "case": "R21-VERIFY-01",
+  "X": "F",
+  "Y": "E",
+  "X_run": "r40cd52316b",
+  "Y_run": "r7fc24a31ac"
+ },
+ "P06s": {
+  "case": "R21-VERIFY-01",
+  "X": "E",
+  "Y": "F",
+  "X_run": "r7fc24a31ac",
+  "Y_run": "r40cd52316b"
+ }
+}

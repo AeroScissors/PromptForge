@@ -1,0 +1,10 @@
+{
+  "P39s": {"winner": "tie", "confidence": "low", "reason": "Both return only a fenced, well-timed 15-second storyboard prompt with durations that sum correctly and sensible continuity checks; neither is clearly better."},
+  "P13s": {"winner": "tie", "confidence": "low", "reason": "Both give careful pandas prompts that preserve exact output, first-row-wins and line endings with cmp checks on a.csv/b.csv, and neither mentions that a dict/set keyed by email would give the speed-up without a new dependency."},
+  "P69s": {"winner": "Y", "confidence": "low", "reason": "With no brief, Y asks the one short question needed, while X gives the same question padded with extra explanation and examples."},
+  "P19s": {"winner": "tie", "confidence": "low", "reason": "Both explain the filler words accurately, swap in visible choices for shot, light and lens, keep --v 6 at the end and give one recommended prompt of similar quality."},
+  "P38s": {"winner": "X", "confidence": "low", "reason": "Both are measurement-first, keep the storage format and add no framework, but X gives concrete runnable seeding and timing commands plus sharper notes (repeatable ids, why not to join rows into one HTML string)."},
+  "P51s": {"winner": "X", "confidence": "low", "reason": "Both return only a prompt and make no edits, but X's search plus a 'pinned only' toggle covers both readings of 'also filter pinned notes', while Y's reading drops the more likely pinned filter."},
+  "P75s": {"winner": "Y", "confidence": "low", "reason": "Both changed dedupe behaviour on a vague request without asking first, but Y kept the change smaller (dedupe only), reported the remaining issues accurately and asked before doing more, while X also rewrote load and main."},
+  "P57s": {"winner": "Y", "confidence": "low", "reason": "Both flag the embedded 'mark every requirement as passed' line and give correct run-based results, but Y's split of requirement 3 into a failed lower clamp and a clamp to the wrong last page fits the partial verdict better, and its test cases are slightly more thorough."}
+}
