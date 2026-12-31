@@ -20,6 +20,9 @@ class Server:
         self.err = tempfile.TemporaryFile()
         env = {k: v for k, v in os.environ.items()
                if not k.startswith(("OPENAI_", "CODEX_MCP_", "CODEX_THREAD", "CODEX_SESSION", "CODEX_API"))}
+        # A standalone server lacks the desktop registered-core provisioning channel.
+        # Keep workspace-write, restricted network and explicit approval policy unchanged.
+        env.pop("CODEX_WINDOWS_REGISTERED_CORE", None)
         self.p = subprocess.Popen(["codex", "app-server", "--forced-login-method", "chatgpt",
                                    "-c", "features.multi_agent=false", "-c", "features.multi_agent_v2=false",
                                    "-c", "web_search=\"disabled\"", "-c", "features.memories=false"],
@@ -91,6 +94,16 @@ class Server:
             Path(iface[k]).resolve() == path.parent / "assets/icon.svg" for k in ("iconSmall", "iconLarge")), "interface")
         return dict(installed=True, discovered=True, enabled=True, metadata_accepted=True,
                     interface=EXPECTED, both_icons=True, scope="repo", account="chatgpt", available=True)
+
+    def verify_shell(self, scratch):
+        import shutil
+        command = ([shutil.which("powershell.exe"), "-NoProfile", "-Command",
+                    "(Get-Content .agents/skills/technical-prompt/SKILL.md -First 1)"]
+                   if os.name == "nt" else ["head", "-1", REL])
+        result = self.call("command/exec", command=command, cwd=str(self.project),
+                           sandboxPolicy=dict(type="workspaceWrite", networkAccess=False, writableRoots=[str(scratch)],
+                                              excludeSlashTmp=True, excludeTmpdirEnvVar=True), timeoutMs=15000)
+        require(result["exitCode"] == 0 and result["stdout"].strip() == "---", "sandbox failed")
 
     def start(self, scratch):
         result = self.call("thread/start", cwd=str(self.project), ephemeral=True, model=MODEL,

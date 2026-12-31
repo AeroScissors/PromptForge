@@ -452,7 +452,11 @@ def batch(work: str, label: str, host: str, build_cmd, parse_output, pre: dict, 
 
 
 def common_args(ap):
-    ap.add_argument("--work", required=True)
+    def legacy_work(path):
+        if os.path.exists(os.path.join(path, "manifest.json")) and os.path.exists(os.path.join(path, "keys", "manifest_paired-g1.json")):
+            raise ValueError("Paired evaluation is managed by comparison.py only")
+        return path
+    ap.add_argument("--work", required=True, type=legacy_work)
     ap.add_argument("--label", required=True)
     ap.add_argument("--execute", action="store_true", help="actually start the host (uses your allowance)")
     ap.add_argument("--max-runs", type=int, default=None, help="runs this invocation may start")

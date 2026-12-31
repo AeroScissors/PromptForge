@@ -838,7 +838,10 @@ class CommandLineTests(Base):
         self.assertEqual(native_eval.main(["prepare", "--work", work, "--host", "codex", "--suite", "smoke", "--label", "s"]), 0)
         self.assertEqual(native_eval.main(["prepare", "--work", work, "--host", "codex", "--suite", "smoke", "--label", "s"]), 1)
         self.set_plan(*["ok"] * 20)
-        rc = native_eval.main(["run", "--work", work, "--host", "codex", "--label", "s", "--execute", "--max-total-runs", "25"])
+        with self.assertRaises(SystemExit):
+            native_eval.main(["run", "--work", work, "--host", "codex", "--label", "s", "--execute", "--max-total-runs", "25"])
+        # Exercise the low-level mock transport separately from the wrapper's approval gate.
+        rc = codex.main(["--work", work, "--label", "s", "--execute", "--max-total-runs", "25"])
         rep = harness.load_json(os.path.join(work, "native_codex_s_report.json"))
         self.assertEqual(rep["executed"], 20, rep.get("stopped"))
         res = os.path.join(self.tmp, "res")

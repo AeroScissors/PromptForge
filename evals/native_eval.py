@@ -148,6 +148,13 @@ def cmd_prepare(a):
 
 
 def cmd_run(a, rest):
+    if "--execute" in rest and not (a.pilot or a.after_pilot):
+        keys = os.path.join(a.work, "keys")
+        manifest = harness.load_json(os.path.join(keys, f"manifest_{a.label}.json"))
+        if len(manifest) == 2 * len(load_plan()["smoke_suite"]):
+            ids = {harness.load_json(os.path.join(keys, m["run_id"] + ".json"))["case"] for m in manifest}
+            if ids == {i["id"] for i in load_plan()["smoke_suite"]}:
+                raise SystemExit("Full smoke execution needs a pilot and an independent continuation review")
     if a.pilot or a.after_pilot:
         # The pilot is one of the 20 planned runs. Never start the whole suite
         # because a selector was empty or a pilot failed to finish.

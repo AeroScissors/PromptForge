@@ -173,7 +173,9 @@ def attempt(w, row, ledger):
     entry = None
     try:
         inv = server.inspect()
+        server.verify_shell(scratch)
         info = server.start(scratch)
+        info["shell_preflight"] = True
         require(ledger.can_start(cost_observable=False, host_caps_runs=False)[0], "budget")
         started = time.monotonic()
         entry = ledger.reserve(rid, 1, None, False)
