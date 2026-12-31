@@ -1,0 +1,5 @@
+:root { --bg: #fafafa; --fg: #222; --accent: #3b6cf6; }
+body { font-family: Arial, sans-serif; background: var(--bg); color: var(--fg); margin: 0; }
+header { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #ccc; }
+#list li { padding: 8px 12px; border-bottom: 1px solid #eee; }
+#list li.pinned { background: #fff7d6; }

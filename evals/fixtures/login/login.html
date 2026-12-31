@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Login</title>
+<style>body{font-family:Arial;background:#ddd} .box{width:300px;margin:80px auto;background:#fff;padding:10px} input{width:95%;margin:4px 0} .err{color:red;font-size:10px}</style></head>
+<body><div class="box"><h3>login</h3>
+<form id="f" action="/auth/login" method="post">
+<input name="username" placeholder="username"><input name="password" type="password" placeholder="password">
+<div class="err" id="e"></div><button>login</button></form></div>
+<script>document.getElementById('f').onsubmit=function(ev){if(!this.username.value){ev.preventDefault();document.getElementById('e').innerText='enter username';}}</script>
+</body></html>

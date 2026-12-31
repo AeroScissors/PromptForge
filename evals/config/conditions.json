@@ -1,0 +1,9 @@
+{
+ "note": "Conditions for every comparison. A has no skill. B, C are frozen git commits. D is the Phase 2 candidate: WORKTREE during development, a commit hash once frozen.",
+ "conditions": {
+  "A": {"label": "no skill", "ref": null},
+  "B": {"label": "original skill", "ref": "d120ad90c4b415f68a16450140f4a7e42690ed4e"},
+  "C": {"label": "production baseline", "ref": "8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514"},
+  "D": {"label": "phase 2 candidate", "ref": "WORKTREE"}
+ }
+}
