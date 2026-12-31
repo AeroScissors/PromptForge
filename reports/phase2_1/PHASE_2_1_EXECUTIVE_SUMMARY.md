@@ -3,9 +3,9 @@
 Repository AeroScissors/PromptForge, branch `phase2/eval-and-fixes`. `main` is unchanged at
 8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514. Nothing was merged, released, uploaded or installed.
 
-**Candidate E is frozen at skill commit 55364cad (the `technical-prompt/` folder has not changed
+**Candidate E is frozen at skill commit 55364ca6d6ac9c5cb7a89f409ba734e32681f2f2 (the `technical-prompt/` folder has not changed
 since).** Later commits on the branch change only the evaluation harness, tests, packaging,
-results and reports. The branch head is named in the archives' `MANIFEST.txt`.
+results and reports. The branch head at hand-over is 24190ac or later; the exact commit is in the Source archive's `MANIFEST.txt`.
 
 ## What was done
 1. **Grader corrected.** The six defects in the independent review (P2.1-01 to 06) were each

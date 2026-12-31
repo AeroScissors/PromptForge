@@ -5,8 +5,8 @@ was not allowed to use. Each step says what it would show and what would stop it
 
 ## Before any run
 1. Use a disposable VM or container with no personal skills installed.
-2. Check out the branch at the frozen candidate and confirm `technical-prompt/` equals 55364cad:
-   `git diff --stat 55364cad -- technical-prompt` prints nothing.
+2. Check out the branch at the frozen candidate and confirm `technical-prompt/` equals 55364ca:
+   `git diff --stat 55364ca -- technical-prompt` prints nothing.
 3. `python3 -m unittest discover -s evals/tests` passes.
 4. `python3 evals/tools/build_packages.py dist --check-reproducible` prints the SHA-256 values in
    `DISTRIBUTION_MANIFEST.json`.

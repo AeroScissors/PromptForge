@@ -2,8 +2,8 @@
 
 ## Where things are
 - Repository AeroScissors/PromptForge, branch `phase2/eval-and-fixes`. `main` 8cd25ce is untouched.
-- Candidate E: `technical-prompt/` at 55364cad; unchanged at the branch head
-  (`git diff --stat 55364cad HEAD -- technical-prompt` is empty).
+- Candidate E: `technical-prompt/` at 55364ca; unchanged at the branch head
+  (`git diff --stat 55364ca HEAD -- technical-prompt` is empty).
 - References kept: original d120ad9, production 8cd25ce, Phase 2 candidate 6a8a1fc.
 - Every commit is by AeroScissors with no co-author or AI attribution lines.
 

@@ -1,6 +1,6 @@
 # Phase 2.1 final decision
 
-**Decision: freeze candidate E (skill folder at commit 55364cad) for final independent validation.
+**Decision: freeze candidate E (skill folder at commit 55364ca6d6ac9c5cb7a89f409ba734e32681f2f2) for final independent validation.
 It is not production-ready.** It should next be tested natively in Claude Code and Codex, and only
 then against the two sealed holdouts, with Aero's approval.
 
@@ -67,7 +67,7 @@ status and stop rules against real failures; then D vs E on the 76 cases and, wi
 holdouts. Details in PHASE_2_1_NATIVE_VALIDATION_PLAN.md.
 
 ## 11. Is the candidate ready to be frozen for final independent validation?
-Yes, as a candidate for validation, not as a release. It is frozen at 55364cad; nothing in
+Yes, as a candidate for validation, not as a release. It is frozen at 55364ca; nothing in
 `technical-prompt/` changed after that commit.
 
 ## Trade-offs

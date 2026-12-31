@@ -43,7 +43,7 @@ sorted entries.
 - All five: 0 problems. Note on Claude Code and Codex: `agents/openai.yaml` has `policy.products`,
   which the Codex documentation does not list; kept, unverified.
 - Reproducible: built twice in separate folders from the working tree, and once more from a clean
-  `git archive` export of 55364cad: identical SHA-256 for all five.
+  `git archive` export of 55364ca: identical SHA-256 for all five.
 - skill-creator `quick_validate.py` (the validator available in this environment): Codex,
   Claude.ai, universal and `.skill` "Skill is valid!"; Claude Code rejected with "Unexpected
   key(s) in SKILL.md frontmatter: argument-hint". That is expected: that package is for Claude
