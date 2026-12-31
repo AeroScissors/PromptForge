@@ -14,7 +14,7 @@ python evals/native_eval.py plan-check
 python -m unittest discover -v -s evals/tests
 ```
 
-Compare conditions.json byte for byte. For each target, compare the actual archive digest with the SHA-256 in that record. The corrected standalone folder is sources/G3/technical-prompt under the build output. The five installable archives are in G3. D-meta and E-meta change only agents/openai.yaml. G uses E-meta with a revised Help row. G2 adds actual host prefixes. G3 adds a project-inspection clause to Prompt only. The files under evals/native/phase2f1 are build inputs and historical regression fixtures. Never install that directory.
+Compare conditions.json byte for byte. For each target, compare the actual archive digest with the SHA-256 in that record. The corrected standalone folder is sources/G4/technical-prompt under the build output. The five installable archives are in G4. D-meta and E-meta change only agents/openai.yaml. G uses E-meta with a revised Help row. G2 adds actual host prefixes. G3 adds a project-inspection clause to Prompt only. G4 adds disposable test data, state tracing and explicit resets. The files under evals/native/phase2f1 are build inputs and historical regression fixtures. Never install that directory.
 
 For offline POSIX mocks use a disposable Ubuntu environment with a PATH containing Python and Git and no real model CLIs. The portable suite skips history and repository-report checks. In a repository, use verify-frozen for the historical E root. In a portable kit use kit-check. Test generated metadata using the following local inventory command with Codex available. This command sends initialize, initialized and skills/list only.
 
@@ -22,11 +22,11 @@ For offline POSIX mocks use a disposable Ubuntu environment with a PATH containi
 python evals/tools/inventory_2f1.py ../build-one ../inventory.json
 ```
 
-The parser regression expects frozen D and E to reproduce the known api rejection on the tested CLI. Reassess that expectation if a future version accepts the value. For preview checks use BROWSER_TEST.md with the built G3 assets directory. Test only known local samples.
+The parser regression expects frozen D and E to reproduce the known api rejection on the tested CLI. Reassess that expectation if a future version accepts the value. For preview checks use BROWSER_TEST.md with the built G4 assets directory. Test only known local samples.
 
 ## Future project installation after approval
 
-1. Choose a platform archive from the G3 folder. Verify its SHA-256. Extract to a separate staging directory.
+1. Choose a platform archive from the G4 folder. Verify its SHA-256. Extract to a separate staging directory.
 2. For Codex, place the single technical-prompt folder under a disposable project's .agents/skills. Confirm the resulting file is .agents/skills/technical-prompt/SKILL.md. For Claude Code use .claude/skills instead. Check for conflicting copies first and preserve existing user files.
 3. Refresh the host inventory. For Codex verify the interface name, both resolved icons, default prompt and exact project path. An inventory hit alone cannot prove activation.
 4. Remove only the disposable installation after the review. Do not replace an existing skill without an explicit migration decision.
@@ -61,4 +61,4 @@ Only Implement edits a project. A contained ordinary change request can select I
 
 The comparison runner uses a separate local ledger with 20 total attempts. The reviewed G and G2 attempts share that ledger. Do not rerun a spent campaign. An interrupted reservation counts. A missing or stale receipt, bad grade, workspace drift or missing metadata blocks continuation. The optional acceptance flag records a deliberate decision to evaluate behaviour despite unverified injection. No extra credit is assigned for an input echo.
 
-Host support outside the recorded configuration, natural selection and native G3 behaviour still require independent testing. No licence has been selected. No release has been published.
+Host support outside the recorded configuration, natural selection and native G4 behaviour still require independent testing. No licence has been selected. No release has been published.

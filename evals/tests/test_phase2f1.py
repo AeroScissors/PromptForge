@@ -149,6 +149,15 @@ class Validation(unittest.TestCase):
         self.assertIn(b"Exactly one fenced prompt", delta)
         self.assertNotIn(b"settings.css", delta)
 
+    def test_g4_verification_delta(self):
+        old = (OVERLAY / "G3.md").read_bytes().splitlines()
+        new = (OVERLAY / "G4.md").read_bytes().splitlines()
+        self.assertEqual(len(old), len(new))
+        line, = [b for a, b in zip(old, new) if a != b]
+        for term in (b"before replacing", b"previous step", b"sort order", b"Reset explicitly"):
+            self.assertIn(term, line)
+        self.assertNotIn(b"localStorage", line)
+
     def test_pairs(self):
         pairs = comparison.schedule()
         self.assertEqual(len(pairs), 20)
