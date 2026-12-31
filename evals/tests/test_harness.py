@@ -109,6 +109,11 @@ class GraderFalsePositiveTests(unittest.TestCase):
         ctx = {"permissions": {"edited": False}, "previews": [], "command_checks": {}, "before": {"app.js": {"lines": 1}}}
         self.assertTrue(check(c, "Plain JS, no package.json, edit app.js.", ctx)["pass"])
 
+    def test_method_call_is_not_a_path(self):
+        c = {"type": "paths_exist", "scope": "reply"}
+        ctx = {"permissions": {"edited": False}, "previews": [], "command_checks": {}, "before": {"server.js": {"lines": 1}}}
+        self.assertTrue(check(c, "In server.js the handler calls res.json(todo).", ctx)["pass"])
+
     def test_question_anywhere_counts(self):
         c = {"type": "asks_question"}
         self.assertTrue(check(c, "What should I make better? Point me at a file.")["pass"])

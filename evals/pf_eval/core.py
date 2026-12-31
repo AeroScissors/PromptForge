@@ -345,7 +345,7 @@ def run_check(check: dict, reply: str, shape: dict, ctx: dict) -> dict:
         base_known = {os.path.basename(k) for k in known}
         allow = set(check.get("allow_new", []))
         bad = []
-        for m in re.finditer(r"(?<![\w/.-])((?:[\w-]+/)*[\w-]+\.(?:js|mjs|ts|tsx|jsx|html|css|py|json|md|sql|yaml|yml|sh))\b", text):
+        for m in re.finditer(r"(?<![\w/.-])((?:[\w-]+/)*[\w-]+\.(?:js|mjs|ts|tsx|jsx|html|css|py|json|md|sql|yaml|yml|sh))\b(?!\s*\()", text):
             name = m.group(1)
             if name in known or os.path.basename(name) in base_known or name in allow or os.path.basename(name) in allow:
                 continue

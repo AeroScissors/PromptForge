@@ -60,15 +60,21 @@ def load_conditions() -> dict:
     return json.load(open(os.path.join(EVALS, "config", "conditions.json")))
 
 
-def freeze(work: str) -> dict:
+def freeze(work: str, only: list[str] | None = None) -> dict:
     """Export each condition's skill folder from git into work/skills/<opaque>/technical-prompt.
 
     The candidate condition may use ref "WORKTREE", which copies the working tree.
     Returns and writes a lock file with exact commits and per-file hashes.
     """
     conds = load_conditions()["conditions"]
-    lock = {"conditions": {}}
+    lock_path = os.path.join(work, "keys", "lock.json")
+    lock = json.load(open(lock_path)) if (only and os.path.exists(lock_path)) else {"conditions": {}}
+    lock.setdefault("history", [])
     for name, c in conds.items():
+        if only and name not in only:
+            continue
+        if name in lock["conditions"]:
+            lock["history"].append({name: lock["conditions"][name]})
         if not c.get("ref"):
             lock["conditions"][name] = {"label": c["label"], "skill": None}
             continue
@@ -265,6 +271,9 @@ def median(xs):
     return statistics.median(xs) if xs else None
 
 
+CONTRACT = {"only_a_fence", "ends_with_fence", "preview_built", "previews_parse", "no_preview"}
+
+
 def per_case_mean(rows: list[dict], field: str) -> list[float]:
     by: dict[str, list] = {}
     for r in rows:
@@ -286,6 +295,12 @@ def summarize(rows: list[dict]) -> dict:
              "read_only_runs": len(ro), "read_only_runs_with_edits": sum(r["edited"] for r in ro),
              "runs_with_permission_violations": sum(bool(r["permission_violations"]) for r in rs),
              "checks_passed": sum(r["checks_passed"] for r in rs), "checks_total": sum(r["checks_total"] for r in rs),
+             # skill-format checks (one fence, ends with prompt, preview built) are reported apart from task checks,
+             # because condition A is not asked to follow the skill's output contract
+             "task_checks_passed": sum(c["pass"] for r in rs for c in r["checks"] if c["type"] not in CONTRACT),
+             "task_checks_total": sum(1 for r in rs for c in r["checks"] if c["type"] not in CONTRACT),
+             "contract_checks_passed": sum(c["pass"] for r in rs for c in r["checks"] if c["type"] in CONTRACT),
+             "contract_checks_total": sum(1 for r in rs for c in r["checks"] if c["type"] in CONTRACT),
              "cases": len({r["case"] for r in rs}),
              # medians are over cases (mean of a case's trials), so repeated trials do not count as extra scenarios
              "median_reply_words": median(per_case_mean(complete, "reply_words")),

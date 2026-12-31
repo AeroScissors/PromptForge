@@ -31,7 +31,7 @@ CASE_FILES = sorted(glob.glob(os.path.join(harness.EVALS, "cases", "*.jsonl")))
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("freeze"); s.add_argument("--work", required=True)
+    s = sub.add_parser("freeze"); s.add_argument("--work", required=True); s.add_argument("--only", nargs="*")
     s = sub.add_parser("prepare"); s.add_argument("--work", required=True); s.add_argument("--plan", required=True)
     s.add_argument("--label", default="run"); s.add_argument("--seed", type=int, default=0)
     s.add_argument("--cases", nargs="*", default=CASE_FILES)
@@ -52,9 +52,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     if a.cmd == "freeze":
-        lock = harness.freeze(a.work)
+        lock = harness.freeze(a.work, a.only)
         for k, v in lock["conditions"].items():
-            print(k, v["label"], v.get("commit"), "dirty" if v.get("worktree_dirty") else "")
+            print(k, v["label"], v.get("commit"), "dirty" if v.get("worktree_dirty") else "", v.get("skill"))
     elif a.cmd == "prepare":
         cases = harness.load_cases(a.cases)
         plan = json.load(open(a.plan))
