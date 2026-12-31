@@ -1,0 +1,224 @@
+{
+ "source_rows": 251,
+ "full_dataset_descriptive": {
+  "A": {
+   "cases": 33,
+   "median_words": 425.0,
+   "rounds": [
+    "base"
+   ]
+  },
+  "B": {
+   "cases": 8,
+   "median_words": 646.5,
+   "rounds": [
+    "base"
+   ]
+  },
+  "C": {
+   "cases": 45,
+   "median_words": 567.0,
+   "rounds": [
+    "base"
+   ]
+  },
+  "D": {
+   "cases": 76,
+   "median_words": 399.5,
+   "rounds": [
+    "cand",
+    "main21"
+   ]
+  },
+  "E": {
+   "cases": 76,
+   "median_words": 460.5,
+   "rounds": [
+    "abl21",
+    "main21",
+    "retry21"
+   ]
+  }
+ },
+ "matched_C_D_E": {
+  "cases": 45,
+  "case_ids": [
+   "AMB-02",
+   "AMB-03",
+   "AMB-06",
+   "ARCH-01",
+   "DBG-01",
+   "DBG-05",
+   "DBG-09",
+   "EDGE-09",
+   "GAME-01",
+   "MED-01",
+   "MED-02",
+   "MM-01",
+   "MOB-01",
+   "MT-04",
+   "MT-08",
+   "R-CONT-01",
+   "R-FACT-01",
+   "R-FACT-02",
+   "R-FACT-03",
+   "R-HELP-01",
+   "R-INT-01",
+   "R-INT-02",
+   "R-INT-03",
+   "R-INT-04",
+   "R-INT-05",
+   "R-INT-06",
+   "R-INT-07",
+   "R-INT-08",
+   "R-INT-09",
+   "R-LEN-01",
+   "R-LEN-02",
+   "R-LEN-03",
+   "R-PREV-01",
+   "R-PREV-02",
+   "R-PREV-03",
+   "R-PREV-04",
+   "R-TRANS-01",
+   "R-TRANS-02",
+   "SE-01",
+   "SE-02",
+   "SE-12",
+   "UI-01",
+   "UI-04",
+   "UI-09",
+   "UI-12"
+  ],
+  "median_words": {
+   "C": 567.0,
+   "D": 452.0,
+   "E": 579.0
+  },
+  "E_vs_C": {
+   "cases": 45,
+   "median_a": 567.0,
+   "median_b": 579.0,
+   "median_paired_difference_words": -33.0,
+   "median_ratio": 0.929,
+   "b_shorter": 28,
+   "b_longer": 17,
+   "unchanged": 0
+  },
+  "E_vs_D": {
+   "cases": 45,
+   "median_a": 452.0,
+   "median_b": 579.0,
+   "median_paired_difference_words": 32.7,
+   "median_ratio": 1.048,
+   "b_shorter": 17,
+   "b_longer": 27,
+   "unchanged": 1
+  },
+  "D_vs_C": {
+   "cases": 45,
+   "median_a": 567.0,
+   "median_b": 452.0,
+   "median_paired_difference_words": -77.0,
+   "median_ratio": 0.886,
+   "b_shorter": 33,
+   "b_longer": 12,
+   "unchanged": 0
+  }
+ },
+ "matched_by_complexity": {
+  "simple": {
+   "cases": 9,
+   "median_words": {
+    "C": 416.3,
+    "D": 240.0,
+    "E": 199.0
+   },
+   "E_shorter_than_C": 7
+  },
+  "moderate": {
+   "cases": 26,
+   "median_words": {
+    "C": 569.0,
+    "D": 461.0,
+    "E": 523.0
+   },
+   "E_shorter_than_C": 16
+  },
+  "complex": {
+   "cases": 10,
+   "median_words": {
+    "C": 1163.0,
+    "D": 849.0,
+    "E": 832.5
+   },
+   "E_shorter_than_C": 5
+  }
+ },
+ "E_vs_D_all_shared_cases": {
+  "cases": 76,
+  "median_a": 399.5,
+  "median_b": 460.5,
+  "median_paired_difference_words": 36.5,
+  "median_ratio": 1.095,
+  "b_shorter": 25,
+  "b_longer": 50,
+  "unchanged": 1
+ },
+ "attempt_accounting": {
+  "C": {
+   "attempts": 51,
+   "completed": 51,
+   "failed_or_incomplete": 0,
+   "cases_with_a_failed_attempt": [],
+   "successful_retries": 0
+  },
+  "D": {
+   "attempts": 82,
+   "completed": 82,
+   "failed_or_incomplete": 0,
+   "cases_with_a_failed_attempt": [],
+   "successful_retries": 0
+  },
+  "E": {
+   "attempts": 77,
+   "completed": 76,
+   "failed_or_incomplete": 1,
+   "cases_with_a_failed_attempt": [
+    "R-INT-03"
+   ],
+   "successful_retries": 1
+  }
+ },
+ "read_only_accounting": {
+  "C": {
+   "attempts": 41,
+   "completed": 41,
+   "incomplete": [],
+   "attempts_with_project_edits": 0
+  },
+  "D": {
+   "attempts": 64,
+   "completed": 64,
+   "incomplete": [],
+   "attempts_with_project_edits": 0
+  },
+  "E": {
+   "attempts": 59,
+   "completed": 58,
+   "incomplete": [
+    {
+     "case": "R-INT-03",
+     "trial": 1,
+     "status": "incomplete",
+     "edited": false
+    }
+   ],
+   "attempts_with_project_edits": 0
+  }
+ },
+ "caveats": [
+  "C, A, B and D 'cand' rows come from the Phase 2 round and were regraded with the Phase 2.1 grader; E and D 'main21' rows come from the Phase 2.1 round. Same simulated host, different rounds.",
+  "All rows are simulated runs (an agent following TASK.md), not native Claude Code or Codex runs.",
+  "Length is reply words. It is not a quality measure and says nothing about technical depth."
+ ]
+}

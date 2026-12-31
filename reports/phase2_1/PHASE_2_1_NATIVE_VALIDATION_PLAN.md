@@ -1,5 +1,11 @@
 # Native validation plan (not run)
 
+> **Superseded in Phase 2.1.1.** The authoritative plan is now generated from the datasets:
+> `evals/native/native_plan.json` and `evals/native/NATIVE_PLAN.md` (`evals/tools/build_native_plan.py`).
+> Correction: Stage 4 below originally said "the 50-query dev activation set"; the development activation
+> file holds **100 queries** (50 should load the skill, 50 should not). The runners described here also
+> installed the source folder rather than each host's package; see `reports/phase2_1_1/`.
+
 Nothing below has been run. It needs Aero's Claude Code and Codex allowances, which this phase
 was not allowed to use. Each step says what it would show and what would stop it.
 
@@ -29,7 +35,7 @@ then the same blind, swapped judging. Compare with the simulated result; report 
 invocation, `agents/openai.yaml` accepted, implicit invocation policy honoured.
 
 ## Stage 4: activation (dev only)
-The 50-query dev activation set, natively, D vs E. Only automatic loading is measured here.
+The 100-query development activation set (corrected from "50"), natively, D vs E. Only automatic loading is measured here.
 
 ## Stage 5: holdouts (only with Aero's approval)
 The sealed 38-case benchmark holdout and the sealed 54-query activation holdout, once, on the

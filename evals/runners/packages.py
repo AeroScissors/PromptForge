@@ -84,22 +84,35 @@ def resolve(ref: str) -> str:
     return r.stdout.strip()
 
 
-def build_distribution(ref: str, host: str, out_dir: str, candidate: str | None = None) -> dict:
-    """Build, validate and record one host's package of the skill at ref. Returns the record."""
+def _copy_source(source_dir: str, dest_root: str) -> str:
+    out = os.path.join(dest_root, bp.SKILL_NAME)
+    shutil.copytree(source_dir, out, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
+    return out
+
+
+def build_distribution(ref: str | None, host: str, out_dir: str, candidate: str | None = None,
+                       source_dir: str | None = None, commit: str | None = None) -> dict:
+    """Build, validate and record one host's package of the skill at ref. Returns the record.
+
+    Without git (the portable Native Test Kit), pass source_dir (the candidate's exported skill folder) and
+    the commit it was exported from; the builder is deterministic, so the package is byte-identical."""
     if host not in HOST_TARGET:
         raise DistributionError(f"unknown host {host}")
     target = HOST_TARGET[host]
-    commit = resolve(ref)
+    if source_dir is None:
+        commit = resolve(ref)
+    elif not commit:
+        raise DistributionError("source_dir needs the commit it was exported from")
     os.makedirs(out_dir, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         src_root = os.path.join(tmp, "src")
         os.makedirs(src_root)
-        src = bp.export(commit, src_root)
+        src = bp.export(commit, src_root) if source_dir is None else _copy_source(source_dir, src_root)
         source_manifest = tree_manifest(src)
         source_skill = open(os.path.join(src, "SKILL.md"), encoding="utf-8").read()
         build_root = os.path.join(tmp, "build")
         os.makedirs(build_root)
-        sd = bp.export(commit, build_root)
+        sd = bp.export(commit, build_root) if source_dir is None else _copy_source(source_dir, build_root)
         log = bp.transform(sd, target)
         built_manifest = tree_manifest(sd)
         dest = os.path.join(out_dir, bp.TARGETS[target]["file"])
@@ -113,7 +126,7 @@ def build_distribution(ref: str, host: str, out_dir: str, candidate: str | None 
         problems.append("archive contents differ from the transformed tree")
     preservation = instruction_preservation(source_manifest, source_skill, runtime, dest, log)
     problems += preservation["problems"]
-    rec = {"candidate": candidate, "ref": ref, "commit": commit, "host": host, "target": target,
+    rec = {"candidate": candidate, "ref": ref or commit, "commit": commit, "source": "git" if source_dir is None else "kit source folder", "host": host, "target": target,
            "file": os.path.basename(dest), "path": os.path.abspath(dest), "sha256": sha, "bytes": os.path.getsize(dest),
            "install_dir": INSTALL_DIRS[host], "runtime_manifest": runtime, "runtime_manifest_sha256": manifest_hash(runtime),
            "source_manifest_sha256": manifest_hash(source_manifest), "transformations": log,
@@ -216,17 +229,21 @@ def verify_installed(record: dict, project: str, host: str) -> list[str]:
     return problems
 
 
-def build_all(work: str, lock: dict, hosts: list[str], candidates: list[str] | None = None) -> dict:
+def build_all(work: str, lock: dict, hosts: list[str], candidates: list[str] | None = None, from_kit: bool = False) -> dict:
     """Build every (candidate, host) package for the lock's git-pinned conditions and write
     work/keys/distributions.json. A condition without a skill (A) gets no package."""
     out = {}
     for name, cond in sorted(lock["conditions"].items()):
         if candidates and name not in candidates:
             continue
-        if not cond.get("commit") or cond.get("ref") in (None, "WORKTREE"):
+        if not cond.get("commit") or cond.get("ref") == "WORKTREE" or not cond.get("skill"):
             continue
         for host in hosts:
-            rec = build_distribution(cond["commit"], host, os.path.join(work, "dist", name, host), candidate=name)
+            if from_kit:
+                rec = build_distribution(None, host, os.path.join(work, "dist", name, host), candidate=name,
+                                         source_dir=cond["skill"], commit=cond["commit"])
+            else:
+                rec = build_distribution(cond["commit"], host, os.path.join(work, "dist", name, host), candidate=name)
             out[f"{name}|{host}"] = rec
     path = os.path.join(work, "keys", "distributions.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

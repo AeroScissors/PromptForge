@@ -29,6 +29,12 @@ E = "55364ca6d6ac9c5cb7a89f409ba734e32681f2f2"
 D = "6a8a1fca7cee843fdc634407088d6c8422695ec2"
 C = "8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514"
 PHASE21_SUMS = os.path.join(harness.EVALS, "results", "phase2_1", "packaging", "SHA256SUMS")
+# Inside the portable Native Test Kit there is no git history: tests that export the candidates from
+# their commits are skipped there (the kit's own `native_eval.py kit-check` covers the shipped packages).
+import subprocess as _sp  # noqa: E402
+HAS_GIT = _sp.run(["git", "-C", os.path.dirname(harness.EVALS), "cat-file", "-e", E + "^{commit}"],
+                  capture_output=True).returncode == 0
+needs_git = unittest.skipUnless(HAS_GIT, "needs the repository's git history (not shipped in the kit)")
 
 EXTRA_MODES = r'''
 open(os.environ["MOCK_PLAN"] + ".args", "a").write(json.dumps(args) + "\n")
@@ -76,6 +82,7 @@ class Base(tr.RunnerBase):
 
 # =========================================================================== section 3: packages
 
+@needs_git
 class PackageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -192,6 +199,7 @@ class PackageTests(unittest.TestCase):
             packages.install_distribution(rec, self.project(), "codex")
 
 
+@needs_git
 class PackageModeBatchTests(Base):
     def setUp(self):
         super().setUp()
@@ -721,3 +729,79 @@ class IsolationTests(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# =========================================================================== sections 9 and 10: plan and command line
+
+import native_eval  # noqa: E402
+import build_native_plan  # noqa: E402
+
+
+@needs_git
+class PlanTests(unittest.TestCase):
+    def test_plan_is_current_and_matches_datasets(self):
+        self.assertEqual(build_native_plan.main(["--check"]), 0)
+        plan = json.load(open(build_native_plan.os.path.join(build_native_plan.OUT_DIR, "native_plan.json")))
+        act = harness.load_jsonl(os.path.join(harness.EVALS, "activation", "dev.jsonl"))
+        self.assertEqual(plan["datasets"]["activation_dev"]["queries"], len(act) == 100 and 100)
+        self.assertEqual(len(plan["activation_positive"]) + len(plan["activation_negative"]), 100)
+        cases = harness.load_cases(native._case_files())
+        self.assertEqual(plan["datasets"]["cases_total"], len(cases))
+        known = set(cases) | {q["id"] for q in act}
+        for st in plan["stages"]:
+            self.assertTrue(set(st["ids"]) <= known, st["name"])
+            self.assertEqual(st["runs_per_host"], len(st["ids"]) * len(plan["candidates"]) * st["trials"])
+        self.assertEqual(len(plan["smoke_suite"]), 10)
+        self.assertEqual(plan["packages"]["E|codex"]["sha256"],
+                         dict(reversed(l.split()) for l in open(PHASE21_SUMS) if l.strip())["technical-prompt-codex.zip"])
+        self.assertFalse(any("holdout" in f for f in plan["datasets"]["cases"]))
+
+    def test_documentation_states_the_dataset_counts(self):
+        repo = os.path.dirname(harness.EVALS)
+        for rel in ("reports/phase2_1_1/PHASE_2_1_1_NATIVE_SMOKE_TEST_PLAN.md", "reports/phase2_1/PHASE_2_1_NATIVE_VALIDATION_PLAN.md"):
+            p = os.path.join(repo, rel)
+            if not os.path.exists(p):
+                self.skipTest(f"{rel} not written yet")
+            text = open(p, encoding="utf-8").read()
+            self.assertNotIn("The 50-query dev activation set", text, rel)
+            self.assertRegex(text, r"\b100(-query| queries| development activation)", rel)
+
+
+class CommandLineTests(Base):
+    def test_full_smoke_flow_with_mocks(self):
+        work = os.path.join(self.tmp, "w")
+        self.assertEqual(native_eval.main(["packages", "--work", work]), 0)
+        self.assertEqual(native_eval.main(["prepare", "--work", work, "--host", "codex", "--suite", "smoke", "--label", "s"]), 0)
+        self.assertEqual(native_eval.main(["prepare", "--work", work, "--host", "codex", "--suite", "smoke", "--label", "s"]), 1)
+        self.set_plan(*["ok"] * 20)
+        rc = native_eval.main(["run", "--work", work, "--host", "codex", "--label", "s", "--execute", "--max-total-runs", "25"])
+        rep = harness.load_json(os.path.join(work, "native_codex_s_report.json"))
+        self.assertEqual(rep["executed"], 20, rep.get("stopped"))
+        res = os.path.join(self.tmp, "res")
+        self.assertEqual(native_eval.main(["grade", "--work", work, "--label", "s", "--out", res]), 0)
+        act = harness.load_json(os.path.join(res, "activation.json"))
+        self.assertEqual(set(act), {"D", "E"})
+        self.assertEqual(act["E"]["should_not_load"]["runs"], 1)
+        z = os.path.join(self.tmp, "ev.zip")
+        self.assertEqual(native_eval.main(["collect", "--work", work, "--out", z, "--results", res]), 0)
+        names = zipfile.ZipFile(z).namelist()
+        self.assertTrue(any(n.endswith("status.json") for n in names))
+        self.assertFalse(any("/project/" in n for n in names))
+        self.assertEqual(native_eval.main(["cleanup", "--work", work, "--projects"]), 1)  # needs --yes
+        self.assertEqual(native_eval.main(["cleanup", "--work", work, "--projects", "--yes"]), 0)
+        self.assertTrue(os.path.exists(os.path.join(work, "keys", "lock.json")))
+        self.assertEqual(native_eval.main(["cleanup", "--work", self.tmp, "--yes"]), 1)  # not a work folder
+
+    def test_single_case(self):
+        work = os.path.join(self.tmp, "w")
+        native_eval.main(["packages", "--work", work, "--candidates", "E", "--hosts", "claude-code"])
+        self.assertEqual(native_eval.main(["prepare", "--work", work, "--host", "claude-code", "--cases", "R-HELP-01",
+                                           "--candidates", "E", "--label", "one"]), 0)
+        self.set_plan("ok")
+        native_eval.main(["run", "--work", work, "--host", "claude-code", "--label", "one", "--execute"])
+        rep = harness.load_json(os.path.join(work, "native_claude-code_one_report.json"))
+        self.assertEqual(rep["executed"], 1)
+
+    @needs_git
+    def test_verify_frozen(self):
+        self.assertEqual(native_eval.main(["verify-frozen"]), 0)

@@ -1,0 +1,16 @@
+{
+ "holdout_accesses": [],
+ "file_opens_observed": 17734,
+ "directory_listings_observed": 3500,
+ "commands": {
+  "unit_tests": {
+   "run": 194,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 1
+  },
+  "plan_check": "exit 0",
+  "length_stats": "exit 0",
+  "kit_build": "ok"
+ }
+}

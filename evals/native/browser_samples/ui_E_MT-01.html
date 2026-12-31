@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design preview</title>
+<style>
+  :root {
+    color-scheme: light dark; scrollbar-gutter: stable;
+    --bg: light-dark(#ececee, #151517); --bar: light-dark(#fafafa, #1f1f22); --fg: light-dark(#27272a, #e4e4e7);
+    --dim: light-dark(#63636b, #a1a1aa); --line: light-dark(#d0d0d6, #3f3f46); --on: light-dark(#3f3f46, #e4e4e7);
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.45 system-ui, sans-serif; overflow-wrap: anywhere }
+  header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 12px; background: var(--bar); border-bottom: 1px solid var(--line) }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center }
+  button, select, input[type=number] { font: inherit; color: inherit; background: var(--bar); border: 1px solid var(--line); border-radius: 5px; padding: 4px 9px }
+  button, select { cursor: pointer }
+  button[aria-pressed=true] { background: var(--on); border-color: var(--on); color: var(--bar) }
+  input[type=number] { width: 76px }
+  label { display: inline-flex; gap: 5px; align-items: center }
+  :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px }
+  #size { color: var(--dim); font-variant-numeric: tabular-nums }
+  #errors { margin: 0; padding: 8px 12px; background: #7f1d1d; color: #fff; white-space: pre-wrap }
+  #stage { display: flex; justify-content: center; align-items: flex-start; gap: 16px; padding: 12px 16px }
+  #stage.stack { flex-direction: column; align-items: center }
+  h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--dim) }
+  .row { display: flex }
+  .box { position: relative; overflow: hidden; box-shadow: 0 0 0 1px var(--line) }
+  iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0 }
+  .handle { width: 12px; cursor: ew-resize; touch-action: none; position: relative }
+  .handle::after { content: ""; position: absolute; left: 4px; top: calc(50% - 24px); width: 4px; height: 48px; border-radius: 2px; background: var(--line) }
+  .pins { position: absolute; inset: 0; pointer-events: none }
+  .pin { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: #18181b; color: #fff; font-weight: 700; font-size: 12px; box-shadow: 0 1px 4px #0008; pointer-events: auto }
+  .pin.lit, li.lit button { outline: 3px solid #3b82f6 }
+  #notelist { max-width: 800px; margin: 0 auto; padding: 4px 16px 20px 40px }
+  #notelist button { vertical-align: top; text-align: left; border-color: transparent; background: none; width: 100% }
+  #notelist small { color: var(--dim) }
+</style>
+<header>
+  <div class="group" id="views" role="group" aria-label="Design"></div>
+  <div class="group" role="group" aria-label="Frame width">
+    <span class="group" id="widths"></span>
+    <input type="number" id="custom" min="240" max="2560" step="10" aria-label="Custom width in pixels">
+  </div>
+  <div class="group" id="compare-group">
+    <button id="compare" aria-pressed="false">Compare</button>
+    <select id="other" aria-label="Compare with" hidden></select>
+  </div>
+  <label id="pins-label"><input type="checkbox" id="pins" checked>Notes</label>
+  <button id="reload" title="Load the design again from the start">Reload</button>
+  <output id="size"></output>
+</header>
+<p id="errors" role="alert" hidden></p>
+<main id="stage"></main>
+<ol id="notelist"></ol>
+<script>
+addEventListener("DOMContentLoaded", () => {
+const $ = id => document.getElementById(id);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const make = (tag, props) => Object.assign(document.createElement(tag), props);
+const views = [...document.querySelectorAll("template")].map((t, i) => ({ name: t.dataset.name || `View ${i + 1}`, html: t.innerHTML, errors: [] }));
+let notes = [], cur = 0, other = 1, comparing = false, width = 0;   // width 0 means Full
+const shell = [];   // faults in the content file itself
+
+// Runs first inside every frame. srcdoc resolves links and forms against this page,
+// so following one would load the shell inside its own frame.
+const PROLOGUE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>{
+const say = m => parent.postMessage({ uiError: String(m) }, "*");
+addEventListener("error", e => say(e.message));
+addEventListener("unhandledrejection", e => say("Unhandled rejection: " + e.reason));
+addEventListener("click", e => {
+  const a = e.target.closest?.("a[href]");
+  if (!a || e.defaultPrevented) return;
+  e.preventDefault();
+  const h = a.getAttribute("href");
+  if (h.startsWith("#")) location.hash = h;
+});
+addEventListener("submit", e => { if (!e.defaultPrevented && e.target.method !== "dialog") e.preventDefault(); });
+}<\/script>`;
+
+try {
+  const block = $("notes");
+  if (block) notes = JSON.parse(block.textContent).map(n => ({ in: n.in, target: String(n.target), text: String(n.text) }));
+} catch (e) { shell.push("Notes are not valid JSON: " + e.message); }
+if (!views.length) shell.push("No <template data-name=\"...\"> block found in the content file.");
+
+function report() {
+  const lines = shell.concat(views.flatMap(v => v.errors.map(e => `${v.name}: ${e}`)));
+  $("errors").textContent = lines.join("\n");
+  $("errors").hidden = !lines.length;
+}
+const shown = () => (comparing ? [cur, other] : [cur]).map(i => views[i]).filter(Boolean);
+function load(view) {
+  view.errors = [];
+  view.frame.srcdoc = PROLOGUE + view.html;
+  report();
+}
+
+// One pane per design, made on first use and then only hidden, so its state survives switching.
+function pane(view) {
+  if (view.el) return view;
+  view.el = make("section", {});
+  // allow-same-origin lets the shell find note targets; the content is as trusted as this file. No top navigation.
+  view.el.innerHTML = '<h2></h2><div class="row"><div class="box"><iframe sandbox="allow-scripts allow-forms allow-modals allow-same-origin"></iframe><div class="pins"></div></div><div class="handle" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Drag or use arrow keys to change the width"></div></div>';
+  view.el.querySelector("h2").textContent = view.name;
+  view.frame = view.el.querySelector("iframe");
+  view.frame.title = view.name;
+  view.box = view.el.querySelector(".box");
+  view.pins = notes.map((n, k) => {
+    if (n.in !== view.name) return null;
+    const pin = make("button", { className: "pin", textContent: k + 1, title: n.text, hidden: true, onclick: () => light(k) });
+    view.el.querySelector(".pins").append(pin);
+    return pin;
+  });
+  const handle = view.el.querySelector(".handle");
+  handle.onpointerdown = e => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    const x = e.clientX, w = view.w, s = view.s;
+    handle.onpointermove = m => setWidth(w + 2 * (m.clientX - x) / s);   // the frame is centred
+    handle.onlostpointercapture = () => handle.onpointermove = null;
+  };
+  handle.onkeydown = e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d) { e.preventDefault(); setWidth(view.w + d * (e.shiftKey ? 100 : 10)); }
+  };
+  $("stage").append(view.el);
+  load(view);
+  return view;
+}
+
+function layout() {
+  const list = shown().map(pane), stack = comparing && $("stage").clientWidth < 600;
+  $("stage").classList.toggle("stack", stack);
+  for (const v of views) if (v.el) v.el.hidden = !list.includes(v);
+  const across = stack ? 1 : list.length;
+  const avail = Math.floor(($("stage").clientWidth - 32 - 16 * (across - 1)) / across) - 12;
+  const room = Math.max(420, innerHeight - $("stage").offsetTop - 56);
+  list.forEach((v, n) => {
+    v.w = width || avail;
+    v.s = Math.min(1, avail / v.w);
+    // A plausible device height, so vh units mean something; Full fills the window.
+    v.h = width ? Math.round(Math.min(room / v.s, v.w >= 600 && v.w < 1000 ? 1024 : 800)) : room;
+    v.el.style.order = n;
+    Object.assign(v.box.style, { width: v.w * v.s + "px", height: v.h * v.s + "px" });
+    Object.assign(v.frame.style, { width: v.w + "px", height: v.h + "px", transform: `scale(${v.s})` });
+    v.el.querySelector(".handle").setAttribute("aria-valuenow", v.w);
+  });
+  const v = list[0];
+  if (!v) return;
+  $("size").textContent = `${v.w} \u00d7 ${v.h} px` + (v.s < 1 ? `, shown at ${Math.round(v.s * 100)}%` : "");
+  if (document.activeElement !== $("custom")) $("custom").value = v.w;
+  [...$("widths").children].forEach(b => b.setAttribute("aria-pressed", +b.dataset.w === width));
+  [...$("views").children].forEach((b, i) => b.setAttribute("aria-pressed", i === cur));
+}
+function setWidth(w) { width = w ? clamp(Math.round(w), 240, 2560) : 0; layout(); }
+function others() {
+  if (other === cur || !views[other]) other = views.findIndex((v, i) => i !== cur);
+  $("other").replaceChildren(...views.flatMap((v, i) => i === cur ? [] : [make("option", { value: i, textContent: "with " + v.name, selected: i === other })]));
+}
+function select(i) { cur = i; others(); layout(); }
+
+function light(k) {
+  [...$("notelist").children].forEach((li, n) => li.classList.toggle("lit", n === k));
+  for (const v of views) v.pins?.forEach((p, n) => p?.classList.toggle("lit", n === k));
+}
+function find(view, target) { try { return view.frame.contentDocument.querySelector(target); } catch { return null; } }
+notes.forEach((n, k) => {
+  const li = make("li", {}), button = make("button", {}), name = make("b", { textContent: n.in + ": " }), status = make("small", {});
+  button.append(name, n.text, " ", status);
+  button.onclick = () => {
+    const i = views.findIndex(v => v.name === n.in);
+    if (i < 0) return;
+    if (!shown().includes(views[i])) select(i);
+    light(k);
+    find(views[i], n.target)?.scrollIntoView({ block: "center" });
+  };
+  li.append(button);
+  $("notelist").append(li);
+});
+
+// Pins follow their targets through scrolling, resizing and script changes.
+function track() {
+  for (const v of shown()) v.pins?.forEach((pin, k) => {
+    if (!pin) return;
+    const el = find(v, notes[k].target), r = el?.getClientRects().length ? el.getBoundingClientRect() : null;
+    const status = $("notelist").children[k].querySelector("small");
+    const text = !el ? "(target not found)" : !r ? "(not visible at this width)" : "";
+    if (status.textContent !== text) status.textContent = text;
+    pin.hidden = !$("pins").checked || !r || r.bottom <= 0 || r.top >= v.h || r.right <= 0 || r.left >= v.w;
+    if (!pin.hidden) {
+      pin.style.left = clamp(r.right * v.s, 12, v.w * v.s - 12) + "px";   // top right corner: labels usually start left
+      pin.style.top = clamp(r.top * v.s, 12, v.h * v.s - 12) + "px";
+    }
+  });
+  requestAnimationFrame(track);
+}
+
+addEventListener("message", e => {
+  const view = views.find(v => v.frame && v.frame.contentWindow === e.source);
+  if (!view || !e.data?.uiError || view.errors.length >= 5) return;
+  view.errors.push(String(e.data.uiError));
+  report();
+});
+views.forEach((v, i) => $("views").append(make("button", { textContent: v.name, onclick: () => select(i) })));
+for (const w of [360, 768, 1280, 0]) {
+  const b = make("button", { textContent: w || "Full", onclick: () => setWidth(w) });
+  b.dataset.w = w;
+  $("widths").append(b);
+}
+$("custom").onchange = e => setWidth(+e.target.value);
+$("compare-group").hidden = views.length < 2;
+$("compare").onclick = () => {
+  comparing = !comparing;
+  $("compare").setAttribute("aria-pressed", comparing);
+  $("other").hidden = !comparing;
+  others(); layout();
+};
+$("other").onchange = e => { other = +e.target.value; layout(); };
+$("reload").onclick = () => shown().forEach(load);
+$("pins-label").hidden = !notes.length;
+$("notelist").hidden = !notes.length;
+$("pins").onchange = () => $("notelist").hidden = !$("pins").checked;
+addEventListener("resize", layout);
+others(); report(); layout();
+requestAnimationFrame(track);
+});
+</script>
+<template data-name="Before">
+<style>
+:root { --brand: #0f766e; --radius: 10px; }
+body { font-family: Inter, system-ui, sans-serif; background: #f4f6f8; }
+.card { max-width: 520px; margin: 40px auto; background: #fff; border-radius: var(--radius); padding: 24px; box-shadow: 0 1px 3px #0002; }
+label { display: block; margin: 12px 0; } input[type=text], input:not([type]) { width: 100%; padding: 8px; }
+#save { background: var(--brand); color: #fff; border: 0; border-radius: var(--radius); padding: 10px 18px; }
+.sim { font: 12px/1.4 ui-monospace, monospace; color: #555; max-width: 520px; margin: 0 auto; white-space: pre-wrap; }
+</style>
+<main class="card">
+<h1>Account settings</h1>
+<label>Display name <input id="name" value="Riya"></label>
+<label>Email <input id="email" value="riya@example.com"></label>
+<label><input type="checkbox" id="news"> Product news emails</label>
+<button id="save">Save</button><span id="status"></span>
+</main>
+<p class="sim" id="sim">Simulation: the server answers 500 to every save. Press Save.</p>
+<script>
+// Simulated server: always fails with HTTP 500. No network call is made.
+window.fetch = async (url, opts) => {
+  document.getElementById("sim").textContent = "Simulation: sent " + opts.body + "\nServer answered 500.";
+  return new Response("error", { status: 500 });
+};
+// Original settings.js, unchanged:
+document.getElementById("save").onclick = async () => {
+  const body = { name: name.value, email: email.value, news: news.checked };
+  await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  document.getElementById("status").textContent = "Saved";
+};
+</script>
+</template>
+
+<template data-name="After">
+<style>
+:root { --brand: #0f766e; --danger: #b91c1c; --radius: 10px; --muted: #4b5563; }
+*, *::before, *::after { box-sizing: border-box; }
+body { font-family: Inter, system-ui, sans-serif; background: #f4f6f8; margin: 0; padding: 16px; color: #111827; }
+.card { max-width: 520px; margin: 24px auto; background: #fff; border-radius: var(--radius); padding: 24px; box-shadow: 0 1px 3px #0002; }
+h1 { font-size: 1.5rem; margin: 0 0 16px; }
+.field { margin: 0 0 16px; }
+.field label { display: block; font-weight: 600; margin-bottom: 6px; }
+.field input[type=text], .field input[type=email] { width: 100%; padding: 10px; font: inherit; border: 1px solid #9ca3af; border-radius: 6px; min-height: 44px; }
+.field input[aria-invalid=true] { border-color: var(--danger); }
+.error { color: var(--danger); font-size: .875rem; margin-top: 4px; }
+.check { display: flex; gap: 10px; align-items: center; min-height: 44px; margin-bottom: 16px; }
+.check input { width: 20px; height: 20px; }
+.actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+#save { background: var(--brand); color: #fff; border: 0; border-radius: var(--radius); padding: 10px 18px; min-height: 44px; font: inherit; font-weight: 600; cursor: pointer; }
+#save[disabled] { opacity: .6; cursor: progress; }
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+#status { color: var(--muted); }
+#status.ok { color: var(--brand); } #status.fail { color: var(--danger); }
+.sim { font-size: 12px; color: #555; max-width: 520px; margin: 0 auto; }
+</style>
+<main class="card">
+<h1>Account settings</h1>
+<form id="settings" novalidate>
+  <div class="field"><label for="name">Display name</label>
+    <input type="text" id="name" name="name" value="Riya" autocomplete="name" required></div>
+  <div class="field"><label for="email">Email</label>
+    <input type="email" id="email" name="email" value="riya@example.com" autocomplete="email" required aria-describedby="email-error">
+    <div class="error" id="email-error" hidden>Enter an email address like name@example.com.</div></div>
+  <div class="check"><input type="checkbox" id="news" name="news"><label for="news">Product news emails</label></div>
+  <div class="actions"><button id="save" type="submit">Save changes</button>
+    <span id="status" role="status" aria-live="polite"></span></div>
+</form>
+</main>
+<p class="sim"><label><input type="checkbox" id="fail"> Simulate server error (try this first, then untick and save)</label></p>
+<script>
+// Simulated server: 600 ms delay, 500 when the box is ticked. No network call is made.
+window.fetch = (url, opts) => new Promise(r => setTimeout(() =>
+  r(new Response("{}", { status: document.getElementById("fail").checked ? 500 : 200 })), 600));
+
+const form = document.getElementById("settings");
+const nameEl = document.getElementById("name"), emailEl = document.getElementById("email"),
+      newsEl = document.getElementById("news"), saveEl = document.getElementById("save"),
+      statusEl = document.getElementById("status"), emailErr = document.getElementById("email-error");
+const show = (text, cls) => { statusEl.textContent = text; statusEl.className = cls || ""; };
+const checkEmail = () => { const bad = !emailEl.checkValidity(); emailEl.setAttribute("aria-invalid", bad); emailErr.hidden = !bad; return !bad; };
+emailEl.addEventListener("blur", checkEmail);
+form.addEventListener("input", () => show(""));
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!checkEmail() || !nameEl.value.trim()) { (checkEmail() ? nameEl : emailEl).focus(); return; }
+  const body = { name: nameEl.value.trim(), email: emailEl.value.trim(), news: newsEl.checked };
+  saveEl.disabled = true; show("Saving…");
+  try {
+    const res = await fetch("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    show("Saved", "ok");
+  } catch (err) {
+    show("Couldn't save. Check your connection and try again.", "fail");
+  } finally { saveEl.disabled = false; }
+});
+</script>
+</template>
+<script type="application/json" id="notes">[
+{ "in": "Before", "target": "#save", "text": "Shows Saved even when the server answers 500; sent body has no name" },
+{ "in": "After", "target": "#email", "text": "type=email, checked on blur, error tied to the field" },
+{ "in": "After", "target": "#status", "text": "Announced to screen readers; error state on failure" },
+{ "in": "After", "target": "#save", "text": "Disabled while saving to stop double submits" }
+]</script>

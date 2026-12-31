@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playable preview</title>
+<style>
+  :root { color-scheme: dark }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; background: #14151a; color: #e9e9ee; font: 15px/1.45 system-ui, sans-serif; overflow-wrap: anywhere }
+  main { max-width: 992px; margin: auto; padding: 16px }
+  h1 { font-size: 18px; margin: 0 }
+  p { margin: 4px 0 12px }
+  #game { display: block; width: 100%; aspect-ratio: 16 / 9; background: #1d2230; border-radius: 6px; touch-action: none; user-select: none; -webkit-touch-callout: none }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 }
+  .group { display: flex; flex-wrap: wrap; gap: 4px }
+  #hud { margin-left: auto; font-variant-numeric: tabular-nums }
+  #params { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 8px 20px }
+  label { display: grid; grid-template-columns: 1fr auto }
+  label input { grid-column: 1 / -1; width: 100% }
+  label.switch { display: flex; gap: 6px; align-items: center }
+  label.switch input { width: auto }
+  button { font: inherit; color: inherit; background: #2a2c36; border: 1px solid #555a6e; border-radius: 6px; padding: 6px 12px; cursor: pointer }
+  button:disabled { opacity: .4; cursor: default }
+  button[aria-pressed=true], button.down { background: #3d5aa0; border-color: #9db8ff }
+  :focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px }
+  #touch { justify-content: space-between; flex-wrap: nowrap; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+  #touch button { min-width: 62px; min-height: 58px; font-size: 17px; touch-action: none }
+  #graphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 8px; margin-bottom: 10px }
+  figure { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums }
+  figure canvas { display: block; width: 100%; height: 56px; background: #1d2230; border-radius: 4px }
+  #error { background: #4a1d22; border: 1px solid #d9606c; border-radius: 6px; padding: 10px; white-space: pre-wrap }
+</style>
+<main>
+  <h1 id="title"></h1>
+  <p id="controls"></p>
+  <canvas id="game" width="960" height="540" tabindex="0" aria-label="Game"></canvas>
+  <p id="error" role="alert" hidden></p>
+  <div id="touch" class="bar" hidden><div class="group"></div><div class="group"></div></div>
+  <div id="tools">
+    <div class="bar">
+      <button id="restart">Restart (R)</button>
+      <button id="pause">Pause (P)</button>
+      <button id="step" disabled title="Advance one physics step of 1/120 s">Step</button>
+      <span class="group" role="group" aria-label="Simulation speed" id="speeds"></span>
+      <label class="switch" id="physics-label"><input type="checkbox" id="physics">Show physics</label>
+      <button id="mute" aria-pressed="false">Mute</button>
+      <button id="copy">Copy tuned values</button>
+      <output id="hud"></output>
+    </div>
+  </div>
+  <div id="graphs"></div>
+  <div id="params"></div>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const cv = $("game"), c = cv.getContext("2d"), P = {}, STEP = 1 / 120;
+const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", Space: "jump", KeyE: "action" };
+const LABELS = { left: "\u25C0", right: "\u25B6", up: "\u25B2", down: "\u25BC", jump: "Jump", action: "Action" };
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const held = new Map(), hits = new Set(), released = new Set();   // held: name -> keys and fingers holding it
+let state, paused = false, broken = false, last = performance.now(), acc = 0, speed = 1, dpr = 0;
+let shake = 0, stopT = 0, particles = [], trail = [], series = new Map(), audio, muted = false, gesture = false;
+const input = { x: 480, y: 270, hit: name => hits.has(name) };
+Object.defineProperty(window, "state", { get: () => state, configurable: true });   // for tests and the console
+
+function press(name, by) {
+  if (!held.has(name)) held.set(name, new Set());
+  const holders = held.get(name);
+  if (!holders.size) hits.add(name);
+  holders.add(by);
+  released.delete(name);
+  input[name] = true;
+}
+// A release is held back until one update has seen the press, so a tap shorter than a frame still counts.
+function release(name, by) {
+  const holders = held.get(name);
+  if (!holders?.delete(by) || holders.size) return;
+  if (hits.has(name)) released.add(name); else input[name] = false;
+}
+function consume() { hits.clear(); released.forEach(n => input[n] = false); released.clear(); }
+
+const fx = {
+  shake(pixels) { if (!calm.matches) shake = Math.max(shake, Math.min(40, +pixels || 0)); },
+  stop(ms) { stopT = Math.max(stopT, Math.min(1000, +ms || 0) / 1000); },
+  burst(x, y, count = 12, colour = "#fff") {
+    for (let i = 0; i < Math.min(100, count) && particles.length < 500; i++) {
+      const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 240;
+      particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 80, t: 0.5, colour });
+    }
+  },
+  sound(frequency = 440, ms = 80) {
+    if (muted || !gesture) return;
+    try {
+      audio ||= new AudioContext();
+      audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime, len = Math.max(10, Math.min(2000, +ms || 80)) / 1000;
+      o.type = "triangle";
+      o.frequency.value = Math.max(20, Math.min(20000, +frequency || 440));
+      g.gain.setValueAtTime(0.2, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + len);
+    } catch { /* sound is optional */ }
+  }
+};
+
+function fail(e, stop = true) {
+  broken ||= stop;
+  $("error").hidden = false;
+  $("error").textContent = "Game error: " + (e?.message ? `${e.name}: ${e.message}` : e);
+}
+function guard(work) { try { work(); } catch (e) { fail(e); console.error(e); } }
+
+// Physics overlay. All coordinates are canvas coordinates.
+const debug = () => (GAME.debug && $("physics").checked && GAME.debug(state, P)) || null;
+function sample() {
+  const d = debug(), first = d && (d.vectors?.[0] || d.boxes?.[0] || d.circles?.[0]);
+  if (first) {
+    trail.push([first.x + (first.w || 0) / 2, first.y + (first.h || 0) / 2]);
+    if (trail.length > 180) trail.shift();
+  }
+  for (const [name, v] of Object.entries(GAME.graph?.(state) || {})) {
+    if (!Number.isFinite(v)) continue;
+    let g = series.get(name);
+    if (!g) {
+      g = { data: [], peak: 0, el: document.createElement("figure") };
+      g.el.innerHTML = '<figcaption></figcaption><canvas width="440" height="112" aria-hidden="true"></canvas>';
+      $("graphs").append(g.el); series.set(name, g);
+    }
+    g.data.push(v); if (g.data.length > 360) g.data.shift();
+    if (Math.abs(v) > Math.abs(g.peak)) g.peak = v;
+  }
+}
+const num = v => Math.abs(v) < 10 ? +v.toFixed(2) : Math.round(v);
+function drawGraphs() {
+  for (const [name, g] of series) {
+    const [caption, canvas] = g.el.children, k = canvas.getContext("2d");
+    const lo = Math.min(0, ...g.data), span = Math.max(0, ...g.data) - lo || 1;
+    caption.textContent = `${name} ${num(g.data.at(-1))} \u00b7 peak ${num(g.peak)}`;
+    k.clearRect(0, 0, 440, 112); k.strokeStyle = "#9db8ff"; k.lineWidth = 3; k.beginPath();
+    g.data.forEach((v, i) => k.lineTo(i * 440 / 359, 106 - (v - lo) / span * 100));
+    k.stroke();
+  }
+}
+function drawPhysics() {
+  const d = debug();
+  if (!d) return;
+  const label = (text, x, y) => { if (text) { c.strokeText(text, x, y); c.fillText(text, x, y); } };
+  c.save();
+  c.font = `${Math.max(14, Math.round(9600 / (cv.clientWidth || 960)))}px system-ui`; c.textAlign = "left"; c.lineJoin = "round";
+  trail.forEach(([x, y], i) => { c.fillStyle = `rgba(255,255,255,${i / trail.length * 0.7})`; c.fillRect(x - 2, y - 2, 4, 4); });
+  const style = colour => { c.strokeStyle = colour; c.lineWidth = 2; c.fillStyle = colour; };
+  const text = (t, x, y) => { c.save(); c.strokeStyle = "#000c"; c.lineWidth = 3; label(t, x, y); c.restore(); };
+  for (const b of d.boxes || []) { style("#5ee0c8"); c.strokeRect(b.x, b.y, b.w, b.h); text(b.label, b.x, b.y - 5); }
+  for (const o of d.circles || []) { style("#f08ad8"); c.beginPath(); c.arc(o.x, o.y, Math.abs(o.r), 0, 7); c.stroke(); text(o.label, o.x + o.r + 4, o.y); }
+  for (const v of d.vectors || []) {
+    const size = Math.hypot(v.vx, v.vy), s = Math.min(0.25, 160 / (size || 1));   // a quarter second ahead, capped
+    const x = v.x + v.vx * s, y = v.y + v.vy * s, a = Math.atan2(v.vy, v.vx);
+    style("#ffd45e"); c.beginPath(); c.moveTo(v.x, v.y); c.lineTo(x, y); c.stroke();
+    if (size > 1) { c.beginPath(); c.moveTo(x, y); c.lineTo(x - 9 * Math.cos(a - 0.45), y - 9 * Math.sin(a - 0.45)); c.lineTo(x - 9 * Math.cos(a + 0.45), y - 9 * Math.sin(a + 0.45)); c.fill(); }
+    if (v.label) text(`${v.label} ${num(size)}`, x + 6, y - 4);
+  }
+  c.restore();
+}
+
+function effects(dt) {
+  shake = shake < 0.3 ? 0 : shake * Math.exp(-10 * dt);
+  if (stopT > 0) return;
+  for (const p of particles) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; }
+  particles = particles.filter(p => p.t > 0);
+}
+function tick() {   // one fixed step; hit-stop uses up steps without updating, so no input is lost
+  effects(STEP);
+  if (stopT > 1e-6) { stopT -= STEP; return; }
+  stopT = 0;
+  GAME.update(state, input, P, STEP, fx);
+  consume();
+  sample();
+}
+function render() {
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, 960, 540);
+  c.save();
+  if (shake) c.translate((Math.random() * 2 - 1) * shake, (Math.random() * 2 - 1) * shake);
+  c.save(); GAME.draw(c, state, P); c.restore();
+  for (const p of particles) { c.globalAlpha = Math.min(1, p.t * 3); c.fillStyle = p.colour; c.fillRect(p.x - 3, p.y - 3, 6, 6); }
+  c.globalAlpha = 1;
+  drawPhysics();
+  c.restore();
+  $("hud").textContent = GAME.hud ? GAME.hud(state) : "";
+  drawGraphs();
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+  if (state.over) {
+    c.fillStyle = "#000a"; c.fillRect(0, 0, 960, 540);
+    c.fillStyle = "#fff"; c.font = "bold 40px system-ui";
+    c.fillText((state.over === "win" ? "You made it" : "Failed") + " - press R", 480, 280);
+  } else if (paused) {   // small badge: the frozen frame stays readable while stepping
+    c.fillStyle = "#000b"; c.fillRect(420, 10, 120, 32);
+    c.fillStyle = "#fff"; c.font = "bold 18px system-ui"; c.fillText("Paused", 480, 32);
+  }
+}
+function frame(ms) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (ms - last) / 1000) * speed;
+  last = ms;
+  if (broken || !state) return;
+  guard(() => {
+    if (paused) acc = 0;
+    else if (state.over) { acc = 0; effects(dt); }
+    else for (acc += dt; acc >= STEP && !state.over; acc -= STEP) tick();
+    render();
+  });
+}
+
+const focus = () => cv.focus({ preventScroll: true });
+function setPaused(v) {
+  paused = v;
+  $("pause").textContent = v ? "Resume (P)" : "Pause (P)";
+  $("step").disabled = !v;
+}
+function restart() {
+  consume(); particles = []; trail = []; series.clear(); shake = stopT = acc = 0;
+  $("graphs").textContent = ""; $("error").hidden = true; broken = false; state = undefined;
+  setPaused(false); focus();
+  guard(() => { state = GAME.init(P); sample(); });
+}
+function resize() {
+  const k = Math.min(2, devicePixelRatio || 1);
+  if (k !== dpr) { dpr = k; cv.width = 960 * k; cv.height = 540 * k; }
+}
+
+addEventListener("error", e => e.message && fail(`${e.message} (line ${e.lineno})`, false));
+addEventListener("resize", resize);
+// Sound stays silent until the player has pressed or tapped something.
+for (const type of ["keydown", "pointerup", "mousedown"]) addEventListener(type, () => gesture = true, true);
+addEventListener("pointerdown", e => { if (e.pointerType === "touch") $("touch").hidden = !$("touch").querySelector("button"); }, true);
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  // A focused control keeps the keys it uses itself; everything else still drives the game.
+  if (e.target.closest?.("button, input") && (e.code === "Space" || (e.target.type === "range" && e.code.startsWith("Arrow")))) return;
+  if (e.code === "KeyR") return restart();
+  if (e.code === "KeyP") return setPaused(!paused);
+  if (KEYS[e.code]) { press(KEYS[e.code], e.code); e.preventDefault(); }
+});
+addEventListener("keyup", e => { if (KEYS[e.code]) release(KEYS[e.code], e.code); });
+addEventListener("blur", () => {
+  for (const name of held.keys()) input[name] = false;
+  held.clear(); released.clear();
+  document.querySelectorAll("#touch .down").forEach(b => b.classList.remove("down"));
+});
+
+function point(e) {
+  const r = cv.getBoundingClientRect();
+  input.x = (e.clientX - r.left) * 960 / r.width;
+  input.y = (e.clientY - r.top) * 540 / r.height;
+}
+function hold(el, name, down) {
+  el.addEventListener("pointerdown", e => {
+    down?.(e);
+    try { el.setPointerCapture(e.pointerId); } catch { /* synthetic events have no live pointer */ }
+    press(name, "p" + e.pointerId); el.classList.add("down");
+  });
+  const up = e => { release(name, "p" + e.pointerId); el.classList.remove("down"); };
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(type, up);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+cv.addEventListener("pointermove", point);
+hold(cv, "action", point);   // coordinates first, so the action fires where the finger landed
+
+// The game itself is appended after this template, so start once the whole page is parsed.
+addEventListener("DOMContentLoaded", () => {
+  if (typeof GAME === "undefined") return fail("GAME is not defined; check the content file");
+  $("title").textContent = document.title = GAME.title;
+  $("controls").textContent = GAME.controls || "";
+  for (const [name, [value, min, max, step]] of Object.entries(GAME.params || {})) {
+    P[name] = value;
+    const label = document.createElement("label"), out = document.createElement("output"), slider = document.createElement("input");
+    Object.assign(slider, { type: "range", min, max, step, value });
+    out.textContent = value;
+    slider.oninput = () => { P[name] = +slider.value; out.textContent = slider.value; };
+    label.append(name, out, slider);
+    $("params").append(label);
+  }
+  const sliders = $("params").querySelectorAll("input"), names = Object.keys(P);
+  const button = (text, onclick) => Object.assign(document.createElement("button"), { textContent: text, onclick });
+  for (const [name, values] of Object.entries(GAME.presets || {}))
+    $("copy").before(button(name, () => names.forEach((k, i) => { if (k in values) { sliders[i].value = values[k]; sliders[i].oninput(); } })));
+  for (const rate of [1, 0.5, 0.25]) {
+    const b = button(rate + "x", () => { speed = rate; for (const o of $("speeds").children) o.setAttribute("aria-pressed", o === b); });
+    b.setAttribute("aria-pressed", rate === 1);
+    $("speeds").append(b);
+  }
+  for (const name of GAME.touch || ["left", "right", "jump", "action"]) {
+    const b = button(LABELS[name] || name);
+    b.setAttribute("aria-label", name); b.dataset.name = name;
+    hold(b, name, e => e.preventDefault());
+    $("touch").children[/^(left|right|up|down)$/.test(name) ? 0 : 1].append(b);
+  }
+  $("touch").hidden = !matchMedia("(pointer: coarse)").matches || !$("touch").querySelector("button");
+  $("physics-label").hidden = !GAME.debug;
+  $("physics").onchange = () => { trail = []; };
+  $("restart").onclick = restart;
+  $("pause").onclick = () => setPaused(!paused);
+  $("step").onclick = () => { if (state && !state.over && !broken) guard(tick); };
+  $("mute").onclick = () => { muted = !muted; $("mute").setAttribute("aria-pressed", muted); $("mute").textContent = muted ? "Muted" : "Mute"; };
+  $("copy").onclick = () => {
+    const text = JSON.stringify(P);
+    $("msg").textContent = "Tuned values: " + text;   // stays visible if the clipboard is blocked
+    navigator.clipboard?.writeText(text).catch(() => {});
+  };
+  // After a mouse or touch click, give the keys back to the game; keyboard activation keeps its focus.
+  $("tools").addEventListener("click", e => { if (e.detail) focus(); });
+  resize();
+  restart();
+  requestAnimationFrame(frame);
+});
+})();
+</script>
+<script>
+// Proposal / simulation only. Mirrors player.js: 60 FPS-style integration (here a 1/120 s fixed step),
+// vy set to -jumpSpeed on jump, gravity added every step. Proposed additions: fall gravity multiplier,
+// coyote time, jump buffer. Units: pixels and seconds, same as player.js.
+const GROUND = 460, W = 28, H = 36;
+const SOLIDS = [ { x: 0, w: 300 }, { x: 410, w: 210 }, { x: 720, w: 240 } ];   // ground segments; gaps are pits
+const LEDGE = { x: 470, w: 110, y: 340 };                                       // one-way platform 120 px up
+const FLAG = 905;
+function metrics(P) {
+  const h = P.jumpSpeed * P.jumpSpeed / (2 * P.gravity), up = P.jumpSpeed / P.gravity;
+  const down = Math.sqrt(2 * h / (P.gravity * P.fallMult));
+  return { h, up, air: up + down, dist: (up + down) * P.moveSpeed };
+}
+const GAME = {
+  title: "Jump feel: heavier, coyote time kept (proposal)",
+  controls: "A/D or arrows move, Space or W/Up jumps. Walk off the first ledge and jump late to feel coyote time; R restarts.",
+  params: {
+    gravity:   [2600, 500, 4000, 50],
+    jumpSpeed: [884, 300, 1200, 1],
+    fallMult:  [2.4, 1, 4, 0.1],
+    coyote:    [0.10, 0, 0.25, 0.01],
+    buffer:    [0.12, 0, 0.25, 0.01],
+    moveSpeed: [240, 100, 500, 10]
+  },
+  presets: {
+    "Floaty (current)": { gravity: 900,  jumpSpeed: 520, fallMult: 1.0, coyote: 0,    buffer: 0,    moveSpeed: 240 },
+    "Snappy":           { gravity: 1800, jumpSpeed: 735, fallMult: 2.0, coyote: 0.10, buffer: 0.12, moveSpeed: 240 },
+    "Heavy":            { gravity: 2200, jumpSpeed: 780, fallMult: 2.4, coyote: 0.06, buffer: 0,    moveSpeed: 240 },
+    "Heavier, coyote 0.10": { gravity: 2600, jumpSpeed: 884, fallMult: 2.4, coyote: 0.10, buffer: 0.12, moveSpeed: 240 }
+  },
+  init(P) { return { x: 60, y: GROUND - H, vx: 0, vy: 0, onGround: true, sinceGround: 0, sinceJump: 9, coyoteJumps: 0, flash: 0, land: 0 }; },
+  update(s, input, P, dt, fx) {
+    s.vx = ((input.right ? 1 : 0) - (input.left ? 1 : 0)) * P.moveSpeed;
+    if (input.hit("jump") || input.hit("up")) s.sinceJump = 0; else s.sinceJump += dt;
+    s.sinceGround = s.onGround ? 0 : s.sinceGround + dt;
+    const canJump = s.onGround || s.sinceGround <= P.coyote;
+    const wants = s.sinceJump === 0 || s.sinceJump <= P.buffer;
+    if (wants && canJump && !s.jumped) {
+      if (!s.onGround) { s.coyoteJumps++; s.flash = 0.6; fx.sound(660, 60); } else fx.sound(440, 50);
+      s.vy = -P.jumpSpeed; s.onGround = false; s.jumped = true; s.sinceJump = 9; s.sinceGround = 9;
+    }
+    s.vy += (s.vy > 0 ? P.gravity * P.fallMult : P.gravity) * dt;
+    const prevBottom = s.y + H;
+    s.x = Math.max(0, Math.min(960 - W, s.x + s.vx * dt));
+    s.y += s.vy * dt;
+    if (prevBottom > GROUND + 1) for (const g of SOLIDS) if (s.x + W > g.x && s.x < g.x + g.w) s.x = s.x + W / 2 < g.x + g.w / 2 ? g.x - W : g.x + g.w;   // pit walls
+    const bottom = s.y + H, cx = s.x + W / 2;
+    let support = null;
+    if (cx >= LEDGE.x && cx <= LEDGE.x + LEDGE.w && s.vy >= 0 && prevBottom <= LEDGE.y + 0.5 && bottom >= LEDGE.y) support = LEDGE.y;
+    else if (SOLIDS.some(g => s.x + W > g.x && s.x < g.x + g.w) && s.vy >= 0 && prevBottom <= GROUND + 0.5 && bottom >= GROUND) support = GROUND;
+    if (support !== null) {
+      if (!s.onGround && s.vy > 300) { fx.burst(cx, support, 8, "#c9b48a"); s.land = 0.12; }
+      s.y = support - H; s.vy = 0; s.onGround = true; s.jumped = false;
+    } else s.onGround = false;
+    s.m = metrics(P);
+    s.flash = Math.max(0, s.flash - dt); s.land = Math.max(0, s.land - dt);
+    if (s.y > 560) s.over = "lose";
+    if (s.x + W >= FLAG && s.onGround) s.over = "win";
+  },
+  draw(c, s, P) {
+    c.fillStyle = "#3a3f52";
+    for (const g of SOLIDS) c.fillRect(g.x, GROUND, g.w, 80);
+    c.fillRect(LEDGE.x, LEDGE.y, LEDGE.w, 10);
+    c.fillStyle = "#e8b36a"; c.fillRect(FLAG, GROUND - 70, 4, 70); c.fillRect(FLAG + 4, GROUND - 70, 26, 16);
+    // predicted arc from standing take-off with the current values
+    const m = metrics(P);
+    c.fillStyle = "#ffffff22";
+    for (let t = 0; t <= m.air; t += 0.02) {
+      const y = t <= m.up ? P.jumpSpeed * t - 0.5 * P.gravity * t * t : m.h - 0.5 * P.gravity * P.fallMult * (t - m.up) ** 2;
+      c.fillRect(250 + t * P.moveSpeed, GROUND - H / 2 - y, 3, 3);
+    }
+    // contact shadow, then the player (squash on landing)
+    c.fillStyle = "#0006"; c.beginPath(); c.ellipse(s.x + W / 2, s.onGround ? s.y + H : GROUND, 16, 4, 0, 0, 7); c.fill();
+    const sq = s.land > 0 ? 6 : 0;
+    c.fillStyle = s.flash > 0 ? "#7fe0a0" : "#9db8ff";
+    c.fillRect(s.x - sq / 2, s.y + sq, W + sq, H - sq);
+    if (s.flash > 0) { c.fillStyle = "#7fe0a0"; c.font = "14px system-ui"; c.fillText("coyote jump", s.x - 20, s.y - 8); }
+  },
+  hud(s) {
+    const m = s.m;
+    return m ? `Height ${Math.round(m.h)} px · apex ${m.up.toFixed(2)} s · air ${m.air.toFixed(2)} s · flat-ground distance ${Math.round(m.dist)} px · coyote jumps ${s.coyoteJumps}` : "";
+  },
+  touch: ["left", "right", "jump"],
+  debug(s, P) {
+    const m = metrics(P);
+    return { vectors: [{ x: s.x + W / 2, y: s.y + H / 2, vx: s.vx, vy: s.vy, label: "v" }],
+             boxes: [{ x: s.x, y: s.y, w: W, h: H, label: `height ${Math.round(m.h)} px, apex ${m.up.toFixed(2)} s, air ${m.air.toFixed(2)} s, distance ${Math.round(m.dist)} px` }] };
+  },
+  graph(s) { return { "vertical speed (px/s, + is down)": s.vy, "height above ground (px)": GROUND - H - s.y }; }
+};
+</script>

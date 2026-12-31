@@ -16,7 +16,9 @@ and node (for preview script syntax checks) are the only requirements.
 | `holdout/` | Sealed sets: the 38-case benchmark holdout and the 54-query activation holdout. Read `holdout/README.md` first |
 | `fixtures/` | Projects copied into each run. `fixtures/_truth/` is ground truth and is never copied into a run |
 | `pf_eval/` | Grader (`core.py`), run preparation, grading, blind pairs, reports (`harness.py`), routing simulation (`activation.py`) |
-| `runners/` | How runs are executed: offline agent (used in Phase 2), native Claude Code and native Codex (prepared, not yet executed) |
+| `runners/` | How runs are executed: offline agent (used in Phase 2), native Claude Code and native Codex (prepared, not yet executed). Phase 2.1.1: `packages.py` (exact host packages), `activation_evidence.py` (structured activation evidence), `budget.py` (persistent ledger) |
+| `native_eval.py` | One command line for native evaluation: preflight, packages, prepare, run, grade, collect, cleanup, ledger, verify-frozen, kit-check |
+| `native/` | Generated native plan (`native_plan.json`, `NATIVE_PLAN.md`), `RUNBOOK.md` (Linux and PowerShell), `BROWSER_TEST.md`, browser samples, kit README |
 | `skill-creator/` | The 12 original skill-creator cases, moved here unchanged from `technical-prompt/evals/` |
 | `tools/` | `build_cases.py` (regenerates the case files), `rescore_phase1.py` |
 | `results/` | Machine-readable results per evaluation round |
