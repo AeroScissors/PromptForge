@@ -90,6 +90,8 @@ def build(out_zip: str) -> dict:
             fh.write("\n")
         open(os.path.join(root, "dist", "SHA256SUMS"), "w").write("\n".join(sums) + "\n")
         copy_evals(root)
+        for name in ("REVIEW.md", "Check-empty-previews.html"):
+            shutil.move(os.path.join(root, "evals", "native", name), os.path.join(root, name))
         with open(os.path.join(root, "README.md"), "w", encoding="utf-8") as fh:
             fh.write(open(os.path.join(EVALS, "native", "KIT_README.md"), encoding="utf-8").read())
             fh.write("\n---\n\n# Repository README (copied unchanged from the branch)\n\n")

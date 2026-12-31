@@ -1,10 +1,14 @@
 # Real-browser preview test (Phase 2.1.1)
 
-**Status: pending.** No browser binary exists in the environment where this kit was prepared (the
+**Historical status in the original kit.** No browser binary exists in the environment where this kit was prepared (the
 Playwright 1.63 package is installed, but `chromium.launch()` fails with "Executable doesn't exist" and
 browser downloads are blocked). The script below has only been syntax-checked and run up to the launch
 step, where it exits 2 and writes `{"verdict": "pending"}`. jsdom checks (`preview_runtime_check.js`) are
 **not** real-browser verification and are never reported as such.
+
+The Phase 2F checker drives the canvas with ArrowRight before comparing frames so an idle game can demonstrate motion.
+
+For a quick manual check open Check-empty-previews.html from the extracted kit. It uses embedded copies of the four template files in sandboxed frames. Run both widths and save the JSON. This only checks empty templates.
 
 ## What it tests
 `evals/tools/preview_browser_check.mjs`, for every page at a narrow (360x740) and a desktop (1280x800)

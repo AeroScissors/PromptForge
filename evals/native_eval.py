@@ -148,6 +148,31 @@ def cmd_prepare(a):
 
 
 def cmd_run(a, rest):
+    if a.pilot or a.after_pilot:
+        # The pilot is one of the 20 planned runs. Never start the whole suite
+        # because a selector was empty or a pilot failed to finish.
+        if any(x.split("=")[0] in ("--only", "--max-runs") for x in rest):
+            raise SystemExit("Use the pilot options without other run selectors.")
+        keys = os.path.join(a.work, "keys")
+        manifest = harness.load_json(os.path.join(keys, f"manifest_{a.label}.json"))
+        metas = [harness.load_json(os.path.join(keys, m["run_id"]+".json")) for m in manifest]
+        pilot = [m for m in metas if m["case"]=="R-HELP-01" and m["condition"]=="E" and m["trial"]==1]
+        expected = {(i["id"], c, 1) for i in load_plan()["smoke_suite"] for c in ("D","E")}
+        if (len(pilot)!=1 or len(metas)!=len(expected) or any(m["host"]!=a.host for m in metas)
+                or {(m["case"],m["condition"],m["trial"]) for m in metas}!=expected):
+            raise SystemExit("Expected the full smoke manifest for this host.")
+        rid = pilot[0]["run_id"]
+        root = os.path.join(a.work, "runs", rid)
+        print("E pilot R-HELP-01 evidence folder", os.path.abspath(os.path.join(root, "out")))
+        if a.pilot:
+            rest += ["--only", rid, "--max-runs", "1"]
+        else:
+            from pf_eval import core
+            status = native.run_status(os.path.join(root,"out")) or {}
+            if (status.get("status")!="ok" or status.get("candidate_commit")!=load_plan()["candidates"]["E"]["commit"]
+                    or core.snapshot(os.path.join(root,"project")) != pilot[0]["before"]):
+                raise SystemExit("Pilot missing, unsuccessful or modified. Review it before continuing.")
+            rest += ["--max-runs", str(len(metas)-1)]
     return RUNNERS[a.host].main(["--work", a.work, "--label", a.label] + rest)
 
 
@@ -310,6 +335,9 @@ def main(argv=None):
     s.add_argument("--candidates", nargs="+", default=["D", "E"]); s.add_argument("--trials", type=int); s.add_argument("--seed", type=int, default=0)
     s = sub.add_parser("run", help="everything after --label goes to the host runner (see its --help)")
     s.add_argument("--work", required=True); s.add_argument("--host", choices=RUNNERS, required=True); s.add_argument("--label", required=True)
+    sel = s.add_mutually_exclusive_group()
+    sel.add_argument("--pilot", action="store_true", help="Select only E R-HELP-01 in the prepared smoke suite")
+    sel.add_argument("--after-pilot", action="store_true", help="Check the pilot and continue the same smoke suite")
     s = sub.add_parser("grade"); s.add_argument("--work", required=True); s.add_argument("--label", required=True); s.add_argument("--out", required=True)
     s = sub.add_parser("collect"); s.add_argument("--work", required=True); s.add_argument("--out", required=True)
     s.add_argument("--results"); s.add_argument("--with-projects", action="store_true")

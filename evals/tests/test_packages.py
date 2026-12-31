@@ -20,6 +20,26 @@ class PackageBuilderTests(unittest.TestCase):
         with zipfile.ZipFile(os.path.join(self.out, bp.TARGETS[target]["file"])) as z:
             return z.read("technical-prompt/" + name).decode()
 
+    def test_empty_checker_embeds_frozen_templates(self):
+        import base64
+        import json
+        from pathlib import Path
+        root = Path(bp.ROOT)
+        page = root / "Check-empty-previews.html"
+        if not page.exists():
+            page = root / "evals/native/Check-empty-previews.html"
+        files, _ = json.JSONDecoder().raw_decode(page.read_text(encoding="utf-8").split("const files=", 1)[1])
+        self.assertEqual(set(files), {"diagram", "ui", "game", "storyboard"})
+        for name, data in files.items():
+            self.assertEqual(base64.b64decode(data), (root / "technical-prompt/assets" / (name + ".html")).read_bytes())
+
+    def test_transformed_body_bytes(self):
+        with open(os.path.join(bp.ROOT, "technical-prompt", "SKILL.md"), "rb") as f:
+            expected = f.read().split(b"\n---\n", 1)[1]
+        for target in bp.TARGETS:
+            body = self.read(target, "SKILL.md").encode().split(b"\n---\n", 1)[1]
+            self.assertEqual(body, expected, target)
+
     def test_every_target_valid(self):
         for t, r in self.res.items():
             self.assertEqual(r["problems"], [], t)

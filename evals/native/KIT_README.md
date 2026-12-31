@@ -1,8 +1,13 @@
-# PromptForge Phase 2.1.1 Native Test Kit
+# PromptForge 2.1.1 • Reviewed portable test kit
+
+**Start with [the runbook](evals/native/RUNBOOK.md).** Complete sections 0–3 for one host. Only section 4 starts the pilot. Stop after the pilot and review the saved evidence before deciding whether to run section 5. No paid overage is required by this kit.
+
+**Preview check** — Open [Check-empty-previews.html](Check-empty-previews.html) locally after extracting the folder. Select both widths, expand the previews and save results. No AI calls are made.
+
+The local review copy keeps both candidates and all four distributed host packages unchanged. The revised plan check uses the included candidate sources and verifies their identities. Each pilot is part of its host’s 20-case run list. Continuing requires a separate decision. Review each host and browser independently. See [historical review notes](REVIEW.md).
 
 Everything needed to prepare and run the native Claude Code and Codex evaluation of the frozen
-Technical Prompt Skill candidates, without the repository's history. **Nothing in this kit has been run
-against a real host.** All runner behaviour was tested with mock executables only.
+Technical Prompt Skill candidates, without the repository's history. Model execution was tested with mock executables only.
 
 | Path | What it is |
 | --- | --- |
@@ -38,4 +43,4 @@ python3 -m unittest discover -s evals/tests
 python3 evals/native_eval.py preflight --host claude-code
 python3 evals/native_eval.py preflight --host codex
 ```
-Then follow `evals/native/RUNBOOK.md` from "Package preparation".
+Then follow sections 2–3 in `evals/native/RUNBOOK.md`.

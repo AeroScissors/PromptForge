@@ -137,7 +137,17 @@ def build_plan(with_packages: bool = True) -> dict:
         with tempfile.TemporaryDirectory() as tmp:
             for cand, c in CANDIDATES.items():
                 for host in HOSTS:
-                    r = packages.build_distribution(c["commit"], host, os.path.join(tmp, cand, host), cand)
+                    kit = os.path.join(os.path.dirname(EVALS), "candidates")
+                    options = {}
+                    if os.path.isfile(os.path.join(kit, "CANDIDATES.json")):
+                        with open(os.path.join(kit, "CANDIDATES.json"), encoding="utf-8") as meta:
+                            exported = json.load(meta)[cand]
+                        folder = os.path.join(kit, cand, "technical-prompt")
+                        if (exported["commit"] != c["commit"] or
+                                packages.manifest_hash(packages.tree_manifest(folder)) != exported["source_manifest_sha256"]):
+                            raise ValueError(f"Exported files or commit differ for {cand}")
+                        options = dict(source_dir=folder, commit=c["commit"])
+                    r = packages.build_distribution(c["commit"], host, os.path.join(tmp, cand, host), cand, **options)
                     dists[f"{cand}|{host}"] = {"file": r["file"], "sha256": r["sha256"], "files": len(r["runtime_manifest"]),
                                                "runtime_manifest_sha256": r["runtime_manifest_sha256"],
                                                "transformations": r["transformations"],

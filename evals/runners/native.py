@@ -149,7 +149,7 @@ def execute(cmd: list[str], cwd: str, env: dict, timeout: int, stdout_path: str,
     """Run one host process. Returns (returncode, stdout, stderr, timed_out, seconds)."""
     t0 = time.time()
     try:
-        p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout,
+        p = subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout,
                            encoding="utf-8", errors="replace")
         rc, out, err, to = p.returncode, p.stdout, p.stderr, False
     except subprocess.TimeoutExpired as e:
@@ -384,6 +384,10 @@ def batch(work: str, label: str, host: str, build_cmd, parse_output, pre: dict, 
                     report["runs"].append({"run_id": rid, "status": "setup_failed", "note": "; ".join(drift)})
                     report["stopped"] = f"installed skill changed before {rid} started: {drift}"
                     break
+            if core.snapshot(project) != meta["before"]:
+                report["stopped"] = f"project baseline changed before {rid} started"
+                report["runs"].append({"run_id": rid, "status": "setup_failed", "note": report["stopped"]})
+                break
             message = message_for(case, bool(cond.get("skill")), invoke_prefix, command_first)
             cmd, extra_env = build_cmd(run_dir, meta, cond, case, cap)
             if pre.get("path"):

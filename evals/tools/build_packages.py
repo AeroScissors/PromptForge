@@ -134,7 +134,8 @@ def transform(skill_dir: str, target: str) -> list[str]:
             log.append(f"removed frontmatter field {k}")
     new = "---\n" + "".join(kept).rstrip("\n") + "\n---\n" + body
     if new != text:
-        open(p, "w", encoding="utf-8").write(new)
+        with open(p, "w", encoding="utf-8", newline="\n") as output:
+            output.write(new)
     for d in COMPAT_STRIP_DIRS:
         if os.path.isdir(os.path.join(skill_dir, d)):
             shutil.rmtree(os.path.join(skill_dir, d))
@@ -301,7 +302,7 @@ def main(argv=None):
             fh.write(f"{t['sha256']}  {t['file']}\n")
     ok = all(not t["problems"] for t in res.values()) and all((manifest.get("reproducible") or {True: True}).values())
     for t, r in res.items():
-        print(f"{r['file']:38} {r['sha256'][:16]} {r['files']:3} files  problems={len(r['problems'])}  {'; '.join(r['transformations'])}")
+        print(f"{r['file']:38} {r['sha256'][:16]} {r.get('files', 0):3} files  problems={len(r['problems'])}  {'; '.join(r['transformations'])}")
         for p in r["problems"]:
             print("   PROBLEM", p)
     if "reproducible" in manifest:

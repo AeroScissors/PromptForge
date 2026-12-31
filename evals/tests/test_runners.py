@@ -83,6 +83,7 @@ CODEX_HELP = "Usage: codex exec [OPTIONS] [PROMPT]\n  --json\n  --sandbox <MODE>
              "  -o, --output-last-message <FILE>\n"
 
 
+@unittest.skipUnless(os.name=="posix", "Mock executables require a POSIX shell. Run these tests on Linux or WSL.")
 class RunnerBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()

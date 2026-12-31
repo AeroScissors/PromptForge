@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Real-browser validation of preview pages with Playwright (Phase 2.1.1). NOT RUN in this environment:
+// Real-browser validation of preview pages with Playwright (Phase 2.1.1). Original kit environment:
 // it has the playwright package but no browser binary, and browser downloads are blocked. jsdom checks
 // (preview_runtime_check.js) are NOT real-browser verification and are never reported as such.
 //
@@ -121,7 +121,7 @@ async function canvasInfo(page, sel) {
       let sum = 0;
       for (let i = 0; i < d.length; i += 4 * 61) {
         seen.add(d[i] + "," + d[i + 1] + "," + d[i + 2]);
-        sum = (sum + d[i] * 7 + d[i + 1] * 3 + d[i + 2]) % 1e9;
+        sum = (Math.imul(sum, 31) + d[i] * 7 + d[i + 1] * 3 + d[i + 2]) % 1e9;
       }
       return { size: [c.width, c.height], distinct_colours_sampled: Math.min(seen.size, 50), checksum: sum };
     } catch (e) {
@@ -133,8 +133,7 @@ async function canvasInfo(page, sel) {
 async function click(page, sel) {
   const el = page.locator(sel).first();
   if (!(await el.count()) || !(await el.isVisible())) return false;
-  await el.click({ timeout: 1500 }).catch(() => {});
-  return true;
+  return el.click({ timeout: 1500 }).then(() => true, () => false);
 }
 
 async function kindChecks(page, kind) {
@@ -145,9 +144,10 @@ async function kindChecks(page, kind) {
     const a = await shot();
     checks.play_clickable = await click(page, "#play");
     await wait(900);
-    checks.play_changes_frame = !same(a, await shot());
+    const nextFrame = await shot();
+    checks.play_changes_frame = !!(a && nextFrame && !same(a, nextFrame));
     await click(page, "#play");
-    for (const id of ["#next", "#prev", "#fwd", "#back"]) await click(page, id);
+    for (const id of ["#next", "#prev", "#fwd", "#back"]) checks[id.slice(1) + "_clickable"] = await click(page, id);
     checks.time_shown = (await page.locator("#time").count()) > 0;
     await click(page, "#contact");
     checks.contact_sheet_opens = await page.locator("#sheet").isVisible().catch(() => false);
@@ -155,31 +155,41 @@ async function kindChecks(page, kind) {
   } else if (kind === "game") {
     const c0 = await canvasInfo(page, "#game");
     checks.canvas_drawn = !!(c0 && c0.distinct_colours_sampled > 1);
-    await wait(500);
+    // A platformer can be stationary until the first input.
+    await page.locator("#game").focus();
+    await page.keyboard.down("ArrowRight");
+    await wait(320);
+    await page.keyboard.up("ArrowRight");
     const c1 = await canvasInfo(page, "#game");
-    checks.canvas_changes_over_time = !!(c0 && c1 && c0.checksum !== c1.checksum);
-    await page.locator("#game").focus().catch(() => {});
-    for (const key of ["ArrowRight", "Space", "ArrowLeft"]) await page.keyboard.press(key).catch(() => {});
+    checks.canvas_changes_over_time = !!(Number.isFinite(c0?.checksum) && Number.isFinite(c1?.checksum) && c0.checksum !== c1.checksum);
+
+    for (const key of ["ArrowRight", "Space", "ArrowLeft"]) await page.keyboard.press(key);
     checks.pause_clickable = await click(page, "#pause");
     await wait(200);
     const p0 = await canvasInfo(page, "#game");
     await wait(400);
     const p1 = await canvasInfo(page, "#game");
-    checks.pause_stops_canvas = !!(p0 && p1 && p0.checksum === p1.checksum);
+    checks.pause_stops_canvas = !!(Number.isFinite(p0?.checksum) && Number.isFinite(p1?.checksum) && p0.checksum === p1.checksum);
     await click(page, "#pause");
     checks.restart_clickable = await click(page, "#restart");
     await wait(400);
     const r = await canvasInfo(page, "#game");
     checks.restart_redraws = !!(r && r.distinct_colours_sampled > 1);
   } else if (kind === "ui") {
+    if (await page.locator("#compare").isVisible()) {
+      checks.compare_clickable = await click(page, "#compare");
+      await wait(300);
+      checks.compare_on = await page.locator("#compare").getAttribute("aria-pressed") === "true";
+      await click(page, "#compare");
+      checks.compare_off = await page.locator("#compare").getAttribute("aria-pressed") === "false";
+    }
+    for (const b of await page.locator("#widths button:visible, #views button:visible").all()) await b.click({timeout:1500});
+    // Reload preserves the selected width and view. Compare that view with itself.
+    await wait(800);
     const a = await shot();
-    checks.compare_clickable = await click(page, "#compare");
-    await wait(300);
-    await click(page, "#compare");
-    for (const b of await page.locator("#widths button:visible, #views button:visible").all()) await b.click({ timeout: 1000 }).catch(() => {});
     checks.reload_clickable = await click(page, "#reload");
     await wait(800);
-    checks.reload_restores_first_state = same(a, await shot());
+    checks.reload_preserves_selected_view = same(a, await shot());
   } else if (kind === "diagram") {
     const n = await page.evaluate(() => {
       const s = [...document.querySelectorAll("svg")].sort((a, b) => b.querySelectorAll("*").length - a.querySelectorAll("*").length)[0];

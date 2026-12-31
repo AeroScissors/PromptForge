@@ -32,7 +32,7 @@ PHASE21_SUMS = os.path.join(harness.EVALS, "results", "phase2_1", "packaging", "
 # Inside the portable Native Test Kit there is no git history: tests that export the candidates from
 # their commits are skipped there (the kit's own `native_eval.py kit-check` covers the shipped packages).
 import subprocess as _sp  # noqa: E402
-HAS_GIT = _sp.run(["git", "-C", os.path.dirname(harness.EVALS), "cat-file", "-e", E + "^{commit}"],
+HAS_GIT = bool(shutil.which("git")) and _sp.run(["git", "-C", os.path.dirname(harness.EVALS), "cat-file", "-e", E + "^{commit}"],
                   capture_output=True).returncode == 0
 needs_git = unittest.skipUnless(HAS_GIT, "needs the repository's git history (not shipped in the kit)")
 
@@ -248,6 +248,17 @@ class PackageModeBatchTests(Base):
         harness.prepare(self.work, self.cases, [{"case": "R-FACT-01", "condition": "E", "host": "codex"}], label="t")
         rc, rep = self.run_codex(mode="package")
         self.assertIn("no verified codex distribution", rep["stopped"])
+
+    def test_project_drift_before_first_execution(self):
+        m = harness.prepare(self.work, self.cases, [{"case": "R-FACT-01", "condition": "E", "host": "codex"}], label="t")
+        codex.main(["--work", self.work, "--label", "t"])
+        project = os.path.join(self.work, "runs", m[0]["run_id"], "project")
+        with open(os.path.join(project, "unexpected.txt"), "w") as out:
+            out.write("changed after preparation")
+        self.set_plan("ok")
+        _, report = self.run_codex(mode="package")
+        self.assertEqual(report["executed"], 0)
+        self.assertIn("project baseline changed", report["stopped"])
 
     def test_tampered_install_before_start_is_caught(self):
         m = harness.prepare(self.work, self.cases, [{"case": "R-FACT-01", "condition": "E", "host": "codex"}], label="t")
@@ -746,7 +757,7 @@ import native_eval  # noqa: E402
 import build_native_plan  # noqa: E402
 
 
-@needs_git
+@unittest.skipUnless(HAS_GIT or native_eval.in_kit(), "needs a clone or the portable kit")
 class PlanTests(unittest.TestCase):
     def test_plan_is_current_and_matches_datasets(self):
         self.assertEqual(build_native_plan.main(["--check"]), 0)
@@ -778,6 +789,37 @@ class PlanTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_GIT or native_eval.in_kit(), "needs git history or the kit's candidate sources")
 class CommandLineTests(Base):
+    def check_pilot(self, host):
+        work = os.path.join(self.tmp, "portable")
+        invoke = native_eval.main
+        self.assertEqual(invoke(["packages", "--work",work]),0)
+        common = ["--work",work,"--host",host,"--label","smoke"]
+        self.assertEqual(invoke(["prepare"]+common),0)
+        base = ["run"]+common+["--execute"]
+        early = ["--max-total-runs","2"]
+        later = ["--max-total-runs","20"]
+        if host=="claude-code":
+            early += ["--max-budget-usd","0.50","--max-total-usd","1","--billing","subscription"]
+            later += ["--max-budget-usd","0.50","--max-total-usd","10","--billing","subscription"]
+        with self.assertRaises(SystemExit):
+            invoke(base+["--after-pilot"]+later)
+        self.set_plan(*["ok"] * 20)
+        report=os.path.join(work,f"native_{host}_smoke_report.json")
+        self.assertEqual(invoke(base+["--pilot"]+early),0)
+        r=harness.load_json(report)
+        self.assertEqual(r["executed"],1)
+        self.assertEqual(r["runs"][0]["case"],"R-HELP-01")
+        self.assertEqual(harness.load_json(os.path.join(work,"keys",r["runs"][0]["run_id"]+".json"))["condition"],"E")
+        self.assertEqual(invoke(base+["--after-pilot","--change-limits"]+later),0)
+        r=harness.load_json(report)
+        self.assertEqual((r["executed"],r["skipped_ok"]),(19,1))
+
+    def test_claude_pilot_and_continue(self):
+        self.check_pilot("claude-code")
+
+    def test_codex_pilot_and_continue(self):
+        self.check_pilot("codex")
+
     def test_full_smoke_flow_with_mocks(self):
         work = os.path.join(self.tmp, "w")
         self.assertEqual(native_eval.main(["packages", "--work", work]), 0)

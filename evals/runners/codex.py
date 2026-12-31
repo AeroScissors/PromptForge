@@ -59,6 +59,9 @@ def make_builder(pre, args):
             cmd += ["--add-dir", scratch]
         if getattr(args, "model", None) and flags.get("model"):
             cmd += ["--model", args.model]
+        if getattr(args, "isolated_config", False):
+            cmd += ["--ignore-user-config", "--no-read-memories", "--no-subagents",
+                    "--web-search", "disabled", "-c", 'forced_login_method="chatgpt"']
         cmd.append(msg)
         return cmd, {"TMPDIR": scratch}
 
@@ -94,6 +97,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     native.common_args(ap)
     ap.add_argument("--git-init", action="store_true")
+    ap.add_argument("--isolated-config", action="store_true",
+                    help="Use ChatGPT auth without user config, memories, subagents or web search (requires recent CLI)")
     a = ap.parse_args(argv)
     pre = native.preflight("codex", [["--help"], ["exec", "--help"]], REQUIRED, OPTIONAL, ["~/.agents/skills", "~/.codex/skills"])
     if a.max_total_usd is not None:

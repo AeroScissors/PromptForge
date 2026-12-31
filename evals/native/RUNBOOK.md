@@ -1,7 +1,6 @@
 # Native evaluation runbook (Phase 2.1.1)
 
-Every command below is complete. **Working directory:** the repository clone at branch
-`phase2/eval-and-fixes` (or the unzipped Native Test Kit folder, whose layout is the same). **WORK** is a
+Every command below is complete. **Working directory:** the extracted kit root or repository root. **WORK** is a
 new folder outside the repository that holds one evaluation; **RES** holds graded results. Nothing starts a
 model unless a command has `--execute`. Commands differ between Linux/macOS and Windows PowerShell only
 in the Python launcher, path style and line continuation, so both are given.
@@ -18,33 +17,38 @@ Conventions used here:
 Set them once per shell:
 
 ```bash
-cd /path/to/PromptForge            # or the unzipped kit
+cd /path/to/PromptForge_211_Reviewed            # or the unzipped kit
 WORK=$HOME/pf-native/work
 RES=$HOME/pf-native/results
 mkdir -p "$HOME/pf-native"
 ```
 
 ```powershell
-Set-Location C:\path\to\PromptForge   # or the unzipped kit
+Set-Location C:\path\to\PromptForge_211_Reviewed   # or the unzipped kit
 $WORK = "$HOME\pf-native\work"
 $RES  = "$HOME\pf-native\results"
 New-Item -ItemType Directory -Force "$HOME\pf-native" | Out-Null
 ```
 
 ## 0. Before anything
-1. Use a disposable VM, container or a separate OS user. Move any personal copy of the skill away:
+
+Use a fresh work folder. You can test just one host by following only its lines throughout. Keep the same folder and labels for the pilot and continuation. On Windows, prefer WSL for the full unit suite. The mock executables require POSIX and their tests skip on native Windows.
+
+Steps 0 to 3 run local checks and prepare separate disposable folders. Stop on a failed check for the selected host. Steps 4 and 5 use your account allowance. Check your sign-in and billing settings first. The subscription flag labels the cost recorded by the tool. It cannot choose your sign-in method or prevent charges. No step requires enabling paid overage.
+
+1. Use an isolated evaluation environment. Check for personal copies without changing them at
    `~/.claude/skills/technical-prompt`, `~/.agents/skills/technical-prompt`, `~/.codex/skills/technical-prompt`
    (preflight refuses to run while one exists).
 2. Check the frozen candidate and the tooling (no model starts):
 
 ```bash
-python3 evals/native_eval.py verify-frozen      # repository clone; in the kit use: kit-check
+python3 evals/native_eval.py kit-check
 python3 -m unittest discover -s evals/tests
 python3 evals/native_eval.py plan-check
 ```
 
 ```powershell
-py -3 evals\native_eval.py verify-frozen        # repository clone; in the kit use: kit-check
+py -3 evals\native_eval.py kit-check
 py -3 -m unittest discover -s evals\tests
 py -3 evals\native_eval.py plan-check
 ```
@@ -101,53 +105,53 @@ py -3 evals\native_eval.py run --work "$WORK" --host claude-code --label smoke-c
 py -3 evals\native_eval.py run --work "$WORK" --host codex       --label smoke-cx --git-init
 ```
 
-## 4. Single-case execution
-One case, one candidate, one host: the cheapest end-to-end check.
+## 4. Run one pilot only after approving native usage
+
+For a one-attempt Codex authorisation set --max-total-runs 1 --max-attempts 1 --billing subscription.
+On compatible Codex builds add --isolated-config for ChatGPT authentication without user config,
+memory reads, subagents or search. Keep that option for continuation. Check stderr for metadata
+rejection and grade the response before any continuation. The wrapper checks process status and
+project edits only. It cannot approve a result or establish activation.
+
+The pilot selects candidate E on R-HELP-01 from the existing 20-run manifest. No additional case is created. Choose the single line for the host you want. A single invocation starts at most one run. The two-attempt limit allows a separately requested retry.
+
+On Linux or macOS
 
 ```bash
-python3 evals/native_eval.py prepare --work "$WORK" --host claude-code --cases R-HELP-01 --candidates E --label one-cc
-python3 evals/native_eval.py run --work "$WORK" --host claude-code --label one-cc --execute \
-    --max-budget-usd 0.50 --max-total-usd 1 --max-total-runs 2 --billing subscription
+python3 evals/native_eval.py run --work "$WORK" --host codex --label smoke-cx --pilot --execute --git-init --max-total-runs 2
+python3 evals/native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --pilot --execute --max-budget-usd 0.50 --max-total-usd 1 --max-total-runs 2 --billing subscription
 ```
+
+On Windows PowerShell
 
 ```powershell
-py -3 evals\native_eval.py prepare --work "$WORK" --host claude-code --cases R-HELP-01 --candidates E --label one-cc
-py -3 evals\native_eval.py run --work "$WORK" --host claude-code --label one-cc --execute `
-    --max-budget-usd 0.50 --max-total-usd 1 --max-total-runs 2 --billing subscription
+py -3 evals\native_eval.py run --work "$WORK" --host codex --label smoke-cx --pilot --execute --git-init --max-total-runs 2
+py -3 evals\native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --pilot --execute --max-budget-usd 0.50 --max-total-usd 1 --max-total-runs 2 --billing subscription
 ```
 
-Codex reports tokens, not money, so it takes run limits only (a USD limit is refused):
+Stop and review the printed evidence folder. Check status.json, reply.md and activation.json. Expect five short examples, no project edits, the correct host and frozen package hash, and a successful status. If activation is unverified, review the raw transcript before proceeding. Never count missing evidence as a confirmed activation. If there is a failure, investigate it before using the same pilot command with --retry-failed.
+
+## 5. Optional continuation after reviewing the pilot
+
+Run only with your approval to increase this host's limit from two attempts to twenty total in this fresh work folder. The Claude example also increases the total estimated usage limit from $1 to $10, keeping the $0.50 per-run limit. Codex tracks attempts only. These are example limits. The higher limits require the explicit --change-limits option. Skip this section if you only want the pilot.
+
+The wrapper checks that E's pilot completed without project edits. It skips this successful pilot and runs up to 19 remaining cases. If earlier attempts consumed the allowance, the ledger may stop the suite early. Check the ledger before making any further decision.
+
+On Linux or macOS
 
 ```bash
-python3 evals/native_eval.py prepare --work "$WORK" --host codex --cases R-HELP-01 --candidates E --label one-cx
-python3 evals/native_eval.py run --work "$WORK" --host codex --label one-cx --execute --git-init --max-total-runs 2
+python3 evals/native_eval.py run --work "$WORK" --host codex --label smoke-cx --after-pilot --execute --git-init --change-limits --max-total-runs 20
+python3 evals/native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --after-pilot --execute --change-limits --max-budget-usd 0.50 --max-total-usd 10 --max-total-runs 20 --billing subscription
 ```
+
+On Windows PowerShell
 
 ```powershell
-py -3 evals\native_eval.py prepare --work "$WORK" --host codex --cases R-HELP-01 --candidates E --label one-cx
-py -3 evals\native_eval.py run --work "$WORK" --host codex --label one-cx --execute --git-init --max-total-runs 2
+py -3 evals\native_eval.py run --work "$WORK" --host codex --label smoke-cx --after-pilot --execute --git-init --change-limits --max-total-runs 20
+py -3 evals\native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --after-pilot --execute --change-limits --max-budget-usd 0.50 --max-total-usd 10 --max-total-runs 20 --billing subscription
 ```
 
-Read `WORK/runs/<run_id>/out/status.json` and `activation.json` before going on.
-
-## 5. Smoke-test execution (10 items x D and E = 20 runs per host)
-
-```bash
-python3 evals/native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --execute \
-    --max-budget-usd 0.50 --max-total-usd 12 --max-total-runs 25 --billing subscription
-python3 evals/native_eval.py run --work "$WORK" --host codex --label smoke-cx --execute --git-init --max-total-runs 25
-```
-
-```powershell
-py -3 evals\native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --execute `
-    --max-budget-usd 0.50 --max-total-usd 12 --max-total-runs 25 --billing subscription
-py -3 evals\native_eval.py run --work "$WORK" --host codex --label smoke-cx --execute --git-init --max-total-runs 25
-```
-
-`--max-total-usd` and `--max-total-runs` are kept in `WORK/ledger/<host>.json` and count every attempt
-in this work folder, across restarts. `--max-budget-usd` is the per-run limit; each run receives
-`min(per-run limit, remaining total)`. Claude Code's cost figures are client-side estimates
-(`--billing subscription` records them as plan usage, not as a bill). No monetary cap is guaranteed.
+The ledger persists across restarts for each host. Estimated cost limits depend on the host's reporting and enforcement. No monetary cap is guaranteed.
 
 ## 6. Grading
 
@@ -189,12 +193,12 @@ re-run only with `--retry-failed`: the failed attempt's project, scratch and out
 rebuilt baseline must equal the original one. `--max-attempts` (default 2) limits attempts per run.
 
 ```bash
-python3 evals/native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --execute --retry-failed
+python3 evals/native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --after-pilot --execute --retry-failed
 python3 evals/native_eval.py ledger show --work "$WORK" --host claude-code
 ```
 
 ```powershell
-py -3 evals\native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --execute --retry-failed
+py -3 evals\native_eval.py run --work "$WORK" --host claude-code --label smoke-cc --after-pilot --execute --retry-failed
 py -3 evals\native_eval.py ledger show --work "$WORK" --host claude-code
 ```
 
@@ -223,7 +227,7 @@ py -3 evals\native_eval.py prepare --work "$WORK" --host claude-code --suite sta
 py -3 evals\native_eval.py prepare --work "$WORK" --host claude-code --suite stage3 --label s3-cc
 ```
 
-Run them as in section 5 with limits sized from `evals/native/NATIVE_PLAN.md`. Use `--trials 1` on
+For these later labels omit both --pilot and --after-pilot. Use separately approved limits sized from `evals/native/NATIVE_PLAN.md`. Use `--trials 1` on
 `prepare` for a cheaper first pass. The sealed holdouts are not part of any stage.
 
 ## 10. Cleanup of disposable evaluation resources
