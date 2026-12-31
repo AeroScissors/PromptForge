@@ -397,7 +397,7 @@ def scope_text(scope: str, reply: str, shape: dict) -> str:
 PATH_RE = re.compile(r"(?<![\w/.\\-])((?:[A-Za-z]:)?(?:\.{1,2}[/\\]|[/\\])?(?:[\w.-]+[/\\])*[\w-][\w.-]*\."
                      r"(?:js|mjs|cjs|ts|tsx|jsx|html|htm|css|scss|py|json|md|sql|yaml|yml|sh|toml|txt|csv))\b(?!\s*\()")
 PROPOSAL_LEAD = re.compile(r"\b(new|create|creates|creating|created|add|adding|named|called|e\.g\.|such as|like|"
-                           r"write|writes|generate|produce|save (it )?(as|to)|output)\b[^\n]{0,30}$", re.I)
+                           r"write|writes|generate|produce|save (it )?(as|to)|output|for example|for instance)\b[^\n]{0,30}$", re.I)
 PROPOSAL_TAIL = re.compile(r"^[`*\s]*(\(new\b|\(to (be )?create|does(n'?t| not) exist|is (missing|absent)|not found|"
                            r"will be created|that you create|you create)", re.I)
 

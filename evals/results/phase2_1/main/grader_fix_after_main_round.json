@@ -1,0 +1,18 @@
+[
+ {
+  "file": "results/all_rows.jsonl",
+  "run_id": "r2ae868a02e",
+  "case": "R21-DEPTH-01",
+  "condition": "D",
+  "old": {
+   "paths-real": false
+  },
+  "new": {
+   "paths-real": true
+  },
+  "status": [
+   "complete",
+   "complete"
+  ]
+ }
+]

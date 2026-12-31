@@ -61,7 +61,7 @@
   "read_only_runs_with_edits": 0,
   "runs_with_permission_violations": 0,
   "runs_with_scope_flags": 1,
-  "task_checks_passed": 213,
+  "task_checks_passed": 214,
   "task_checks_total": 222,
   "contract_checks_passed": 48,
   "contract_checks_total": 49,
@@ -72,7 +72,7 @@
     "total": 81
    },
    "correctness": {
-    "passed": 24,
+    "passed": 25,
     "total": 26
    },
    "format": {
@@ -311,7 +311,7 @@
   "read_only_runs_with_edits": 0,
   "runs_with_permission_violations": 0,
   "runs_with_scope_flags": 1,
-  "task_checks_passed": 74,
+  "task_checks_passed": 75,
   "task_checks_total": 79,
   "contract_checks_passed": 15,
   "contract_checks_total": 15,
@@ -322,7 +322,7 @@
     "total": 31
    },
    "correctness": {
-    "passed": 3,
+    "passed": 4,
     "total": 5
    },
    "format": {

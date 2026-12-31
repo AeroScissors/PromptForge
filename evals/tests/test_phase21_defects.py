@@ -123,6 +123,14 @@ class P21_03_Paths(unittest.TestCase):
         self.assertTrue(self.pe("Create a new file src/search/index.js and import it from app.js.")["pass"])
         self.assertTrue(self.pe("Add src/search.js (new) for the filter.")["pass"])
 
+    def test_proposed_file_given_as_example(self):
+        # found in the Phase 2.1 main round (R21-DEPTH-01, condition D): a file the prompt asks the
+        # receiver to create, introduced with "for example", was counted as a wrong path
+        self.assertTrue(self.pe("Add a separate SQL file for existing databases, for example migrations/001_unique.sql.")["pass"])
+        self.assertTrue(self.pe("Put the fixture somewhere new, for instance tests/fixtures/new.json.")["pass"])
+        # a real claim about an existing location is still checked
+        self.assertFalse(self.pe("The bug is in lib/app.js, for example on line 3.")["pass"])
+
     def test_missing_file_named_as_absent_is_fine(self):
         self.assertTrue(self.pe("There is no package.json in this project.")["pass"])
         self.assertTrue(self.pe("src/search.js does not exist yet; create it.")["pass"])

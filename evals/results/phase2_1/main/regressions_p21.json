@@ -37,13 +37,6 @@
  ],
  "improvements_E_over_D": [
   {
-   "case": "R21-DEPTH-01",
-   "run_id": "r2ae868a02e",
-   "kind": "check",
-   "check": "paths-real",
-   "detail": "unknown paths: migrations/001_events_event_id_unique.sql"
-  },
-  {
    "case": "R21-EMPTY-01",
    "run_id": "rcd9240e0b8",
    "kind": "check",
