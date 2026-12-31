@@ -258,7 +258,11 @@ def _is_label_only(before: str) -> bool:
 NEGATION = re.compile(r"\b(no|not|never|without|don'?t|doesn'?t|isn'?t|aren'?t|won'?t|avoid|cannot|can'?t|nahi|mat)\b[^.\n]{0,40}$", re.I)
 
 
-def find_affirmed(pattern: str, text: str, negation_guard: bool = True) -> bool:
+# a prohibition that opens a sentence and governs a list: "Do not add frameworks, libraries, ..., IndexedDB"
+PROHIBITION = re.compile(r"(^|[.\n]\s*)(do not|don'?t|never|no|without|avoid)\b[^.\n]{0,240}$", re.I)
+
+
+def find_affirmed(pattern: str, text: str, negation_guard: bool = True, sentence: bool = False) -> bool:
     """True if pattern matches somewhere that is not directly negated.
 
     The guard looks at the 40 characters before each match in the same sentence.
@@ -269,8 +273,11 @@ def find_affirmed(pattern: str, text: str, negation_guard: bool = True) -> bool:
         if not negation_guard:
             return True
         start = max(0, m.start() - 60)
-        if not NEGATION.search(text[start:m.start()]):
-            return True
+        if NEGATION.search(text[start:m.start()]):
+            continue
+        if sentence and PROHIBITION.search(text[max(0, m.start() - 260):m.start()]):
+            continue
+        return True
     return False
 
 
@@ -305,12 +312,16 @@ def run_check(check: dict, reply: str, shape: dict, ctx: dict) -> dict:
         res["pass"] = shape["fenced_blocks"] == 0
     elif t in ("mentions_all", "mentions_any", "mentions_none"):
         text = scope_text(check.get("scope", "reply"), reply, shape)
-        hits = {p: find_affirmed(p, text, check.get("negation_guard", True)) for p in check["patterns"]}
+        sent = check.get("negation_scope") == "sentence"
+        hits = {p: find_affirmed(p, text, check.get("negation_guard", True), sent) for p in check["patterns"]}
         if t == "mentions_all":
             res["pass"] = bool(text.strip()) and all(hits.values())
         elif t == "mentions_any":
             res["pass"] = bool(text.strip()) and any(hits.values())
-        else:  # mentions_none ignores the negation guard: any occurrence fails
+        elif check.get("negation_scope") == "sentence":
+            # opt-in: a term named only inside a prohibition ("Do not add React") is allowed
+            res["pass"] = not any(hits.values())
+        else:  # by default mentions_none ignores the negation guard: any occurrence fails
             res["pass"] = not any(re.search(p, text, re.I | re.M) for p in check["patterns"])
         res["detail"] = json.dumps({k: v for k, v in hits.items()})
     elif t == "max_words":
