@@ -35,7 +35,7 @@ import packages  # noqa: E402
 
 KIT = "PromptForge_Phase_2_1_1_Native_Test_Kit"
 PLAN = os.path.join(EVALS, "native", "native_plan.json")
-INCLUDE_EVALS = ["README.md", "run.py", "native_eval.py", "pf_eval", "runners", "tools", "native", "cases", "config",
+INCLUDE_EVALS = ["README.md", "run.py", "native_eval.py", "comparison.py", "pf_eval", "runners", "tools", "native", "cases", "config",
                  "fixtures", "tests", "activation/dev.jsonl", "results/phase2_1/packaging", "results/phase2_1/main/all_rows.jsonl",
                  "results/phase2_1_1"]
 NEVER = re.compile(r"(^|/)(holdout|\.git|__pycache__|node_modules)(/|$)|\.pyc$", re.I)

@@ -795,6 +795,7 @@ class CommandLineTests(Base):
         self.assertEqual(invoke(["packages", "--work",work]),0)
         common = ["--work",work,"--host",host,"--label","smoke"]
         self.assertEqual(invoke(["prepare"]+common),0)
+        self.assertEqual(invoke(["run"] + common), 0)
         base = ["run"]+common+["--execute"]
         early = ["--max-total-runs","2"]
         later = ["--max-total-runs","20"]
@@ -810,7 +811,18 @@ class CommandLineTests(Base):
         self.assertEqual(r["executed"],1)
         self.assertEqual(r["runs"][0]["case"],"R-HELP-01")
         self.assertEqual(harness.load_json(os.path.join(work,"keys",r["runs"][0]["run_id"]+".json"))["condition"],"E")
-        self.assertEqual(invoke(base+["--after-pilot","--change-limits"]+later),0)
+        with self.assertRaises(SystemExit):
+            invoke(base+["--after-pilot","--change-limits"]+later)
+        from review_gate import digest
+        from pathlib import Path
+        rid = r["runs"][0]["run_id"]
+        out = Path(work) / "runs" / rid / "out"
+        state = [harness.load_json(str(out / "status.json")), harness.grade_run(work, rid, native.native_cases()),
+                 harness.load_json(os.path.join(work, "ledger", host + ".json")),
+                 harness.load_json(str(out / "activation.json")), (out / "host_stderr.txt").read_text()]
+        receipt = os.path.join(work, "review.json")
+        harness.write_json(receipt, dict(approved=True, metadata_accepted=True, run_id=rid, evidence=digest(state)))
+        self.assertEqual(invoke(base+["--after-pilot","--change-limits","--review-file",receipt]+later),0)
         r=harness.load_json(report)
         self.assertEqual((r["executed"],r["skipped_ok"]),(19,1))
 

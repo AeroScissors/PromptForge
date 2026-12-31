@@ -33,6 +33,9 @@ open(ctr, "w").write(str(n + 1))
 mode = plan[n] if n < len(plan) else "ok"
 open(os.environ["MOCK_PLAN"] + ".cwd", "a").write(os.getcwd() + "\n")
 reply = "```text\nAdd a search box to app.js that filters notes by title and keeps localStorage notes.\n```"
+if any("technical-prompt help" in arg.lower() for arg in args):
+    reply = "\n".join("$technical-prompt " + stage + " sample." for stage in
+                      ["Analyse", "Preview", "Prompt only", "Implement", "Export skill"])
 if name == "claude":
     if mode == "ok" or mode == "edit_skill":
         if mode == "edit_skill":

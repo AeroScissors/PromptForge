@@ -172,6 +172,35 @@ def cmd_run(a, rest):
             if (status.get("status")!="ok" or status.get("candidate_commit")!=load_plan()["candidates"]["E"]["commit"]
                     or core.snapshot(os.path.join(root,"project")) != pilot[0]["before"]):
                 raise SystemExit("Pilot missing, unsuccessful or modified. Review it before continuing.")
+            from pathlib import Path
+            from review_gate import digest, help_contract
+            if not a.review_file:
+                raise SystemExit("Missing independent review. Use comparison.py for G.")
+            review = harness.load_json(a.review_file)
+            out = Path(root) / "out"
+            grade = harness.grade_run(a.work, rid, native.native_cases())
+            ledger = harness.load_json(os.path.join(a.work, "ledger", a.host + ".json"))
+            act = harness.load_json(str(out / "activation.json"))
+            err = (out / "host_stderr.txt").read_text(encoding="utf8")
+            rows = ledger["entries"]
+            if not (review == {"approved": True, "metadata_accepted": True, "run_id": rid,
+                               "evidence": digest([status, grade, ledger, act, err])}
+                    and grade["status"] == "complete" and grade["checks_total"] == grade["checks_passed"] == 4
+                    and help_contract((out / "reply.md").read_text(encoding="utf8"))
+                    and not grade["edited"] and not grade["fixture_problems"] and not grade["previews"]
+                    and status["returncode"] == 0 and status["host_requested"] == a.host
+                    and "invalid openai.yaml" not in err.lower() and status["activation"] == act
+                    and act["verdict"] == "confirmed" and ledger["host"] == a.host and len(rows) == 1
+                    and rows[0]["run_id"] == rid and rows[0]["state"] == "settled" and rows[0]["status"] == "ok"
+                    and status["distribution_sha256"] == load_plan()["packages"]["E|" + a.host]["sha256"]):
+                raise SystemExit("Pilot review failed")
+            for meta in metas:
+                project = os.path.join(a.work, "runs", meta["run_id"], "project")
+                if (meta["before"] != core.snapshot(project) or
+                        meta["commit"] != load_plan()["candidates"][meta["condition"]]["commit"] or
+                        meta.get("setup", {}).get("distribution_sha256") !=
+                        load_plan()["packages"][meta["condition"] + "|" + a.host]["sha256"]):
+                    raise SystemExit("Prepared environment drift")
             rest += ["--max-runs", str(len(metas)-1)]
     return RUNNERS[a.host].main(["--work", a.work, "--label", a.label] + rest)
 
@@ -335,6 +364,7 @@ def main(argv=None):
     s.add_argument("--candidates", nargs="+", default=["D", "E"]); s.add_argument("--trials", type=int); s.add_argument("--seed", type=int, default=0)
     s = sub.add_parser("run", help="everything after --label goes to the host runner (see its --help)")
     s.add_argument("--work", required=True); s.add_argument("--host", choices=RUNNERS, required=True); s.add_argument("--label", required=True)
+    s.add_argument("--review-file", help="Independent review record required for legacy smoke continuation")
     sel = s.add_mutually_exclusive_group()
     sel.add_argument("--pilot", action="store_true", help="Select only E R-HELP-01 in the prepared smoke suite")
     sel.add_argument("--after-pilot", action="store_true", help="Check the pilot and continue the same smoke suite")

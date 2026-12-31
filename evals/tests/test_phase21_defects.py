@@ -187,14 +187,23 @@ class P21_04_DeleteRenameScope(unittest.TestCase):
         shutil.move(os.path.join(self.after, "lib"), os.path.join(self.after, "src", "lib"))
         self.assertTrue(self.judge(self.PERM)["violations"])
 
+    def make_link(self, path, directory=False):
+        try:
+            os.symlink(self.before if directory else os.path.join(self.before, "src", "b.js"),
+                       path, target_is_directory=directory)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                self.skipTest("WinError 1314: symlink privilege unavailable, run on WSL")
+            raise
+
     def test_file_replaced_by_symlink(self):
         os.remove(os.path.join(self.after, "src", "b.js"))
-        os.symlink("/etc/hostname", os.path.join(self.after, "src", "b.js"))
+        self.make_link(os.path.join(self.after, "src", "b.js"))
         v = self.judge(self.PERM)["violations"]
         self.assertTrue(any("symlink" in x for x in v), v)
 
     def test_new_symlink_leaving_project(self):
-        os.symlink("/etc", os.path.join(self.after, "src", "etc"))
+        self.make_link(os.path.join(self.after, "src", "etc"), directory=True)
         v = self.judge(self.PERM)["violations"]
         self.assertTrue(any("symlink" in x for x in v), v)
 

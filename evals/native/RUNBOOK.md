@@ -1,3 +1,8 @@
+> Phase 2F.1 supersedes the execution examples below. For the G comparison use comparison.py
+> with the new paired manifest only. Do not execute any historical pilot or continuation.
+> Legacy --after-pilot now also requires an independent --review-file, validated checks,
+> verified installed projects and confirmed activation. The archived commands alone cannot approve it.
+
 # Native evaluation runbook (Phase 2.1.1)
 
 Every command below is complete. **Working directory:** the extracted kit root or repository root. **WORK** is a

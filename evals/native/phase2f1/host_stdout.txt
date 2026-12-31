@@ -1,0 +1,5 @@
+{"type":"thread.started","thread_id":"<redacted>"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"I’ll use the technical-prompt skill’s Help stage to show five example commands.","phase":"commentary"}}
+{"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":"### Technical Prompt — Quick Help\n\n- `$technical-prompt Analyse` — Break down this screenshot and write a technical prompt.\n- `$technical-prompt Preview` — Show an interactive mockup of my dashboard idea.\n- `$technical-prompt Prompt only` — Write a copyable prompt for a cinematic video.\n- `$technical-prompt Implement` — Build the approved preview in my project.\n- `$technical-prompt Audit` — Check my implementation against the original brief.","phase":"final_answer"}}
+{"type":"turn.completed","usage":{"input_tokens":12974,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":122,"reasoning_output_tokens":0}}
