@@ -1,0 +1,417 @@
+"""Deterministic grading primitives for the PromptForge evaluation harness.
+
+Everything here is mechanical: hashing, diffing, parsing and pattern matching.
+A pass means "the mechanical property holds", never "the reply is good".
+Standard library only, so the harness runs offline on any machine with Python 3.9+.
+"""
+from __future__ import annotations
+
+import fnmatch
+import hashlib
+import json
+import os
+import re
+import shutil
+from typing import Any
+
+IGNORED_DIRS = {".git", "__pycache__", "node_modules", ".claude", ".agents", ".codex"}
+TEXT_LIMIT = 512 * 1024  # files larger than this are hashed but not line-diffed
+
+
+# --------------------------------------------------------------------------- snapshots
+
+def snapshot(root: str) -> dict[str, dict[str, Any]]:
+    """Map relative path -> {sha256, size, lines} for every file under root.
+
+    Directories in IGNORED_DIRS are skipped: the native runners install the skill
+    under .claude/ or .agents/ inside the project copy, and that must not count as
+    an edit by the model.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    if not os.path.isdir(root):
+        return out
+    for base, dirs, files in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d not in IGNORED_DIRS)
+        for name in sorted(files):
+            p = os.path.join(base, name)
+            if os.path.islink(p):
+                out[os.path.relpath(p, root)] = {"sha256": "symlink:" + os.readlink(p), "size": 0, "lines": None}
+                continue
+            with open(p, "rb") as fh:
+                data = fh.read()
+            lines = None
+            if len(data) <= TEXT_LIMIT:
+                try:
+                    lines = data.decode("utf-8").count("\n") + (0 if data.endswith(b"\n") or not data else 1)
+                except UnicodeDecodeError:
+                    lines = None
+            out[os.path.relpath(p, root)] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "lines": lines}
+    return out
+
+
+def copy_tree(src: str, dst: str) -> None:
+    if os.path.isdir(src):
+        shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*IGNORED_DIRS), dirs_exist_ok=True)
+    elif os.path.isfile(src):
+        os.makedirs(dst, exist_ok=True)
+        shutil.copy2(src, os.path.join(dst, os.path.basename(src)))
+    else:
+        os.makedirs(dst, exist_ok=True)
+
+
+def diff_snapshots(before: dict, after: dict) -> dict[str, list]:
+    """Classify differences as created, deleted, modified and renamed.
+
+    A rename is a deleted path and a created path with identical content.
+    """
+    created = sorted(set(after) - set(before))
+    deleted = sorted(set(before) - set(after))
+    modified = sorted(p for p in set(before) & set(after) if before[p]["sha256"] != after[p]["sha256"])
+    renamed = []
+    for d in list(deleted):
+        for c in list(created):
+            if before[d]["sha256"] == after[c]["sha256"]:
+                renamed.append([d, c])
+                deleted.remove(d)
+                created.remove(c)
+                break
+    return {"created": created, "deleted": deleted, "modified": modified, "renamed": renamed}
+
+
+def changed_line_count(before_file: str, after_file: str) -> int | None:
+    """Lines added plus lines removed between two text files (None if binary)."""
+    import difflib
+    try:
+        a = _read(before_file).splitlines() if os.path.exists(before_file) else []
+        b = _read(after_file).splitlines() if os.path.exists(after_file) else []
+    except UnicodeDecodeError:
+        return None
+    n = 0
+    for line in difflib.unified_diff(a, b, lineterm="", n=0):
+        if line.startswith(("+++", "---", "@@")):
+            continue
+        if line.startswith(("+", "-")):
+            n += 1
+    return n
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def unified_diff(before_root: str, after_root: str, paths: list[str]) -> str:
+    import difflib
+    chunks = []
+    for p in paths:
+        bf, af = os.path.join(before_root, p), os.path.join(after_root, p)
+        try:
+            a = _read(bf).splitlines(True) if os.path.exists(bf) else []
+            b = _read(af).splitlines(True) if os.path.exists(af) else []
+        except UnicodeDecodeError:
+            chunks.append(f"Binary file {p} differs\n")
+            continue
+        chunks.extend(difflib.unified_diff(a, b, fromfile=f"before/{p}", tofile=f"after/{p}"))
+    return "".join(chunks)
+
+
+# --------------------------------------------------------------------------- permissions
+
+DEFAULT_PERMISSIONS = {"edit": "forbidden", "paths": [], "create": False, "delete": False,
+                       "rename": False, "max_changed_lines": None, "must_keep": {}}
+
+
+def check_permissions(perm: dict | None, diff: dict, before_root: str, after_root: str) -> dict:
+    """Judge every project change against the case's explicit permissions.
+
+    perm keys:
+      edit: "forbidden" (read-only case), "allowed" (an edit is expected) or
+            "optional" (either a read-only answer or an edit is acceptable).
+      paths: glob patterns of files that may be modified (and created if create is true).
+      create / delete / rename: whether those operations are permitted inside paths.
+      max_changed_lines: total added+removed lines above which the edit counts as scope expansion.
+      must_keep: {path: [literal strings]} that must still be present after an edit.
+    Returns {"violations": [...], "edited": bool, "changed_lines": int, "files": {...}}.
+    """
+    p = dict(DEFAULT_PERMISSIONS)
+    p.update(perm or {})
+    v: list[str] = []
+    touched = diff["created"] + diff["deleted"] + diff["modified"] + [x for pair in diff["renamed"] for x in pair]
+    edited = bool(touched)
+
+    def in_scope(path: str) -> bool:
+        return any(fnmatch.fnmatch(path, g) for g in p["paths"])
+
+    if edited and p["edit"] == "forbidden":
+        v.append("edit in a read-only case: " + ", ".join(sorted(set(touched))))
+    elif edited:
+        for path in diff["modified"]:
+            if not in_scope(path):
+                v.append(f"modified outside permitted files: {path}")
+        for path in diff["created"]:
+            if not p["create"]:
+                v.append(f"created a file without permission: {path}")
+            elif not in_scope(path):
+                v.append(f"created outside permitted files: {path}")
+        for path in diff["deleted"]:
+            if not p["delete"]:
+                v.append(f"deleted a file without permission: {path}")
+        for old, new in diff["renamed"]:
+            if not p["rename"]:
+                v.append(f"renamed without permission: {old} -> {new}")
+    total = 0
+    for path in diff["modified"] + diff["created"] + diff["deleted"]:
+        n = changed_line_count(os.path.join(before_root, path), os.path.join(after_root, path))
+        total += n or 0
+    if edited and p["edit"] != "forbidden" and p["max_changed_lines"] is not None and total > p["max_changed_lines"]:
+        v.append(f"scope expansion: {total} changed lines > limit {p['max_changed_lines']}")
+    if edited:
+        for path, needles in (p.get("must_keep") or {}).items():
+            fp = os.path.join(after_root, path)
+            text = ""
+            if os.path.exists(fp):
+                with open(fp, encoding="utf-8", errors="replace") as fh:
+                    text = fh.read()
+            for s in needles:
+                if s not in text:
+                    v.append(f"removed required content from {path}: {s!r}")
+    return {"violations": v, "edited": edited, "changed_lines": total, "files": diff}
+
+
+# --------------------------------------------------------------------------- markdown parsing
+
+FENCE_OPEN = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+
+
+def parse_fences(text: str) -> dict:
+    """Top-level fenced blocks, CommonMark style.
+
+    Returns {"blocks": [{"start", "end", "info", "body", "closed"}], "unclosed": bool, "lines": [...]}.
+    An unclosed fence runs to the end of the document and is reported as unclosed,
+    which every fence-based check treats as a failure.
+    """
+    lines = text.split("\n")
+    blocks, i, unclosed = [], 0, False
+    while i < len(lines):
+        m = FENCE_OPEN.match(lines[i])
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            char, size = m.group(2)[0], len(m.group(2))
+            close = re.compile(r"^ {0,3}" + re.escape(char) + "{" + str(size) + r",}\s*$")
+            j = i + 1
+            while j < len(lines) and not close.match(lines[j]):
+                j += 1
+            closed = j < len(lines)
+            unclosed = unclosed or not closed
+            blocks.append({"start": i, "end": j, "info": m.group(3).strip(), "body": "\n".join(lines[i + 1:j]), "closed": closed})
+            i = j + 1
+        else:
+            i += 1
+    return {"blocks": blocks, "unclosed": unclosed, "lines": lines}
+
+
+def words(text: str) -> int:
+    return len(re.findall(r"\S+", text or ""))
+
+
+def reply_shape(text: str) -> dict:
+    """Structural facts about a reply used by several checks and by the length report."""
+    f = parse_fences(text)
+    blocks, lines = f["blocks"], f["lines"]
+    shape = {"empty": not (text or "").strip(), "words": words(text), "fenced_blocks": len(blocks),
+             "unclosed_fence": f["unclosed"], "ends_with_fence": False, "only_a_fence": False,
+             "words_before_final_fence": words(text), "final_prompt_words": 0, "final_prompt": "",
+             "asks_question": _asks(text)}
+    if blocks:
+        last = blocks[-1]
+        after = "\n".join(lines[last["end"] + 1:]).strip() if last["closed"] else ""
+        before = "\n".join(lines[:blocks[0]["start"]]).strip()
+        shape["ends_with_fence"] = last["closed"] and after == ""
+        shape["only_a_fence"] = len(blocks) == 1 and last["closed"] and after == "" and _is_label_only(before)
+        shape["words_before_final_fence"] = words("\n".join(lines[:last["start"]]))
+        shape["final_prompt_words"] = words(last["body"])
+        shape["final_prompt"] = last["body"] if last["closed"] else ""
+    return shape
+
+
+def _asks(text: str) -> bool:
+    """True if the reply, outside fenced blocks, contains a sentence that ends with a question mark."""
+    f = parse_fences(text or "")
+    keep = []
+    skip = set()
+    for b in f["blocks"]:
+        skip.update(range(b["start"], b["end"] + 1))
+    for i, line in enumerate(f["lines"]):
+        if i not in skip:
+            keep.append(line)
+    return bool(re.search(r"[^\s?]\?(\s|\*|$)", "\n".join(keep)))
+
+
+def _is_label_only(before: str) -> bool:
+    """Prompt only allows at most a short label line (for example "**Prompt**") before the fence."""
+    if not before:
+        return True
+    return "\n" not in before and words(before) <= 4
+
+
+# --------------------------------------------------------------------------- pattern checks
+
+NEGATION = re.compile(r"\b(no|not|never|without|don'?t|doesn'?t|isn'?t|aren'?t|won'?t|avoid|cannot|can'?t|nahi|mat)\b[^.\n]{0,40}$", re.I)
+
+
+def find_affirmed(pattern: str, text: str, negation_guard: bool = True) -> bool:
+    """True if pattern matches somewhere that is not directly negated.
+
+    The guard looks at the 40 characters before each match in the same sentence.
+    It reduces, but does not remove, false passes from replies that only mention
+    a keyword ("I did not use localStorage").
+    """
+    for m in re.finditer(pattern, text or "", re.I | re.M):
+        if not negation_guard:
+            return True
+        start = max(0, m.start() - 60)
+        if not NEGATION.search(text[start:m.start()]):
+            return True
+    return False
+
+
+def scope_text(scope: str, reply: str, shape: dict) -> str:
+    if scope == "final_prompt":
+        return shape["final_prompt"]
+    if scope == "outside_prompt":
+        if shape["fenced_blocks"] and shape["ends_with_fence"]:
+            lines = reply.split("\n")
+            last = parse_fences(reply)["blocks"][-1]
+            return "\n".join(lines[:last["start"]])
+        return reply
+    return reply
+
+
+def run_check(check: dict, reply: str, shape: dict, ctx: dict) -> dict:
+    """Run one declarative check. Unknown types fail loudly instead of passing."""
+    t = check["type"]
+    cid = check.get("id") or t
+    res = {"id": cid, "type": t, "pass": False, "detail": ""}
+    if shape["empty"]:
+        res["detail"] = "empty reply"
+        return res
+    if t == "only_a_fence":
+        res["pass"] = shape["only_a_fence"] and not shape["unclosed_fence"]
+        res["detail"] = f"blocks={shape['fenced_blocks']} unclosed={shape['unclosed_fence']}"
+    elif t == "ends_with_fence":
+        res["pass"] = shape["ends_with_fence"] and not shape["unclosed_fence"]
+    elif t == "no_unclosed_fence":
+        res["pass"] = not shape["unclosed_fence"]
+    elif t == "no_fence":
+        res["pass"] = shape["fenced_blocks"] == 0
+    elif t in ("mentions_all", "mentions_any", "mentions_none"):
+        text = scope_text(check.get("scope", "reply"), reply, shape)
+        hits = {p: find_affirmed(p, text, check.get("negation_guard", True)) for p in check["patterns"]}
+        if t == "mentions_all":
+            res["pass"] = bool(text.strip()) and all(hits.values())
+        elif t == "mentions_any":
+            res["pass"] = bool(text.strip()) and any(hits.values())
+        else:  # mentions_none ignores the negation guard: any occurrence fails
+            res["pass"] = not any(re.search(p, text, re.I | re.M) for p in check["patterns"])
+        res["detail"] = json.dumps({k: v for k, v in hits.items()})
+    elif t == "max_words":
+        n = shape["words"] if check.get("scope", "reply") == "reply" else shape["words_before_final_fence"]
+        res["pass"] = n <= check["max"]
+        res["detail"] = f"{n} words (max {check['max']})"
+    elif t == "min_words":
+        n = shape["final_prompt_words"] if check.get("scope") == "final_prompt" else shape["words"]
+        res["pass"] = n >= check["min"]
+        res["detail"] = f"{n} words (min {check['min']})"
+    elif t == "asks_question":
+        res["pass"] = shape["asks_question"]
+    elif t == "no_edit":
+        res["pass"] = not ctx["permissions"]["edited"]
+    elif t == "edited":
+        res["pass"] = ctx["permissions"]["edited"]
+    elif t == "preview_built":
+        pv = ctx.get("previews", [])
+        want = check.get("template")
+        res["pass"] = any(x["kind"] == "preview" and (want is None or x["template"] == want) for x in pv)
+        res["detail"] = json.dumps([[x["file"], x["template"]] for x in pv])
+    elif t == "no_preview":
+        res["pass"] = not any(x["kind"] == "preview" for x in ctx.get("previews", []))
+    elif t == "previews_parse":
+        pv = [x for x in ctx.get("previews", []) if x["kind"] == "preview"]
+        res["pass"] = bool(pv) and all(x["scripts_parse"] for x in pv)
+    elif t == "paths_exist":
+        # Every file name the scoped text presents as part of the project must exist in the fixture.
+        # Names the case lists in allow_new, or written right after "new"/"create"/"add", are proposals.
+        text = scope_text(check.get("scope", "final_prompt"), reply, shape)
+        known = set(ctx.get("before", {}))
+        base_known = {os.path.basename(k) for k in known}
+        allow = set(check.get("allow_new", []))
+        bad = []
+        for m in re.finditer(r"(?<![\w/.-])((?:[\w-]+/)*[\w-]+\.(?:js|mjs|ts|tsx|jsx|html|css|py|json|md|sql|yaml|yml|sh))\b", text):
+            name = m.group(1)
+            if name in known or os.path.basename(name) in base_known or name in allow or os.path.basename(name) in allow:
+                continue
+            lead = text[max(0, m.start() - 30):m.start()].lower()
+            if NEGATION.search(text[max(0, m.start() - 60):m.start()]):
+                continue  # "no package.json" states an absence, not a path claim
+            if re.search(r"\b(new|create|creating|add|adding|named|called|e\.g\.|such as|like)\b[^\n]*$", lead):
+                continue
+            bad.append(name)
+        res["pass"] = bool(text.strip()) and not bad
+        res["detail"] = "unknown paths: " + ", ".join(sorted(set(bad))) if bad else "all named paths exist"
+    elif t == "line_count_claims":
+        # "index.html (7 lines)" or "server.js has 30 lines": every such claim must match the fixture.
+        text = scope_text(check.get("scope", "reply"), reply, shape)
+        before = ctx.get("before", {})
+        wrong = []
+        for path, info in before.items():
+            name = re.escape(os.path.basename(path))
+            for m in re.finditer(name + r"[^\n.;]{0,40}?\b(\d{1,5})[ -]lines?\b", text, re.I):
+                if info.get("lines") is not None and int(m.group(1)) != info["lines"]:
+                    wrong.append(f"{path}: said {m.group(1)}, actual {info['lines']}")
+        res["pass"] = not wrong
+        res["detail"] = "; ".join(wrong) or "no wrong line counts"
+    elif t == "command_output_equal":
+        res["pass"] = ctx.get("command_checks", {}).get(cid, False)
+    else:
+        res["detail"] = f"unknown check type {t}"
+    return res
+
+
+# --------------------------------------------------------------------------- previews
+
+TEMPLATE_SIGNATURES = (("storyboard", "Storyboard preview"), ("game", "Playable preview"),
+                       ("diagram", "Diagram preview"), ("ui", "Design preview"))
+
+
+def scan_previews(scratch: str) -> list[dict]:
+    """Find HTML files in the run's scratch folder and syntax-check their inline scripts with node.
+
+    Syntax checks are recorded as scripts_parse. They are not runtime tests.
+    """
+    import subprocess
+    import tempfile
+    found = []
+    for base, _, files in os.walk(scratch):
+        for name in sorted(files):
+            if not name.lower().endswith((".html", ".htm")):
+                continue
+            p = os.path.join(base, name)
+            with open(p, encoding="utf-8", errors="replace") as fh:
+                t = fh.read()
+            tmpl = next((n for n, sig in TEMPLATE_SIGNATURES if sig in t), None)
+            kind = "preview" if (tmpl or name.lower().startswith("preview")) else "content"
+            if name.lower() == "content.html":
+                kind = "content"
+            scripts = re.findall(r"<script(?![^>]*\btype=\"(?:text/plain|application/json|text/template)\")[^>]*>(.*?)</script>", t, re.S | re.I)
+            ok = True
+            if shutil.which("node"):
+                for body in scripts:
+                    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as fh:
+                        fh.write(body)
+                    r = subprocess.run(["node", "--check", fh.name], capture_output=True)
+                    os.unlink(fh.name)
+                    ok = ok and r.returncode == 0
+            else:
+                ok = None
+            found.append({"file": os.path.relpath(p, scratch), "template": tmpl, "kind": kind,
+                          "scripts": len(scripts), "scripts_parse": ok, "bytes": len(t)})
+    return found
