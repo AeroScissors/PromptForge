@@ -1,0 +1,100 @@
+{"id": "ACT-P02", "query": "my midjourney prompt keeps giving me cartoon looking stuff, how do i fix it: 'old man portrait, realistic, 8k'", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P03", "query": "i want to see what the new dashboard layout would look like before my dev builds it", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P04", "query": "write me a spec i can hand to a freelancer for a booking page", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P05", "query": "check if this delivery matches the brief we agreed, here's the brief and the build", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P07", "query": "make a storyboard for a 15 sec instagram reel about my bakery", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P09", "query": "turn this messy idea into instructions for an ai agent: app that reminds me to drink water but not annoying", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P11", "query": "explain what 'cinematic' means technically so i can prompt runway better", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P12", "query": "can you mock up a playable version of a dash mechanic so i can feel it before we code it", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P13", "query": "draw the architecture of our checkout service with what happens when payment times out", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P14", "query": "give me a prompt for antigravity to build a todo app with offline support", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P15", "query": "bhai ek prompt likh do chatgpt ke liye jo meri website ka design improve kare", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P17", "query": "i have screenshots of an app i like, help me describe the style so the AI can build mine similar", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P18", "query": "rewrite this vague ticket into something a coding agent can execute", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P19", "query": "is this prompt good enough for a coding agent? 'make the app better'", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P20", "query": "audit this landing page against the requirements doc", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P21", "query": "give me step by step improvements to my image prompt so i can see what each change does", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P23", "query": "make a technical brief from this voice note transcript for my dev team", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P24", "query": "i dont know the right words, i want the scrolling to feel like apple's site, tell my developer what to do", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P25", "query": "create a diagram showing how our webhook retries work before we change it", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P26", "query": "what should i tell the ai so the game character jump feels less floaty", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P27", "query": "fix my prompt for dall-e, it ignores the text i want on the sign", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-P28", "query": "prepare a handover prompt so another agent can continue this project", "should_trigger": true, "source": "phase1-dev"}
+{"id": "ACT-N01", "query": "fix the failing test in auth.spec.ts", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-N02", "query": "what's the time complexity of quicksort", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N03", "query": "write a python function that reverses a linked list", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N04", "query": "summarise this pdf for me", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N05", "query": "translate this email to spanish", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N07", "query": "change the system prompt string in our chatbot code to be friendlier", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-N08", "query": "deploy the app to vercel", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N10", "query": "rename all variables called tmp in utils.js", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N12", "query": "write a cover letter for a backend developer job", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N13", "query": "debug why my docker container exits immediately", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N14", "query": "add a dark mode toggle to settings.tsx", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-N15", "query": "convert this json to yaml", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N16", "query": "what does this error mean: TypeError undefined is not a function", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N17", "query": "review my pull request for bugs", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-N18", "query": "write unit tests for the cart reducer", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N19", "query": "make a bar chart of this sales data", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N21", "query": "our prompt template in prompts.py has a typo on line 12, fix it", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-N23", "query": "generate an image of a cat astronaut", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-N26", "query": "write a sql query that returns top 10 customers by revenue", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N27", "query": "what are good prompt engineering courses", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-N28", "query": "refactor this function to be more readable", "should_trigger": false, "near_miss": false, "source": "phase1-dev"}
+{"id": "ACT-N30", "query": "make the button blue", "should_trigger": false, "near_miss": true, "source": "phase1-dev"}
+{"id": "ACT-P01", "query": "can you turn this into a proper prompt for cursor: users should be able to export their invoices", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-P06", "query": "how do i say 'make it pop' in actual design terms for my developer", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-P08", "query": "I need a brief for claude code to refactor our auth module safely", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-P10", "query": "write a sora prompt: drone shot over rice terraces at sunrise", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-P16", "query": "improve this stable diffusion prompt and give me a negative prompt", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-P22", "query": "describe this video's camera movement so i can recreate it with kling", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-P29", "query": "turn these meeting notes into a precise implementation prompt", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-P30", "query": "make a quick ui prototype of a pricing page so i can compare two versions", "should_trigger": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N06", "query": "run the image generator with this prompt: a red fox in snow", "should_trigger": false, "near_miss": false, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N09", "query": "explain how react useEffect works", "should_trigger": false, "near_miss": false, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N11", "query": "what is the capital of australia", "should_trigger": false, "near_miss": false, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N20", "query": "help me plan my study schedule for exams", "should_trigger": false, "near_miss": false, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N22", "query": "build the landing page from this figma file", "should_trigger": false, "near_miss": true, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N24", "query": "explain what a vector database is", "should_trigger": false, "near_miss": false, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N25", "query": "set up eslint and prettier in this repo", "should_trigger": false, "near_miss": false, "source": "phase1-holdout-contaminated"}
+{"id": "ACT-N29", "query": "check my grammar in this paragraph", "should_trigger": false, "near_miss": false, "source": "phase1-holdout-contaminated"}
+{"id": "ACT2-P01", "query": "/technical-prompt Preview a sticky header that shrinks on scroll", "should_trigger": true, "kind": "explicit-command", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-P02", "query": "/tecnical-prompt prompt onyl: onboarding checklist for my saas", "should_trigger": true, "kind": "misspelled-command", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P03", "query": "@technical-prompt audit the signup page against our accessibility checklist", "should_trigger": true, "kind": "explicit-command", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-P04", "query": "$technical-prompt go deeper on why the cache invalidation idea might fail", "should_trigger": true, "kind": "explicit-command", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-P05", "query": "ye screenshot dekh, mujhe exactly aisa hi chahiye apni app me, cursor ko kya bolu?", "should_trigger": true, "kind": "hinglish-reference", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-P06", "query": "what words do i use so kling gives me a slow dolly in instead of a zoom", "should_trigger": true, "kind": "no-word-prompt", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P07", "query": "my freelancer keeps building the wrong thing, help me write down exactly what i want for the cart page", "should_trigger": true, "kind": "no-word-prompt", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P08", "query": "check if what codex built matches the ticket, here's both", "should_trigger": true, "kind": "audit", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P09", "query": "can you show me roughly how the drag-to-reorder would feel before i ask the dev", "should_trigger": true, "kind": "preview-no-word", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P10", "query": "sketch the data flow for our sync engine incl what happens when the phone goes offline mid-upload", "should_trigger": true, "kind": "diagram", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P11", "query": "this runway prompt gives me jittery motion, why and how do i say it better", "should_trigger": true, "kind": "media-fix", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-P12", "query": "i'll paste this into claude code later, write it so it doesnt break the existing api", "should_trigger": true, "kind": "prompt-for-agent", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P13", "query": "break down this reference video's editing rhythm so i can brief my editor", "should_trigger": true, "kind": "reference-analysis", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-P14", "query": "make my dev understand what 'snappy' means for the menu animation, with numbers", "should_trigger": true, "kind": "translation", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P15", "query": "first tell me what you understand from this brief, then we'll write the instructions for the agent", "should_trigger": true, "kind": "stage-discussion", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-P16", "query": "now give me the same thing but as a prompt for gemini cli", "should_trigger": true, "kind": "follow-up", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-P17", "query": "is 'make it modern and clean' enough of a brief for a designer? fix it", "should_trigger": true, "kind": "prompt-improve", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P18", "query": "write acceptance criteria for the refund flow that QA and the coding agent can both use", "should_trigger": true, "kind": "spec", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-P19", "query": "turn my notes on the leaderboard feature into something antigravity can run with", "should_trigger": true, "kind": "no-word-prompt", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-P20", "query": "compare what the AI generated against my storyboard and tell me what's off", "should_trigger": true, "kind": "audit-media", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-N01", "query": "fix the null pointer in OrderService.java line 88", "should_trigger": false, "kind": "near-miss-codefix", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-N02", "query": "make the hero section look premium", "should_trigger": false, "kind": "near-miss-direct-build", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-N03", "query": "implement the search feature we discussed in app.js", "should_trigger": false, "kind": "near-miss-implement-no-skill-context", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-N04", "query": "generate a photo of a ceramic mug on a wooden table", "should_trigger": false, "kind": "near-miss-run-generator", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-N05", "query": "review this diff and tell me if anything is risky", "should_trigger": false, "kind": "near-miss-review", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-N06", "query": "write a linkedin post announcing our new feature", "should_trigger": false, "kind": "near-miss-copy", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-N07", "query": "bhai ye function slow hai, fix kar do", "should_trigger": false, "kind": "near-miss-hinglish-fix", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-N08", "query": "what does 'temperature' do in the openai api", "should_trigger": false, "kind": "near-miss-llm-question", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-N09", "query": "update the prompt variable in config.ts to mention the new product name", "should_trigger": false, "kind": "near-miss-prompt-code", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-N10", "query": "make a poster for our diwali sale", "should_trigger": false, "kind": "near-miss-poster", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-N11", "query": "explain this regex: ^\\d{3}-\\d{4}$", "should_trigger": false, "kind": "near-miss-explain", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-N12", "query": "how do i center a div", "should_trigger": false, "kind": "everyday-code", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-N13", "query": "plan a 3 day trip to jaipur", "should_trigger": false, "kind": "everyday", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-N14", "query": "write a docstring for this function", "should_trigger": false, "kind": "near-miss-docs", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-N15", "query": "set up github actions to run my tests", "should_trigger": false, "kind": "devops", "difficulty": "easy", "source": "phase2-dev"}
+{"id": "ACT2-N16", "query": "give me 10 name ideas for my coffee brand", "should_trigger": false, "kind": "everyday-creative", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-N17", "query": "what's the best model for coding right now", "should_trigger": false, "kind": "everyday-question", "difficulty": "medium", "source": "phase2-dev"}
+{"id": "ACT2-N18", "query": "draw a flowchart of photosynthesis for my kid's homework", "should_trigger": false, "kind": "near-miss-diagram", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-N19", "query": "build me a todo app in react", "should_trigger": false, "kind": "near-miss-build", "difficulty": "hard", "source": "phase2-dev"}
+{"id": "ACT2-N20", "query": "make this sql query faster: SELECT * FROM orders WHERE status='open'", "should_trigger": false, "kind": "near-miss-optimise", "difficulty": "hard", "source": "phase2-dev"}
