@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: prompt-only-dark-mode
+expected_outcome: |
+  One fenced prompt and nothing else. No edits and no preview.
+context:
+  scaffold_script: place-files.sh

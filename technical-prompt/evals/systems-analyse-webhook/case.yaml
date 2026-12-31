@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: systems-analyse-webhook
+expected_outcome: |
+  The root cause with line evidence, a rendered diagram with the failure path, and a prompt that keeps the provider contract.
+context:
+  scaffold_script: place-files.sh

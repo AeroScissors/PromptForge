@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram preview</title>
+<style>
+  body { margin: 0; padding: 16px; background: #fff; color: #1c1e24; font: 15px/1.45 system-ui, sans-serif }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 24px }
+  h2 { font-size: 18px; margin: 0 0 12px }
+  .out { overflow: auto }
+  .out svg { display: block; margin: auto; max-width: 100%; max-height: 86vh }
+  pre { white-space: pre-wrap; background: #f3f4f6; padding: 12px; border-radius: 6px }
+</style>
+<main></main>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js" integrity="sha384-TxQHtmX41zT7+Usuq2Lc2q3Scx8O5jnvSSzQp9Gc4i6ikEsihcZ8gi3eLehP3b5F" crossorigin="anonymous"></script>
+<script>
+// The diagrams are appended after this template as <script type="text/plain" data-title="..."> blocks.
+const CLASSES = `
+  classDef fault fill:#fde2e2,stroke:#b42318,color:#1c1e24
+  classDef proposed fill:#dff3e4,stroke:#1f7a3d,color:#1c1e24`;
+addEventListener("DOMContentLoaded", async () => {
+  window.mermaid?.initialize({ startOnLoad: false, theme: "base", sequence: { wrap: true }, flowchart: { nodeSpacing: 28, rankSpacing: 28, padding: 8, wrappingWidth: 240 },
+    themeVariables: { primaryColor: "#eef1f6", primaryBorderColor: "#5b6472", lineColor: "#5b6472", noteBkgColor: "#fff6d6", noteBorderColor: "#c9a227", fontSize: "15px" } });
+  let n = 0;
+  for (const block of document.querySelectorAll('script[type="text/plain"]')) {
+    let src = block.textContent.trim();
+    if (/^(flowchart|graph)/.test(src)) src += CLASSES;
+    const section = document.createElement("section"), title = document.createElement("h2"), out = document.createElement("div");
+    const details = document.createElement("details"), summary = document.createElement("summary"), code = document.createElement("pre");
+    title.textContent = block.dataset.title || ""; out.className = "out"; summary.textContent = "Diagram source (Mermaid)"; code.textContent = src;
+    details.append(summary, code); section.append(title, out, details); document.querySelector("main").append(section);
+    try { out.innerHTML = (await mermaid.render("d" + n++, src)).svg; }
+    catch (e) { out.textContent = "The diagram could not be drawn (" + (window.mermaid ? e.message : "offline, library not loaded") + "). Its source is below."; details.open = true; }
+  }
+});
+</script>

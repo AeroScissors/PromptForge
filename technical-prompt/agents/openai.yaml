@@ -1,0 +1,14 @@
+interface:
+  display_name: Universal Technical Prompt
+  short_description: Analyse, preview and implement a technical brief
+  default_prompt: Use $technical-prompt Analyse to show a preview of my idea and end
+    with a copyable implementation prompt.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

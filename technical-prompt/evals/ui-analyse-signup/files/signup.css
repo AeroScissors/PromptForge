@@ -1,0 +1,6 @@
+body { font-family: Arial; background: #fff; margin: 0; }
+.box { width: 280px; margin: 10px auto; border: 1px solid #ddd; padding: 6px; }
+h1 { font-size: 15px; margin: 2px 0; color: #0a5c4a; }
+input { width: 100%; margin: 2px 0; padding: 3px; border: 1px solid #eee; font-size: 12px; box-sizing: border-box; }
+.hint { font-size: 9px; color: #bbb; }
+button { width: 100%; background: #0a5c4a; color: #fff; border: 0; padding: 4px; font-size: 11px; }

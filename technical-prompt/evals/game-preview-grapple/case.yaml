@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: game-preview-grapple
+expected_outcome: |
+  A playable prototype with controls, goal, failure and restart, and no handoff prompt.

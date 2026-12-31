@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playable preview</title>
+<style>
+  :root { color-scheme: dark }
+  * { box-sizing: border-box }
+  body { margin: 0; background: #14151a; color: #e9e9ee; font: 15px/1.45 system-ui, sans-serif }
+  main { max-width: 992px; margin: auto; padding: 16px }
+  h1 { font-size: 18px; margin: 0 }
+  p { margin: 4px 0 12px }
+  canvas { display: block; width: 100%; background: #1d2230; border-radius: 6px; touch-action: none }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 12px 0 }
+  #hud { margin-left: auto; font-variant-numeric: tabular-nums }
+  #params { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 20px }
+  label { display: grid; grid-template-columns: 1fr auto }
+  label input { grid-column: 1 / -1; width: 100% }
+  button { font: inherit; color: inherit; background: #2a2c36; border: 1px solid #555a6e; border-radius: 6px; padding: 6px 12px; cursor: pointer }
+  :focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px }
+</style>
+<main>
+  <h1 id="title"></h1>
+  <p id="controls"></p>
+  <canvas id="game" width="960" height="540" tabindex="0" aria-label="Game"></canvas>
+  <div class="bar">
+    <button id="restart">Restart (R)</button>
+    <button id="pause">Pause (P)</button>
+    <button id="copy">Copy tuned values</button>
+    <output id="hud"></output>
+  </div>
+  <div id="params"></div>
+  <p id="msg" role="status"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $("game"), c = cv.getContext("2d"), P = {}, STEP = 1 / 120;
+const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", Space: "jump", KeyE: "action" };
+let hits = new Set(), state, paused = false, last = performance.now(), acc = 0;
+const input = { x: 480, y: 270, hit: name => hits.has(name) };
+
+function press(name) { if (!input[name]) hits.add(name); input[name] = true; }
+function restart() { state = GAME.init(P); hits.clear(); setPaused(false); cv.focus({ preventScroll: true }); }
+function setPaused(v) { paused = v; $("pause").textContent = v ? "Resume (P)" : "Pause (P)"; }
+
+addEventListener("keydown", e => {
+  if (e.target.matches("input, button") && e.code !== "KeyR" && e.code !== "KeyP") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === "KeyR") return restart();
+  if (e.code === "KeyP") return setPaused(!paused);
+  if (KEYS[e.code]) { press(KEYS[e.code]); e.preventDefault(); }
+});
+addEventListener("keyup", e => { if (KEYS[e.code]) input[KEYS[e.code]] = false; });
+addEventListener("blur", () => { for (const k of Object.values(KEYS)) input[k] = false; });
+cv.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect();
+  input.x = (e.clientX - r.left) * 960 / r.width;
+  input.y = (e.clientY - r.top) * 540 / r.height;
+});
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); press("action"); });
+cv.addEventListener("pointerup", () => { input.action = false; });
+cv.addEventListener("pointercancel", () => { input.action = false; });
+
+function frame(ms) {
+  acc += Math.min(0.1, (ms - last) / 1000);
+  last = ms;
+  if (paused || state.over) acc = 0;
+  for (; acc >= STEP && !state.over; acc -= STEP) { GAME.update(state, input, P, STEP); hits.clear(); }
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, 960, 540);
+  c.save(); GAME.draw(c, state, P); c.restore();
+  $("hud").textContent = GAME.hud ? GAME.hud(state) : "";
+  if (state.over || paused) {
+    c.fillStyle = "#000a"; c.fillRect(0, 0, 960, 540);
+    c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "bold 40px system-ui";
+    c.fillText(state.over ? (state.over === "win" ? "You made it" : "Failed") + " - press R" : "Paused", 480, 280);
+  }
+  requestAnimationFrame(frame);
+}
+
+// The game itself is appended after this template, so start once the whole page is parsed.
+addEventListener("DOMContentLoaded", () => {
+$("title").textContent = document.title = GAME.title;
+$("controls").textContent = GAME.controls;
+for (const [name, [value, min, max, step]] of Object.entries(GAME.params || {})) {
+  P[name] = value;
+  const label = document.createElement("label"), out = document.createElement("output"), slider = document.createElement("input");
+  Object.assign(slider, { type: "range", min, max, step, value });
+  out.textContent = value;
+  slider.oninput = () => { P[name] = +slider.value; out.textContent = slider.value; };
+  label.append(name, out, slider);
+  $("params").append(label);
+}
+const sliders = $("params").querySelectorAll("input"), names = Object.keys(P);
+for (const [name, values] of Object.entries(GAME.presets || {})) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = () => { names.forEach((k, i) => { if (k in values) { sliders[i].value = values[k]; sliders[i].oninput(); } }); cv.focus({ preventScroll: true }); };
+  $("copy").before(b);
+}
+$("restart").onclick = restart;
+$("pause").onclick = () => setPaused(!paused);
+$("copy").onclick = () => {
+  const text = JSON.stringify(P);
+  $("msg").textContent = "Tuned values: " + text;   // stays visible if the clipboard is blocked
+  navigator.clipboard?.writeText(text).catch(() => {});
+};
+restart();
+requestAnimationFrame(frame);
+});
+</script>

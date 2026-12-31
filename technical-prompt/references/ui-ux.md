@@ -1,0 +1,40 @@
+# UI and UX
+
+## Inspect
+
+Hierarchy, type scale, spacing rhythm, density, colour roles, navigation, focus order, touch, and the loading, empty, error and success states. In an existing project, find its tokens, components and breakpoints first, and reuse them.
+
+## Translate
+
+| They say | Usually means | Say it as |
+| --- | --- | --- |
+| Premium, polished | Restraint and consistency | Fewer type sizes on a modular scale, spacing on a 4 or 8 px grid, one accent colour, one shadow and radius system, 150-250 ms ease-out transitions |
+| Cramped, cluttered | Weak grouping, not only too little space | More space between groups than within them (proximity), 45-75 character lines, secondary actions moved behind progressive disclosure |
+| Trustworthy | Fewer surprises | Plain labels, visible requirements, inline validation on blur, why data is needed, no layout shift |
+| Modern | Often dated spacing and borders | Name the specific changes. "Modern" is not a requirement |
+| Slow, laggy | Three different faults | Slow load (LCP), late response to input (INP), or no feedback while waiting (skeleton, optimistic update) |
+| Scrolling is not smooth | Content jumps or frames drop | Jumping: reserve image aspect ratios (CLS). Stutter: long tasks or costly paint, so virtualise or simplify |
+| Confusing | Unclear next step or state | One primary action per view, visible system status, reversible actions |
+
+## Preview
+
+Write one HTML file with inline CSS and JS.
+
+- Use the project's own colours, fonts and copy when they exist, and realistic content instead of lorem ipsum.
+- Make the main interaction work, including one failure or empty state the user can reach by using it.
+- Make it responsive down to 360 px. Use real buttons, labels and visible focus.
+- For a redesign, add a Before/After toggle when the comparison is the point. Reproduce "before" from the real page.
+- Say which control to try first.
+
+Text fallback: a wireframe table with region, actual copy, control and state change.
+
+## Checks
+
+- Widths of 360, 768 and 1280 px, and 200% zoom, without horizontal scrolling
+- Keyboard only: logical order, visible focus, Escape closes overlays, focus returns
+- Contrast of 4.5:1 for text, 3:1 for large text and control boundaries; targets of at least 24 by 24 CSS px (WCAG 2.2 AA)
+- Interrupted actions: double submit, back, reload, lost connection
+- `prefers-reduced-motion` respected
+- Performance claims measured: LCP 2.5 s, INP 200 ms and CLS 0.1 or better at the 75th percentile
+
+For implemented work, capture the running UI at a wide and a narrow width.

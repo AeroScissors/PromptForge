@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ui-analyse-signup
+expected_outcome: |
+  A read-only analysis tied to the real files, a working HTML prototype outside the project, and a self-contained prompt at the end.
+context:
+  scaffold_script: place-files.sh

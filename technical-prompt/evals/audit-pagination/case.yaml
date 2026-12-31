@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: audit-pagination
+expected_outcome: |
+  Six requirements with a status and evidence, three defects found, one requirement unverified, no edits, and a corrective prompt.
+context:
+  scaffold_script: place-files.sh

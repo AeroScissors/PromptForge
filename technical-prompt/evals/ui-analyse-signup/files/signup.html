@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ledgerly - Sign up</title>
+  <link rel="stylesheet" href="signup.css">
+</head>
+<body>
+  <div class="box">
+    <h1>Create your Ledgerly account</h1>
+    <!-- The iOS app posts to the same endpoint. Field names email, pwd and phone are fixed. -->
+    <form id="f" action="/api/signup" method="post">
+      <input name="email" placeholder="Email">
+      <input name="pwd" type="password" placeholder="Password">
+      <input name="phone" placeholder="Phone number">
+      <div class="hint">By continuing you agree to stuff.</div>
+      <button>SUBMIT</button>
+    </form>
+  </div>
+  <script src="signup.js"></script>
+</body>
+</html>
