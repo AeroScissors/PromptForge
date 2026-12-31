@@ -119,6 +119,16 @@ class Validation(unittest.TestCase):
             self.assertEqual(plan[i]["case"], plan[i+1]["case"])
             self.assertEqual({plan[i]["condition"], plan[i+1]["condition"]}, {"G2", "E-meta"})
 
+    def test_grounding_delta(self):
+        prior = (OVERLAY / "G2.md").read_bytes().splitlines()
+        revised = (OVERLAY / "G3.md").read_bytes().splitlines()
+        self.assertEqual(len(prior), len(revised))
+        delta, = [line for old, line in zip(prior, revised) if line != old]
+        self.assertIn(b"**Prompt only**", delta)
+        self.assertIn(b"inspect the relevant files first", delta)
+        self.assertIn(b"Exactly one fenced prompt", delta)
+        self.assertNotIn(b"settings.css", delta)
+
     def test_pairs(self):
         pairs = comparison.schedule()
         self.assertEqual(len(pairs), 20)
