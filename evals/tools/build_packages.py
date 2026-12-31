@@ -64,6 +64,10 @@ FORBIDDEN_PARTS = re.compile(r"(^|/)(evals|holdout|tests?|reports|\.git|__pycach
 SECRET_RE = re.compile(r"(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|"
                        r"-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abp]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,})")
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)
+# Compatibility for older candidates only: production 8cd25ce keeps its development cases inside the skill
+# folder. They are not runtime files, so they are removed and the removal is logged. Folders that are not
+# present (D 6a8a1fc, E 55364ca) leave the build byte-for-byte unchanged.
+COMPAT_STRIP_DIRS = ["evals"]
 
 
 # --------------------------------------------------------------------------- source
@@ -131,6 +135,10 @@ def transform(skill_dir: str, target: str) -> list[str]:
     new = "---\n" + "".join(kept).rstrip("\n") + "\n---\n" + body
     if new != text:
         open(p, "w", encoding="utf-8").write(new)
+    for d in COMPAT_STRIP_DIRS:
+        if os.path.isdir(os.path.join(skill_dir, d)):
+            shutil.rmtree(os.path.join(skill_dir, d))
+            log.append(f"compatibility: removed {d}/ (development material inside the skill folder at this ref)")
     if not TARGETS[target]["agents"] and os.path.isdir(os.path.join(skill_dir, "agents")):
         shutil.rmtree(os.path.join(skill_dir, "agents"))
         log.append("removed agents/ (Codex and ChatGPT metadata)")
@@ -174,8 +182,12 @@ def referenced_paths(text: str) -> set[str]:
     return set(re.findall(r"(?<![\w/.-])((?:references|assets|agents)/[\w./-]+\.\w+)", text))
 
 
-def validate_archive(path: str, target: str) -> dict:
+def validate_archive(path: str, target: str, required: list[str] | None = None) -> dict:
+    """required: runtime files that must be present. Defaults to the current candidate's list; the native
+    package step passes the files of the candidate's own source tree, so an older candidate (D has no
+    references/preview.md) is checked against itself and never against E's layout."""
     problems, notes = [], []
+    required = REQUIRED if required is None else required
     with zipfile.ZipFile(path) as z:
         bad = z.testzip()
         if bad:
@@ -198,7 +210,7 @@ def validate_archive(path: str, target: str) -> dict:
             if mode not in (0o644, 0o755):
                 problems.append(f"permissions not normalised: {i.filename} {oct(mode)}")
         contents = {f: z.read(SKILL_NAME + "/" + f) for f in files}
-    for r in REQUIRED:
+    for r in required:
         if r not in files:
             problems.append(f"missing runtime file {r}")
     for f in files:

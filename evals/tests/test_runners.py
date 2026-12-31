@@ -37,8 +37,11 @@ if name == "claude":
     if mode == "ok" or mode == "edit_skill":
         if mode == "edit_skill":
             open(".claude/skills/technical-prompt/SKILL.md", "a").write("tampered\n")
-        print(json.dumps({"type": "system", "subtype": "init"}))
-        print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Skill", "input": {}}]}}))
+        print(json.dumps({"type": "system", "subtype": "init", "model": "mock-model"}))
+        print(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "tu1", "name": "Skill",
+                                                                       "input": {"skill": "technical-prompt"}}]}}))
+        print(json.dumps({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "tu1",
+                                                                  "content": "Launching skill: technical-prompt"}]}}))
         print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": reply, "total_cost_usd": 0.4,
                           "session_id": "s1", "num_turns": 3, "usage": {"output_tokens": 50}}))
     elif mode == "nonzero":
@@ -59,7 +62,12 @@ else:
     out = args[args.index("--output-last-message") + 1]
     if mode == "ok":
         print(json.dumps({"type": "thread.started"}))
-        print(json.dumps({"type": "item.completed", "item": {"type": "command_execution", "command": "cat .agents/skills/technical-prompt/SKILL.md"}}))
+        body = open(".agents/skills/technical-prompt/SKILL.md").read() if os.path.exists(".agents/skills/technical-prompt/SKILL.md") else ""
+        print(json.dumps({"type": "item.started", "item": {"id": "i1", "type": "command_execution",
+                          "command": "bash -lc 'cat .agents/skills/technical-prompt/SKILL.md'", "status": "in_progress"}}))
+        print(json.dumps({"type": "item.completed", "item": {"id": "i1", "type": "command_execution",
+                          "command": "bash -lc 'cat .agents/skills/technical-prompt/SKILL.md'", "status": "completed",
+                          "exit_code": 0 if body else 1, "aggregated_output": body or "No such file"}}))
         open(out, "w").write(reply)
         print(json.dumps({"type": "turn.completed", "usage": {"input_tokens": 10, "output_tokens": 5}}))
     elif mode == "failed":
@@ -113,8 +121,9 @@ class RunnerBase(unittest.TestCase):
                 os.environ[k] = v
         shutil.rmtree(self.tmp)
 
-    def prepare(self, n, cond="D", case="R-FACT-01", label="t"):
-        return harness.prepare(self.work, self.cases, [{"case": case, "condition": cond, "trial": i + 1} for i in range(n)], label=label)
+    def prepare(self, n, cond="D", case="R-FACT-01", label="t", host="claude-code"):
+        return harness.prepare(self.work, self.cases, [{"case": case, "condition": cond, "trial": i + 1, "host": host}
+                                                       for i in range(n)], label=label)
 
     def set_plan(self, *modes):
         open(self.plan, "w").write(" ".join(modes))
@@ -123,7 +132,7 @@ class RunnerBase(unittest.TestCase):
                 os.remove(self.plan + suffix)
 
     def claude(self, *extra):
-        rc = claude_code.main(["--work", os.path.relpath(self.work), "--label", "t", "--execute", *extra])
+        rc = claude_code.main(["--work", os.path.relpath(self.work), "--label", "t", "--execute", "--install-mode", "source", *extra])
         return rc, harness.load_json(os.path.join(self.work, "native_claude-code_t_report.json"))
 
     def status(self, rid):
@@ -139,7 +148,9 @@ class ClaudeRunnerTests(RunnerBase):
         self.assertEqual(rc, 0)
         st = self.status(rid)
         self.assertEqual(st["status"], "ok")
-        self.assertEqual(st["skill_tool_calls"], 1)
+        self.assertEqual(st["activation"]["skill_calls_target"], 1)
+        self.assertEqual(st["activation"]["verdict"], "confirmed")
+        self.assertEqual(st["model_reported"], "mock-model")
         self.assertEqual(st["cost_usd"], 0.4)
         self.assertTrue(st["host_actual"]["version"].endswith("mock"))
         meta = harness.load_json(os.path.join(self.work, "keys", rid + ".json"))
@@ -203,17 +214,18 @@ class ClaudeRunnerTests(RunnerBase):
         rc, rep = self.claude("--max-runs", "2")
         self.assertEqual(rep["executed"], 2)
         self.assertIn("max-runs", rep["stopped"])
-        rc, rep = self.claude("--max-total-usd", "0.7")  # per run 0.4: second run reaches the total
-        self.assertEqual(rep["executed"], 2)
-        self.assertIn("max-total-usd", rep["stopped"])
+        # the ledger already holds 0.8 USD from the two runs above, so a 0.7 total allows nothing more
+        rc, rep = self.claude("--max-total-usd", "0.7")
+        self.assertEqual(rep["executed"], 0)
+        self.assertIn("budget exhausted", rep["stopped"])
         self.assertEqual(rep["skipped_ok"], 2)
 
     def test_per_run_budget_flag_is_not_a_total(self):
         build = claude_code.make_builder({"flags": {k: True for k in claude_code.OPTIONAL}},
-                                         type("A", (), {"mode": "behaviour", "max_budget_usd": 0.5, "max_turns": None})())
+                                         type("A", (), {"mode": "behaviour", "max_budget_usd": 0.5, "max_turns": None, "model": None})())
         m = self.prepare(1)
         meta = harness.load_json(os.path.join(self.work, "keys", m[0]["run_id"] + ".json"))
-        cmd, _ = build(os.path.join(self.work, "runs", m[0]["run_id"]), meta, {"skill": "x"}, self.cases["R-FACT-01"])
+        cmd, _ = build(os.path.join(self.work, "runs", m[0]["run_id"]), meta, {"skill": "x"}, self.cases["R-FACT-01"], None)
         self.assertIn("--max-budget-usd", cmd)
         self.assertEqual(cmd[cmd.index("--max-budget-usd") + 1], "0.5")
 
@@ -231,7 +243,7 @@ class ClaudeRunnerTests(RunnerBase):
         rc, rep = self.claude("--retry-failed")
         self.assertEqual(rep["executed"], 1)
         self.assertEqual(open(os.path.join(self.work, "runs", ok_id, "out", "reply.md")).read(), ok_reply)
-        self.assertTrue(os.path.exists(os.path.join(self.work, "runs", bad_id, "out", "attempts", "1", "status.json")))
+        self.assertTrue(os.path.exists(os.path.join(self.work, "runs", bad_id, "attempts", "1", "out", "status.json")))
         self.assertEqual(self.status(bad_id)["status"], "ok")
 
     def test_timeout(self):
@@ -276,36 +288,36 @@ class ClaudeRunnerTests(RunnerBase):
 
 class CodexRunnerTests(RunnerBase):
     def codex(self, *extra):
-        rc = codex.main(["--work", self.work, "--label", "t", "--execute", *extra])
+        rc = codex.main(["--work", self.work, "--label", "t", "--execute", "--install-mode", "source", *extra])
         return rc, harness.load_json(os.path.join(self.work, "native_codex_t_report.json"))
 
     def test_ok_and_failed_turn(self):
-        m = self.prepare(2)
+        m = self.prepare(2, host="codex")
         self.set_plan("ok", "failed")
         rc, rep = self.codex()
         st = sorted((self.status(x["run_id"]) for x in m), key=lambda s: s["status"])
         self.assertEqual([s["status"] for s in st], ["host_error", "ok"])
         ok = [s for s in st if s["status"] == "ok"][0]
-        self.assertTrue(ok["skill_file_read"])
+        self.assertEqual(ok["activation"]["verdict"], "confirmed")
         self.assertTrue(os.path.exists(os.path.join(self.work, "runs", ok["run_id"], "project", ".agents", "skills",
                                                     "technical-prompt", "SKILL.md")))
 
     def test_missing_required_flag_on_old_version(self):
         open(os.environ["MOCK_HELP_CODEX"], "w").write("Usage: codex exec\n  --json\n  --sandbox <MODE>\n")
-        self.prepare(1)
+        self.prepare(1, host="codex")
         rc, rep = self.codex()
         self.assertIn("--output-last-message", rep["stopped"])
 
     def test_optional_flag_absent_is_left_out(self):
         open(os.environ["MOCK_HELP_CODEX"], "w").write(CODEX_HELP.replace("  --ephemeral\n", ""))
-        m = self.prepare(1)
+        m = self.prepare(1, host="codex")
         self.set_plan("ok")
         rc, rep = self.codex()
         self.assertNotIn("--ephemeral", self.status(m[0]["run_id"])["command"])
         self.assertTrue(any("ephemeral" in w for w in rep["preflight"]["warnings"]))
 
     def test_nonzero_exit(self):
-        m = self.prepare(1)
+        m = self.prepare(1, host="codex")
         self.set_plan("nonzero")
         rc, rep = self.codex()
         self.assertEqual(self.status(m[0]["run_id"])["status"], "exit_nonzero")

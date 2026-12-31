@@ -194,8 +194,10 @@ def prepare(work: str, cases: dict, plan: list[dict], seed: int = 0, label: str 
         host = item.get("host", "claude-code")
         brief = render_brief(case, cond, run_dir, host)
         open(os.path.join(run_dir, "TASK.md"), "w").write(brief)
+        before = core.snapshot(project)
         meta = {"run_id": run_id, "case": case["id"], "condition": item["condition"], "trial": item.get("trial", 1),
-                "host": host, "label": label, "commit": cond.get("commit"), "before": core.snapshot(project)}
+                "host": host, "label": label, "commit": cond.get("commit"), "before": before,
+                "fixture": fx, "fixture_overlay": case.get("fixture_overlay"), "fixture_hash": snapshot_hash(before)}
         write_json(os.path.join(work, "keys", run_id + ".json"), meta)
         manifest.append({"run_id": run_id, "task": os.path.join(run_dir, "TASK.md")})
     write_json(os.path.join(work, "keys", f"manifest_{label}.json"), manifest)
@@ -203,6 +205,48 @@ def prepare(work: str, cases: dict, plan: list[dict], seed: int = 0, label: str 
 
 
 # --------------------------------------------------------------------------- controlled setup
+
+def snapshot_hash(snap: dict) -> str:
+    """One SHA-256 over a snapshot (paths, types and content hashes), to pin a fixture or a baseline."""
+    import hashlib
+    rows = sorted((p, v.get("type"), v.get("sha256"), v.get("target")) for p, v in snap.items())
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+def build_project(case: dict, project: str) -> str:
+    """Copy a case's immutable fixture (and overlay) into a new project folder. Returns its snapshot hash."""
+    if os.path.exists(project):
+        raise RuntimeError(f"refusing to build over existing {project}")
+    fx = case.get("fixture")
+    core.copy_tree(os.path.join(FIXTURES, fx) if fx else "", project)
+    os.makedirs(project, exist_ok=True)
+    if case.get("fixture_overlay"):
+        core.copy_tree(os.path.join(FIXTURES, case["fixture_overlay"]), project)
+    return snapshot_hash(core.snapshot(project))
+
+
+def install_package(work: str, run_id: str, record: dict | None, host: str) -> dict:
+    """Release mode: install the verified distribution (evals/runners/packages.py) for this host, then
+    re-take the protected baseline exactly as install_skill does. record None means a no-skill condition."""
+    import sys as _sys
+    _sys.path.insert(0, os.path.join(EVALS, "runners"))
+    import packages  # noqa: E402
+    meta_p = os.path.join(work, "keys", run_id + ".json")
+    meta = load_json(meta_p)
+    project = os.path.join(work, "runs", run_id, "project")
+    setup = {"host": host, "mode": "package", "installed": None, "pre_setup_files": len(meta.get("before", {}))}
+    if record is not None:
+        setup.update(packages.install_distribution(record, project, host))
+    meta["before_setup"] = meta.get("before_setup", meta.get("before", {}))
+    meta["before"] = core.snapshot(project)
+    meta["baseline_hash"] = snapshot_hash(meta["before"])
+    setup["post_setup_files"] = len(meta["before"])
+    meta["setup"] = setup
+    before = os.path.join(work, "keys", run_id, "before")
+    shutil.rmtree(before, ignore_errors=True)
+    core.copy_tree(project, before)
+    write_json(meta_p, meta)
+    return setup
 
 SKILL_INSTALL_DIRS = {"claude-code": ".claude/skills/technical-prompt", "codex": ".agents/skills/technical-prompt"}
 
@@ -218,7 +262,7 @@ def install_skill(work: str, run_id: str, skill_dir: str | None, host: str) -> d
     meta = load_json(meta_p)
     project = os.path.join(work, "runs", run_id, "project")
     rel = SKILL_INSTALL_DIRS.get(host)
-    setup = {"host": host, "installed": None, "pre_setup_files": len(meta.get("before", {}))}
+    setup = {"host": host, "mode": "source", "installed": None, "pre_setup_files": len(meta.get("before", {}))}
     if skill_dir and rel:
         dst = os.path.join(project, rel)
         if os.path.exists(dst):
@@ -227,6 +271,7 @@ def install_skill(work: str, run_id: str, skill_dir: str | None, host: str) -> d
         setup["installed"] = rel
     meta["before_setup"] = meta.get("before", {})
     meta["before"] = core.snapshot(project)
+    meta["baseline_hash"] = snapshot_hash(meta["before"])
     setup["post_setup_files"] = len(meta["before"])
     meta["setup"] = setup
     before = os.path.join(work, "keys", run_id, "before")
