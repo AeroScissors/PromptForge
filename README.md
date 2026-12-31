@@ -1,10 +1,21 @@
 # PromptForge
 
-`technical-prompt` is a skill for Claude Code. It turns a rough idea, screenshot, clip or codebase into a visual preview and a precise technical prompt you can copy into any AI tool.
+`technical-prompt` is an Agent Skill. It turns a rough idea, screenshot, clip or codebase into a visual preview and a precise technical prompt you can copy into any AI tool, and it can check finished work against its brief. It was written for Claude Code and follows the Agent Skills format that other tools also read.
 
 ## Install
 
-Copy the `technical-prompt` folder into `~/.claude/skills/`, then start a new session and type `/technical-prompt`.
+Copy the `technical-prompt` folder (only that folder) into the skills directory of your tool, then start a new session.
+
+| Tool | Where the folder goes | How to call it | Status |
+| --- | --- | --- | --- |
+| Claude Code | `~/.claude/skills/` or a project's `.claude/skills/` | `/technical-prompt` | Designed for it |
+| OpenAI Codex | `~/.agents/skills/` or a repository's `.agents/skills/` | `$technical-prompt` | Format compatible, not yet tested natively |
+| Gemini CLI | `~/.gemini/skills/` or `.gemini/skills/` | by description, after a consent prompt | Format compatible, not yet tested natively |
+| Google Antigravity | `.agents/skills/` or `~/.gemini/config/skills/` | `/technical-prompt` | Format compatible, not yet tested natively |
+| Cursor | `.agents/skills/` or `.cursor/skills/` | `/technical-prompt` | Format compatible, not yet tested natively |
+| Anything else | paste `technical-prompt/SKILL.md` as instructions | n/a | Manual; previews fall back to text |
+
+Paths come from each tool's documentation as read on 2026-12-31; check your tool's current docs. `python3 evals/tools/package_skill.py dist` builds `technical-prompt.zip` and `technical-prompt.skill` with only the runtime files.
 
 ## Use
 
@@ -17,6 +28,10 @@ Copy the `technical-prompt` folder into `~/.claude/skills/`, then start a new se
 | Step by step | Your prompt improved one change at a time |
 | Audit | A result checked against its brief, with evidence |
 | Implement | The change made in your project. The only stage meant to edit it |
+| Export skill | A zip of the skill folder, or the text of SKILL.md to paste elsewhere |
+| Help | A few example commands |
+
+Plain requests work too: "give me a prompt for cursor", "first tell me what you understand", "no don't implement, just the prompt". A plain request to change your project ("make it premium but don't touch the backend") is carried out only when it is small and contained, and only within the limits you state; otherwise the skill proposes first and asks.
 
 ```text
 /technical-prompt Analyse signup.html feels cramped and untrustworthy, make it feel premium
@@ -30,5 +45,8 @@ Copy the `technical-prompt` folder into `~/.claude/skills/`, then start a new se
 
 - `technical-prompt/SKILL.md`: the core instructions
 - `technical-prompt/references/`: guides for UI, media, games and software, loaded only when needed
-- `technical-prompt/assets/`: preview templates
-- `technical-prompt/evals/`: test cases, not needed for use
+- `technical-prompt/assets/`: offline preview templates
+- `technical-prompt/agents/openai.yaml`: Codex and ChatGPT metadata
+- `evals/`: the evaluation harness, cases, fixtures and results; not part of the skill (see `evals/README.md`)
+
+No licence has been chosen yet.

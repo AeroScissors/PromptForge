@@ -21,6 +21,32 @@ class CaseFileTests(unittest.TestCase):
 
 
 
+class PackageTests(unittest.TestCase):
+    def test_package_has_only_runtime_files(self):
+        sys.path.insert(0, os.path.join(harness.EVALS, "tools"))
+        import package_skill
+        paths = package_skill.files()
+        self.assertEqual(package_skill.check(paths), [])
+        self.assertFalse(any(p.startswith("evals") for p in paths))
+
+    def test_readme_lists_every_stage(self):
+        readme = open(os.path.join(harness.REPO, "README.md")).read()
+        skill = open(os.path.join(harness.REPO, "technical-prompt", "SKILL.md")).read()
+        for stage in ("Analyse", "Preview", "Prompt only", "Go deeper", "Step by step", "Audit", "Implement", "Export skill", "Help"):
+            self.assertIn(stage, readme)
+            self.assertIn("**" + stage, skill)
+        hint = [l for l in skill.splitlines() if l.startswith("argument-hint")][0].lower()
+        for stage in ("analyse", "preview", "implement", "audit", "go deeper", "step by step", "prompt only", "export skill", "help"):
+            self.assertIn(stage, hint)
+
+    def test_description_within_spec(self):
+        import re
+        skill = open(os.path.join(harness.REPO, "technical-prompt", "SKILL.md")).read()
+        d = re.search(r"^description: (.*)$", skill, re.M).group(1)
+        self.assertLessEqual(len(d), 1024)
+        self.assertNotIn("CLAUDE_SKILL_DIR}/assets", skill)
+
+
 class ActivationSetTests(unittest.TestCase):
     def test_dev_set_disjoint_from_sealed_holdout_by_id(self):
         dev = harness.load_jsonl(os.path.join(harness.EVALS, "activation", "dev.jsonl"))
