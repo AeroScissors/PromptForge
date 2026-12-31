@@ -35,8 +35,9 @@ real browser was run. No skill file changed. Both holdouts stayed sealed.**
 10. **Verification** (section 12): see `PHASE_2_1_1_FINAL_DECISION.md`. 195 tests pass.
 
 ## Commits on `phase2/eval-and-fixes` (all as AeroScissors, no co-author or AI attribution)
-`7fc6fca` runner corrections; `8c46f14` plan, command line, kit, statistics, audit; then the reports commit
-at the branch head. `main` unchanged at `8cd25ce`.
+`7fc6fca` runner corrections; `8c46f14` plan, command line, kit, statistics, audit; `ec5f2c7` command-first
+prompts for Claude Code and these reports; `e1b2509` test skips for folders without git; then this
+summary's final edit at the branch head. `main` unchanged at `8cd25ce`.
 
 ## Deliverables
 Reports `PHASE_2_1_1_*.md` (11), and three archives: `PromptForge_Phase_2_1_1_Source.zip` (the branch's

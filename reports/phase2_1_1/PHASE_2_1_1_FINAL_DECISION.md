@@ -22,7 +22,8 @@ made and tested with mock hosts; nothing was run against a real host or a real b
 | Case configuration | 130 cases valid (`run.py check-cases`) |
 | Native plan | current (`build_native_plan.py --check`) |
 | Packages | D and E for both hosts rebuild to the plan's hashes; E's equal Phase 2.1's |
-| Native Test Kit | unzipped into a clean folder: `kit-check` passes, 195 tests run (20 git-only tests skipped there) |
+| Native Test Kit | unzipped into a clean folder: `kit-check` passes, 195 tests run, all pass, 20 git-only tests skipped |
+| Source zip | unzipped into a clean folder: 195 tests run, all pass, 22 skipped (need git history or the kit's sources) |
 | Sealed holdouts | not opened; audit hook over tests, plan check, statistics and kit build: 0 accesses in 17,734 file opens; the kit holds no holdout file |
 | Real browser | pending: no browser binary here (exit 2, recorded) |
 
