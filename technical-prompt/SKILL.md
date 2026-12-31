@@ -1,6 +1,6 @@
 ---
 name: technical-prompt
-description: Turns an idea, screenshot, clip, design, diagram or codebase into a visual preview and a standalone, copyable technical prompt, then implements or audits it on request. Use for /technical-prompt with Analyse, Preview, Implement, Audit, Go deeper, Step by step or Prompt only. Also use when the user wants a vague idea or reference (make it feel premium, like this clip, more cinematic) put into precise technical language, wants a prompt, brief or spec to hand to another AI, coding agent, image or video generator or developer, wants to see a mockup, storyboard, playable mechanic or architecture diagram before deciding, or wants a finished result or delivery checked against its brief or spec. Covers UI/UX, video, animation, games, software and other fields. Not for simply building, fixing or explaining something when no preview, brief or prompt is wanted.
+description: Turns an idea, screenshot, photo, clip, design, diagram or codebase into a visual preview and a standalone, copyable technical prompt, then implements or audits it on request. Use for /technical-prompt with Analyse, Preview, Implement, Audit, Go deeper, Step by step or Prompt only. Also use whenever the user wants a prompt written, improved, fixed or explained for an image or video generator (Midjourney, DALL-E, Flux, Stable Diffusion, Runway, Kling, Veo, Sora), even a one-line prompt; a vague idea or reference (make it premium, like this clip) put into precise technical language; a prompt, brief or spec to hand to another AI, coding agent or developer; a mockup, storyboard, playable mechanic or architecture diagram before deciding; or a finished result checked against its brief or spec. Not for simply building, fixing or explaining something, running a generator, or editing prompt code in an app, when no preview, brief or prompt is wanted.
 argument-hint: "[analyse | preview | implement | audit | go deeper | step by step | prompt only] [idea, file or reference]"
 ---
 
@@ -32,7 +32,7 @@ The brief in force is the latest matching one in this conversation plus every la
 
 ## 3. Read the evidence
 
-Establish the outcome, the medium, who or what will receive the prompt, and what must stay as it is. Open what the user supplied before drawing conclusions: images, documents, the actual code and its stack. For a video, extract a few frames if a tool such as ffmpeg is already installed. If you cannot see something, say so, ask for the smallest useful substitute (key frames with times, one function and its trace) and continue with the rest. Never describe a reference you have not seen.
+Establish the outcome, the medium, who or what will receive the prompt, and what must stay as it is. Open what the user supplied before drawing conclusions: images, documents, the actual code and its stack. For a video, sample frames and find the cuts (`references/media.md` has the commands) if ffmpeg is already installed. If you cannot see something, say so, ask for the smallest useful substitute (key frames with times, one function and its trace) and continue with the rest. Never describe a reference you have not seen.
 
 - Keep **observed**, **inferred**, **proposed** and **unknown** apart, and tie observations to a file and line, region, time or measurement. A visual match does not prove which font, lens or library was used.
 - Translate each vague phrase into the intended effect, the named technique (with a plain-words gloss) and a check anyone can repeat.
@@ -55,9 +55,9 @@ Then read the one guide that matches what is hardest to judge from words, unless
 
 - Build it outside the project: in the session's scratchpad directory if there is one, otherwise in a new folder under the system temp directory.
 - Make it one self-contained file with realistic sample data and no secrets or live side effects.
-- Three tested templates supply the player, game loop and diagram renderer. Write only the `content.html` described in the guide, then join the two with this one plain command. Write the full paths out: a `cd` or a shell variable makes Claude Code stop it for approval.
+- Four tested templates supply the storyboard player, game loop, diagram renderer and device-width frame. They work offline. Write only the `content.html` described in the guide, then join the two with this one plain command. Write the full paths out: a `cd` or a shell variable makes Claude Code stop it for approval.
   `cat "${CLAUDE_SKILL_DIR}/assets/storyboard.html" "FOLDER/content.html" > "FOLDER/preview.html"`
-  `game.html` and `diagram.html` work the same way. The guide documents everything your content needs, so there is no reason to read a template.
+  `game.html`, `diagram.html` and `ui.html` work the same way. The guide documents everything your content needs, so there is no reason to read a template.
 - Check it with whatever browser tool the session has. If there is none, test only the part of your content most likely to be wrong, and say that the page was not opened.
 - Put it in front of the user with a tool that displays files or HTML if the session has one, and always give the full path. Naming formats you could make is not a preview.
 - Let the reply stand on its own. State the finding there too, for example the failure path in a few lines of text, so the user learns the main point without opening the file.

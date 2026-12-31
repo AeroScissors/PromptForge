@@ -6,100 +6,302 @@
 <style>
   :root { color-scheme: dark }
   * { box-sizing: border-box }
-  body { margin: 0; background: #14151a; color: #e9e9ee; font: 15px/1.45 system-ui, sans-serif }
+  [hidden] { display: none !important }
+  body { margin: 0; background: #14151a; color: #e9e9ee; font: 15px/1.45 system-ui, sans-serif; overflow-wrap: anywhere }
   main { max-width: 1100px; margin: auto; padding: 16px }
   h1 { font-size: 18px; margin: 0 0 12px }
   #stage { display: block; margin: auto; max-width: 100%; max-height: 66vh; background: #000; border-radius: 6px }
-  .bar { display: flex; gap: 12px; align-items: center; margin: 12px 0 }
-  .bar input { flex: 1 }
-  button { font: inherit; color: inherit; background: #2a2c36; border: 1px solid #555a6e; border-radius: 6px; padding: 6px 12px; cursor: pointer }
+  #view:fullscreen { display: flex; flex-direction: column; justify-content: center; padding: 12px; background: #000 }
+  #view:fullscreen #stage { flex: 1; min-height: 0; width: 100%; max-height: none }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 }
+  #time { margin-left: auto; font-variant-numeric: tabular-nums }
+  #line { position: relative; margin: 10px 0 0 }
+  #seek { display: block; width: 100%; margin: 0 }
+  #marks i { position: absolute; top: -3px; width: 2px; height: 22px; background: #e8b36a; pointer-events: none }
+  button, select { font: inherit; color: inherit; background: #2a2c36; border: 1px solid #555a6e; border-radius: 6px; padding: 6px 10px; cursor: pointer }
+  button[aria-pressed=true] { background: #3d5aa0; border-color: #9db8ff }
   :focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px }
-  .wrap { overflow-x: auto }
+  label { display: inline-flex; gap: 5px; align-items: center }
+  #sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px }
+  #sheet h2 { grid-column: 1 / -1; font-size: 14px; margin: 8px 0 0 }
+  figure { margin: 0; font-size: 12px; color: #b9bac6 }
+  figure svg { display: block; width: 100%; background: #000; border-radius: 4px }
   table { width: 100%; border-collapse: collapse }
   th, td { text-align: left; vertical-align: top; padding: 8px; border-top: 1px solid #33363f }
   tr[aria-current=true] { background: #23262f }
+  @media (max-width: 700px) {
+    thead { display: none }
+    table, tbody, tr, td { display: block; width: 100% }
+    tr { border-top: 1px solid #33363f; padding: 6px 0 }
+    td { border: 0; padding: 2px 8px }
+    td:empty { display: none }
+    td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: #9a9cab }
+  }
 </style>
 <main>
   <h1 id="title"></h1>
-  <svg id="stage" role="img" aria-label="Storyboard frame"></svg>
-  <div class="bar">
-    <button id="play">Play</button>
-    <input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Time">
-    <output id="time"></output>
+  <div id="view">
+    <svg id="stage" role="img" aria-label="Storyboard frame"></svg>
+    <div id="transport">
+      <div id="line"><input id="seek" type="range" min="0" step="any" value="0" aria-label="Time"><div id="marks"></div></div>
+      <div class="bar">
+        <button id="play">Play</button>
+        <button id="prev" aria-label="Previous shot" title="Previous shot">&#9198;</button>
+        <button id="back" aria-label="Back one frame" title="Back one frame (Left arrow)">&#8722;1f</button>
+        <button id="fwd" aria-label="Forward one frame" title="Forward one frame (Right arrow)">+1f</button>
+        <button id="next" aria-label="Next shot" title="Next shot">&#9197;</button>
+        <select id="speed" aria-label="Playback speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+        <label><input type="checkbox" id="loop">Loop</label>
+        <label><input type="checkbox" id="guides">Thirds + safe area</label>
+        <button id="full">Fullscreen</button>
+        <output id="time"></output>
+      </div>
+    </div>
   </div>
-  <div class="wrap"><table>
-    <thead><tr><th>Time</th><th>Shot</th><th>Camera</th><th>Sound</th><th>Note</th></tr></thead>
+  <div class="bar"><button id="contact" aria-pressed="false">Contact sheet</button><span id="hint"></span></div>
+  <div id="sheet" hidden></div>
+  <table>
+    <thead><tr></tr></thead>
     <tbody id="shots"></tbody>
-  </table></div>
+  </table>
 </main>
 <script>
+(() => {
 const $ = id => document.getElementById(id);
-let W, H, shots, total = 0;
+let W, H, shots, total = 0, now = 0, last = null, raf, noise = "";
+const pictures = new Map();
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 const art = (layer, p) => typeof layer === "function" ? layer(p) : layer || "";
-const lerp = (a, b, p) => a + (b - a) * p;
+// Frames drawn beside each other need their own gradient and clip ids.
+const rename = (markup, key) => markup.replace(/(\bid=["']|url\(["']?#|href=["']#)([\w:.-]+)/g, `$1$2-${key}`);
+const EASE = { linear: p => p, in: p => p * p, out: p => p * (2 - p), "in-out": p => p * p * (3 - 2 * p) };
+const DEPTH = [["back", 1], ["mid", 1.7], ["front", 2.4]];
+// How far a move uncovers the edges of a picture, as a share of the frame.
+const MARGIN = { pan: 0.05, tilt: 0.05, truck: 0.07, pedestal: 0.07, orbit: 0.07, handheld: 0.02, roll: 0.13, "whip-pan": 0.17, "rack-focus": 0.03 };
+const GRADES = {
+  warm: '<feColorMatrix values="1.12 0 0 0 0  0 1.01 0 0 0  0 0 .8 0 0  0 0 0 1 0"/>',
+  cool: '<feColorMatrix values=".84 0 0 0 0  0 .99 0 0 0  0 0 1.18 0 0  0 0 0 1 0"/>',
+  mono: '<feColorMatrix type="saturate" values="0"/>',
+  faded: '<feColorMatrix type="saturate" values=".6"/><feComponentTransfer><feFuncR type="linear" slope=".76" intercept=".14"/><feFuncG type="linear" slope=".76" intercept=".14"/><feFuncB type="linear" slope=".76" intercept=".15"/></feComponentTransfer>',
+  "teal-orange": '<feComponentTransfer><feFuncR type="table" tableValues="0 .18 .57 .88 1"/><feFuncG type="table" tableValues=".05 .27 .5 .73 .94"/><feFuncB type="table" tableValues=".14 .36 .47 .6 .82"/></feComponentTransfer>'
+};
 
-// amount: how far a layer travels. Near layers travel further, except in a lens zoom.
-function move(camera, amount, p) {
-  const e = p * p * (3 - 2 * p);
-  let k = 1, x = 0, y = 0;
-  if (camera === "push-in") k = lerp(1, 1 + 0.25 * amount, e);
-  else if (camera === "pull-out") k = lerp(1 + 0.25 * amount, 1, e);
-  else if (camera === "zoom-in") k = lerp(1, 1.35, e);
-  else if (camera === "zoom-out") k = lerp(1.35, 1, e);
-  else if (camera === "pan-right") x = lerp(0.05, -0.05, e) * W * amount;
-  else if (camera === "pan-left") x = lerp(-0.05, 0.05, e) * W * amount;
-  else if (camera === "tilt-up") y = lerp(-0.05, 0.05, e) * H * amount;
-  else if (camera === "tilt-down") y = lerp(0.05, -0.05, e) * H * amount;
-  return `translate(${W / 2 + x} ${H / 2 + y}) scale(${k}) translate(${-W / 2} ${-H / 2})`;
+// Where a layer is at progress p. d is its depth (1 back, 2.4 front): near layers travel further.
+function pose(s, d, p) {
+  const cam = s.camera || "still", a = s.amount ?? 1, e = (EASE[s.ease] || EASE["in-out"])(p), m = 2 * e - 1;
+  const way = /-(right|down)$/.test(cam) ? -1 : 1, o = { k: 1, x: 0, y: 0, r: 0, blur: 0, smear: 0 };
+  const kind = cam.replace(/-(left|right|up|down|near|far)$/, "");
+  if (cam === "push-in") o.k = 1 + 0.25 * d * a * e;
+  else if (cam === "pull-out") o.k = 1 + 0.25 * d * a * (1 - e);
+  else if (cam === "zoom-in") o.k = 1 + 0.35 * a * e;
+  else if (cam === "zoom-out") o.k = 1 + 0.35 * a * (1 - e);
+  else if (kind === "pan") o.x = way * 0.05 * W * m * d * a;
+  else if (kind === "tilt") o.y = way * 0.05 * H * m * d * a;
+  else if (kind === "truck") o.x = way * 0.07 * W * m * d * a;
+  else if (kind === "pedestal") o.y = way * 0.07 * H * m * d * a;
+  else if (kind === "roll") o.r = way * 8 * a * e;
+  else if (kind === "orbit") o.x = way * 0.1 * W * m * a * (d - 1.7);   // front and back travel in opposite directions
+  else if (kind === "whip-pan") {
+    const w = EASE["in-out"](EASE["in-out"](e));
+    o.x = way * 0.17 * W * a * (2 * w - 1);
+    o.smear = 0.1 * W * a * w * (1 - w);
+  } else if (kind === "rack-focus") {
+    const q = cam.endsWith("far") ? 1 - e : e;   // q: 0 focused far, 1 focused near
+    o.blur = 0.009 * W * Math.abs(a) * Math.abs(q - (d === 1 ? 0 : d === 2.4 ? 1 : 0.5));
+  } else if (cam === "handheld") {
+    const t = p * s.seconds;
+    o.x = 0.005 * W * a * d * (Math.sin(t * 7.1) + Math.sin(t * 11.3 + 2) / 2);
+    o.y = 0.005 * H * a * d * (Math.sin(t * 8.7 + 1) + Math.sin(t * 13.1) / 2);
+    o.r = 0.4 * a * Math.sin(t * 5.3);
+  }
+  return o;
 }
 
+// A picture covers the frame (plus whatever the move uncovers), cropped around its focus.
+function place(s) {
+  const pic = pictures.get(s.image);
+  if (!pic?.w) return null;
+  const m = (MARGIN[(s.camera || "").replace(/-(left|right|up|down|near|far)$/, "")] || 0) * Math.abs(s.amount ?? 1);
+  const [fx, fy] = s.focus || [0.5, 0.5], scale = Math.max(W * (1 + 2 * m) / pic.w, H * (1 + 2 * m) / pic.h);
+  const w = pic.w * scale, h = pic.h * scale;
+  return { x: clamp(W / 2 - fx * w, W * (1 + m) - w, -m * W), y: clamp(H / 2 - fy * h, H * (1 + m) - h, -m * H), w, h };
+}
+function picture(s) {
+  const pic = pictures.get(s.image), r = place(s);
+  return `<image href="${esc(pic.url)}" ` + (r ? `x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" preserveAspectRatio="none"/>` : `width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice"/>`);
+}
+const label = (text, x, y, size, anchor = "middle", extra = "") =>
+  `<text ${extra} x="${x}" y="${y}" text-anchor="${anchor}" font-family="system-ui,sans-serif" font-size="${size}" fill="#fff" stroke="#000" stroke-width="${size / 10}" paint-order="stroke">${esc(text)}</text>`;
+
+// SVG markup for shot i at progress p. key keeps ids apart for every copy except the stage.
+function frame(i, p, key = "") {
+  const s = shots[i], look = { ...STORYBOARD.look, ...s.look }, id = key || "st", tint = GRADES[look.grade] || "";
+  let defs = "", body = "";
+  // The camera moves toward the focus point: scaling is centred there.
+  let ox = W / 2, oy = H / 2;
+  if (s.focus) {
+    const r = s.image && place(s) || { x: 0, y: 0, w: W, h: H };
+    ox = clamp(r.x + s.focus[0] * r.w, 0, W); oy = clamp(r.y + s.focus[1] * r.h, 0, H);
+  }
+  for (const [name, d] of DEPTH) {
+    if (name === "mid" && !s.mid) continue;
+    const o = pose(s, d, p);
+    let filter = o.smear > 0.5 ? `<feGaussianBlur stdDeviation="${o.smear} 0"/>` : o.blur > 0.5 ? `<feGaussianBlur stdDeviation="${o.blur}"/>` : "";
+    filter += tint;
+    if (filter) defs += `<filter id="f-${id}-${name}" filterUnits="userSpaceOnUse" x="-400" y="-400" width="${W + 800}" height="${H + 800}" color-interpolation-filters="sRGB">${filter}</filter>`;
+    // a picture replaces the back layer; if it cannot load, the drawn one shows
+    let inner = name === "back" && s.image && !pictures.get(s.image).bad ? picture(s) : art(s[name], p);
+    if (key) inner = rename(inner, key);
+    body += `<g transform="translate(${W / 2 + o.x} ${H / 2 + o.y}) rotate(${o.r}) translate(${ox - W / 2} ${oy - H / 2}) scale(${o.k}) translate(${-ox} ${-oy})"${filter ? ` filter="url(#f-${id}-${name})"` : ""}>${inner}</g>`;
+  }
+  const full = `width="${W}" height="${H}"`;
+  if (look.vignette > 0) {
+    defs += `<radialGradient id="v-${id}" r=".72"><stop offset=".45" stop-opacity="0"/><stop offset="1"/></radialGradient>`;
+    body += `<rect class="vignette" ${full} fill="url(#v-${id})" opacity="${Math.min(1, look.vignette)}"/>`;
+  }
+  if (look.grain > 0) {
+    const n = Math.round(p * s.seconds * 24);
+    defs += `<pattern id="g-${id}" patternUnits="userSpaceOnUse" width="192" height="192" patternTransform="translate(${n * 67 % 192} ${n * 131 % 192})"><image href="${noise}" width="192" height="192"/></pattern>`;
+    body += `<rect class="grain" ${full} fill="url(#g-${id})" opacity="${Math.min(1, look.grain) / 2}" style="mix-blend-mode:overlay"/>`;
+  }
+  const bar = look.letterbox > 0 ? Math.max(0, (H - W / look.letterbox) / 2) : 0;
+  if (bar) body += `<rect class="letterbox" width="${W}" height="${bar}"/><rect class="letterbox" y="${H - bar}" width="${W}" height="${bar}"/>`;
+  if (s.image && pictures.get(s.image).bad)
+    body += label("Image did not load: " + (s.image.startsWith("data:") ? "data URI" : s.image), W / 2, H / 2, W / 36, "middle", 'class="missing"');
+  if (s.camera?.startsWith("orbit")) body += label("orbit: 2D approximation", W * 0.015, bar + W * 0.028, W / 56, "start");
+  body += label(s.caption || "", W / 2, Math.min(H * 0.92, H - bar - W / 60), W / 26, "middle", key ? "" : 'id="cap"');
+  return (defs ? `<defs>${defs}</defs>` : "") + body;
+}
+
+// Rule of thirds, 93% action-safe and 90% title-safe boxes.
+function overlay() {
+  const line = `fill="none" stroke="#fff" stroke-width="${W / 800}"`;
+  const box = (k, extra) => `<rect x="${W * (1 - k) / 2}" y="${H * (1 - k) / 2}" width="${W * k}" height="${H * k}" ${line} ${extra}/>`;
+  return `<path class="thirds" d="M${W / 3} 0V${H}M${W * 2 / 3} 0V${H}M0 ${H / 3}H${W}M0 ${H * 2 / 3}H${W}" ${line} opacity=".55"/>` +
+    box(0.93, 'stroke-dasharray="14 10" opacity=".8"') + box(0.9, 'style="stroke:#ffd45e" opacity=".8"') +
+    label("action 93% \u00b7 title 90%", W * 0.95, H * 0.06, W / 64, "end");
+}
+
+const shotAt = t => Math.max(0, shots.findLastIndex(s => t >= s.start - 1e-6));
 function render(t) {
-  const i = Math.max(0, shots.findLastIndex(s => t >= s.start));
-  const s = shots[i], p = Math.min(1, (t - s.start) / s.seconds);
-  const black = s.cut === "fade" ? Math.max(0, 1 - (t - s.start) / 0.5) : 0;
-  $("stage").innerHTML =
-    `<g transform="${move(s.camera, 1, p)}">${art(s.back, p)}</g>` +
-    `<g transform="${move(s.camera, 2.4, p)}">${art(s.front, p)}</g>` +
-    `<text id="cap" x="${W / 2}" y="${H * 0.92}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${W / 26}" fill="#fff" stroke="#000" stroke-width="6" paint-order="stroke"></text>` +
-    `<rect width="${W}" height="${H}" opacity="${black}"/>`;
-  $("cap").textContent = s.caption || "";
+  const i = shotAt(t), s = shots[i], into = Math.max(0, t - s.start);
+  let html = frame(i, Math.min(1, into / s.seconds));
+  const q = into / Math.min(0.5, s.seconds), size = `width="${W}" height="${H}"`;
+  if (s.cut && s.cut !== "cut" && q < 1) {
+    if (s.cut === "fade") html += `<rect class="trans" ${size} opacity="${1 - q}"/>`;
+    else {   // the outgoing shot's last frame lies on top and goes away
+      const old = `<rect ${size}/>` + (i ? frame(i - 1, 1, "prev") : "");
+      if (s.cut === "dissolve") html += `<svg class="trans" ${size} opacity="${1 - q}">${old}</svg>`;
+      else {
+        const x = s.cut === "wipe-right" ? q * W : 0, w = (1 - q) * W;
+        html += `<svg class="trans" x="${x}" width="${w}" height="${H}" viewBox="${x} 0 ${w} ${H}">${old}</svg>`;
+      }
+    }
+  }
+  $("stage").innerHTML = html + ($("guides").checked ? overlay() : "");
   $("seek").value = t;
-  $("time").textContent = `${t.toFixed(1)} / ${total.toFixed(1)} s`;
+  $("time").textContent = `${t.toFixed(2)} / ${total.toFixed(1)} s`;
   [...$("shots").rows].forEach((r, n) => r.setAttribute("aria-current", n === i));
 }
 
-let now = 0, last = null;
-function tick(ms) {
-  if (last === null) return;
-  now = Math.min(total, now + (ms - last) / 1000);
-  last = ms;
-  render(now);
-  if (now >= total) stop(); else requestAnimationFrame(tick);
+function sheet() {
+  $("sheet").innerHTML = shots.map((s, i) => `<h2>${i + 1}. ${esc(s.name)}</h2>` + ["first", "middle", "last"].map((name, j) =>
+    `<figure><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} frame of shot ${i + 1}">${frame(i, j / 2, `c${i}-${j}`)}${$("guides").checked ? overlay() : ""}</svg>` +
+    `<figcaption>${name} \u00b7 ${(s.start + s.seconds * j / 2).toFixed(1)} s</figcaption></figure>`).join("")).join("");
 }
-function stop() { last = null; $("play").textContent = "Play"; }
-$("play").onclick = () => {
+function redraw() { render(now); if (!$("sheet").hidden) sheet(); }
+
+function stop() { cancelAnimationFrame(raf); last = null; $("play").textContent = "Play"; }
+function seek(t) { stop(); now = clamp(t, 0, total); render(now); }
+function tick(ms) {
+  now += Math.max(0, ms - last) / 1000 * $("speed").value;
+  last = ms;
+  if (now >= total) { if ($("loop").checked) now %= total; else { now = total; stop(); } }
+  render(now);
+  if (last !== null) raf = requestAnimationFrame(tick);
+}
+function toggle() {
   if (last !== null) return stop();
   if (now >= total) now = 0;
   last = performance.now();
   $("play").textContent = "Pause";
-  requestAnimationFrame(tick);
+  raf = requestAnimationFrame(tick);
+}
+const step = n => seek((Math.round(now * 24) + n) / 24);
+function jump(n) {
+  const i = shotAt(now);
+  seek(n > 0 ? shots[i + 1]?.start ?? total : now > shots[i].start + 1e-3 ? shots[i].start : shots[i - 1]?.start ?? 0);
+}
+
+function load(src) {
+  // "C:/dir/photo.jpg" would be read as the scheme "c:"
+  const pic = { url: /^[a-z]:[\\/]/i.test(src) ? "file:///" + encodeURI(src.replace(/\\/g, "/")).replace(/#/g, "%23").replace(/\?/g, "%3F") : src };
+  pictures.set(src, pic);
+  const data = /^data:([^;,]*);base64,(.*)$/s.exec(src);
+  if (data) try {   // a short blob URL keeps each redraw cheap
+    pic.url = URL.createObjectURL(new Blob([Uint8Array.from(atob(data[2]), c => c.charCodeAt(0))], { type: data[1] }));
+  } catch { /* leave it as it was; the image load reports the fault */ }
+  const img = new Image();
+  img.onload = () => { pic.w = img.naturalWidth; pic.h = img.naturalHeight; redraw(); };
+  img.onerror = () => { pic.bad = true; redraw(); };
+  img.src = pic.url;
+}
+
+$("play").onclick = toggle;
+$("seek").oninput = e => seek(+e.target.value);
+$("back").onclick = () => step(-1);
+$("fwd").onclick = () => step(1);
+$("prev").onclick = () => jump(-1);
+$("next").onclick = () => jump(1);
+$("guides").onchange = redraw;
+$("full").onclick = () => document.fullscreenElement ? document.exitFullscreen() : $("view").requestFullscreen?.();
+$("contact").onclick = () => {
+  const on = $("sheet").hidden;
+  stop();
+  $("sheet").hidden = !on; $("view").hidden = on;
+  $("contact").setAttribute("aria-pressed", on);
+  $("hint").textContent = on ? "Each shot alone, without its transition." : "";
+  redraw();
 };
-$("seek").oninput = e => { stop(); now = +e.target.value; render(now); };
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("select")) return;
+  if (e.code === "Space" && e.target.closest?.("button, input:not([type=range])")) return;
+  const act = { Space: toggle, ArrowLeft: () => step(-1), ArrowRight: () => step(1), Home: () => seek(0), End: () => seek(total) }[e.code];
+  if (act) { e.preventDefault(); act(); }
+});
 
 // The storyboard itself is appended after this template, so start once the whole page is parsed.
 addEventListener("DOMContentLoaded", () => {
-[W, H] = { "9:16": [900, 1600], "1:1": [1000, 1000] }[STORYBOARD.aspect] || [1600, 900];
-shots = STORYBOARD.shots.map(s => { const o = { ...s, start: total }; total += s.seconds; return o; });
-$("title").textContent = document.title = STORYBOARD.title;
-$("stage").setAttribute("viewBox", `0 0 ${W} ${H}`);
-$("seek").max = total;
-for (const s of shots) {
-  const row = $("shots").insertRow(), jump = document.createElement("button");
-  jump.textContent = `${s.start.toFixed(1)}-${(s.start + s.seconds).toFixed(1)} s`;
-  jump.onclick = () => { stop(); now = s.start; render(now); };
-  row.insertCell().append(jump);
-  for (const v of [s.name, s.camera || "still", s.sound, s.note]) row.insertCell().textContent = v || "";
-}
-render(0);
+  [W, H] = { "9:16": [900, 1600], "1:1": [1000, 1000] }[STORYBOARD.aspect] || [1600, 900];
+  shots = STORYBOARD.shots.map(s => { const o = { ...s, start: total }; total += s.seconds; return o; });
+  $("title").textContent = document.title = STORYBOARD.title;
+  $("stage").setAttribute("viewBox", `0 0 ${W} ${H}`);
+  $("seek").max = total;
+  $("marks").innerHTML = shots.slice(1).map(s => `<i style="left:calc(8px + (100% - 16px) * ${s.start / total})"></i>`).join("");
+  const grain = document.createElement("canvas");
+  grain.width = grain.height = 96;
+  const g = grain.getContext("2d");
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) { const v = Math.random() * 255 | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 1, 1); }
+  noise = grain.toDataURL();
+  const columns = [["Time"], ["Shot", "name"], ["Camera", "camera"], ["Lens", "lens"], ["Light", "light"], ["Sound", "sound"], ["Note", "note"]]
+    .filter(([, key]) => !["lens", "light"].includes(key) || shots.some(s => s[key]));
+  document.querySelector("thead tr").innerHTML = columns.map(([name]) => `<th>${name}</th>`).join("");
+  for (const s of shots) {
+    const row = $("shots").insertRow(), go = document.createElement("button");
+    go.textContent = `${s.start.toFixed(1)}-${(s.start + s.seconds).toFixed(1)} s`;
+    go.onclick = () => seek(s.start);
+    for (const [name, key] of columns) {
+      const cell = row.insertCell();
+      cell.dataset.label = name;
+      if (!key) cell.append(go);
+      else if (key === "camera") cell.textContent = [s.camera || "still", s.camera?.startsWith("orbit") && "(2D approximation)",
+        s.amount != null && `amount ${s.amount}`, s.ease && `ease ${s.ease}`].filter(Boolean).join(" ");
+      else cell.textContent = s[key] || "";
+    }
+  }
+  new Set(shots.map(s => s.image).filter(Boolean)).forEach(load);
+  render(0);
 });
+})();
 </script>
