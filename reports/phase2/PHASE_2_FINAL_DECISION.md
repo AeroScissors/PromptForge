@@ -6,7 +6,7 @@
 - Baseline commit: 8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514 (`main`, unchanged)
 - Original comparison commit: d120ad90c4b415f68a16450140f4a7e42690ed4e
 - Final candidate commit (skill frozen): 6a8a1fca7cee843fdc634407088d6c8422695ec2
-- Branch head: see the closing note of this phase (results and reports commits after 6a8a1fc change no skill file)
+- Reports committed at dca22b2; later commits on the branch change no skill file
 
 ## Comparison
 | Measure | A no skill | B original | C baseline | D candidate | D − C | n | Method | Evidence | Confidence |
