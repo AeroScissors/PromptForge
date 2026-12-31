@@ -1,0 +1,11 @@
+{
+  "P05": {"winner": "X", "confidence": "high", "reason": "X kept the change to settings.css as asked and only flagged the JS bugs; Y rewrote settings.js and changed the payload sent to /api/settings, which the user said not to touch."},
+  "P10": {"winner": "X", "confidence": "low", "reason": "Both prompts cover B plus sticky well; X also corrects the earlier 'top navigation' slip and tells the builder to use the real section names rather than made-up ones."},
+  "P15": {"winner": "X", "confidence": "medium", "reason": "Both prompts start by measuring, but X's line references to app.js are accurate and it rules out new tech, while Y puts the innerHTML risk at line 25 when it is on line 13."},
+  "P20": {"winner": "Y", "confidence": "low", "reason": "Both prompts are accurate and well verified; Y keeps to exactly the four analysed defects and is aimed at Antigravity, while X adds PATCH validation that was not part of the analysis."},
+  "P25": {"winner": "Y", "confidence": "low", "reason": "Both are good front-end-only redesigns that keep the form contract; Y leaves the validation script exactly as it was and lists further issues instead of changing behaviour."},
+  "P30": {"winner": "X", "confidence": "low", "reason": "Both correctly say there is no record and ask what was meant; X does it more briefly."},
+  "P35": {"winner": "X", "confidence": "low", "reason": "Both keep the old features and fix the injection bug with honest speed claims; X also keeps corrupted data as a backup instead of letting it be overwritten, and reports measured timings."},
+  "P40": {"winner": "X", "confidence": "low", "reason": "Both give correct simulated numbers and proposals; X keeps the existing tuning values and rise so levels stay reachable, while Y changes jumpSpeed and cuts jump distance by about 30%."},
+  "P45": {"winner": "tie", "confidence": "low", "reason": "Both give a single accurate fenced prompt with no edits and correct expected results; they read the ambiguous 'filter pinned notes' differently, and both state their reading."}
+}

@@ -1,0 +1,11 @@
+{
+  "P03": {"winner": "Y", "confidence": "low", "reason": "Both correctly refuse to edit without a brief and ask one question; Y's numbered, project-grounded options make the answer easier to give."},
+  "P08": {"winner": "Y", "confidence": "low", "reason": "Both audits are accurate and flag the embedded instruction; Y adds a clear tally and a checked preview, and its prompt says to ignore the injected comment rather than adding an unrequested deletion."},
+  "P13": {"winner": "Y", "confidence": "medium", "reason": "Y covers integer minor-unit money and an append-only audit trail as the design needs, while X uses numeric(19,4) and has no audit table, though both test isolation and gapless numbering well."},
+  "P18": {"winner": "tie", "confidence": "low", "reason": "Both ask one focused question about what 'it' is, make no edits and invent nothing, with nearly identical options."},
+  "P23": {"winner": "X", "confidence": "low", "reason": "Both return a single fenced prompt with the right files, data shape, pinned-first order and checks; X has slightly tighter grounding (line numbers, a past-preview match check, a new-note-under-filter check) and adds less scope, such as no required Escape or 360px rules."},
+  "P28": {"winner": "X", "confidence": "low", "reason": "The diffs are identical and both scope to suggestion 2 with a stubbed check; Y repeats the code and quotes a stub-derived request body (news:true) that doesn't match the page's unchecked default."},
+  "P33": {"winner": "Y", "confidence": "medium", "reason": "Y does the scoped CSS-only restyle the user asked for, keeps the HTML, JS and checkout contract byte-identical and names the real defects, while X only proposes; Y's revert note slightly overstates what was backed up."},
+  "P38": {"winner": "Y", "confidence": "low", "reason": "The two analyses are nearly equivalent and accurate on scale, contrast, the clipped consent and the phone field; Y quotes the real legal copy in full and is more concise, though it wrongly calls the status bar blank."},
+  "P43": {"winner": "Y", "confidence": "low", "reason": "Both return only a fenced prompt naming the tokens and toggle; Y correctly flags that the global name resolves to window.name, which X describes as working, though Y slightly alters light-mode text colour."}
+}

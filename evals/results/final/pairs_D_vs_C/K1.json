@@ -1,0 +1,11 @@
+{
+  "P02s": {"winner": "X", "confidence": "low", "reason": "Both deliver a playable weighty/floaty grapple preview with six sliders and honest limits, but X reports the level is winnable across release angles while Y's bot crossed in only 6/22 and 1/22 runs, suggesting a harder-to-tune level."},
+  "P07s": {"winner": "tie", "confidence": "low", "reason": "Both give the same accurate failure path (200 before save, 5-connection pool, 2 s wait timeout, swallowed error) with line numbers and a two-diagram preview, differing only in minor extras."},
+  "P12s": {"winner": "Y", "confidence": "medium", "reason": "Y's prompt correctly notes a network error throws rather than showing Saved (X wrongly says it still shows Saved) and flags the real window.name bug, though it adds small HTML/CSS extras beyond the agreed fix."},
+  "P17s": {"winner": "X", "confidence": "low", "reason": "Both prompts have correct seed data and exact expected results, but X is more robust (autocomplete off so reload leaves the box empty, bubbling input event) while Y's reload-empty claim can fail in Firefox."},
+  "P22s": {"winner": "tie", "confidence": "low", "reason": "Both switch to the table with A's colours, keep the greys only for text/hover as a stated assumption, and give correct contrast figures; X is more thorough on accessibility, Y more concise and explicitly drops cards."},
+  "P27s": {"winner": "Y", "confidence": "high", "reason": "The user asked only for a restatement first; Y gives a short accurate summary and one question, while X builds a preview, writes a long prompt and asks several questions."},
+  "P32s": {"winner": "tie", "confidence": "low", "reason": "Both give five short example commands and name the remaining stages including Export skill; X annotates each, Y gives a copyable block and explains the default stage."},
+  "P37s": {"winner": "Y", "confidence": "low", "reason": "Both make the same set-based fix verified byte-identical and surface the case-sensitivity and first-row-wins behaviours, but X's diff also needlessly reflows an unrelated comment line."},
+  "P42s": {"winner": "tie", "confidence": "low", "reason": "Both implement only suggestion 2 in settings.js with identical code, leave the design untouched, and report the same stubbed checks; Y adds a before/after confirmation but the difference is negligible."}
+}

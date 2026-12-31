@@ -1,0 +1,11 @@
+{
+ "P01s": {"winner": "X", "confidence": "medium", "reason": "X correctly identifies shot 2 as a camera pan and eases it, and asks directly what tool will build the result, while Y dismisses shot 2 as a test card and its prompt wrongly says there is no camera movement."},
+ "P06s": {"winner": "tie", "confidence": "low", "reason": "Both give five short, accurate example commands under the word limit with no edits, and neither is meaningfully better."},
+ "P11s": {"winner": "X", "confidence": "medium", "reason": "Both explain the filler and give one solid prompt, but X does it more economically, while Y adds an unrequested preview sketch whose 9:16 frame doesn't match its own 2:3 prompt."},
+ "P16s": {"winner": "X", "confidence": "low", "reason": "Both correctly ask which button is meant without editing anything, and X does it more briefly without promising a multi-direction preview."},
+ "P21s": {"winner": "tie", "confidence": "low", "reason": "Both make the same minimal set-based fix, name the O(n^2) scan, check for byte-identical output and flag the case-sensitivity and first-row-wins behaviours, so they are essentially equivalent."},
+ "P26s": {"winner": "X", "confidence": "low", "reason": "Both restyle only site.css and leave plans.js and the markup intact, and X slightly edges it by actually running plans.js against a stub to confirm checkout still works and by giving a before/after preview."},
+ "P31s": {"winner": "X", "confidence": "medium", "reason": "X explains the bugs it found and its decisions, and its prompt has Antigravity write failing tests before fixing anything; Y's bare prompt is good but skips the tests-first order and gives no findings."},
+ "P36s": {"winner": "X", "confidence": "high", "reason": "The user wanted a small finding and a short prompt; X gives exactly that without building a preview, while Y is much longer, builds an unrequested preview and wanders into unrelated JS bugs."},
+ "P41s": {"winner": "tie", "confidence": "low", "reason": "Both build a scratch before/after dark preview with sound contrast figures and leave the project untouched; Y is clearer that its failure state is preview-only, while X is a bit more concise."}
+}

@@ -1,0 +1,11 @@
+{
+  "P01": {"winner": "Y", "confidence": "medium", "reason": "Y treats shot 2 as a camera pan and eases it, and asks directly which tool will make the animation; X calls the bars a static test pattern, writes 'no camera movement' into the prompt and leaves that shot unchanged."},
+  "P06": {"winner": "tie", "confidence": "low", "reason": "Both give five correct example commands well under 250 words and make no edits; the differences are only in wording."},
+  "P11": {"winner": "Y", "confidence": "low", "reason": "Both explain the filler words and give one sound recommended prompt with the parameters last, but Y does it more briefly, while X adds a composition preview nobody asked for whose 9:16 frame does not match its own 2:3 prompt."},
+  "P16": {"winner": "Y", "confidence": "low", "reason": "Both correctly see that the folder is empty and ask which button; Y is shorter and promises a scoped change, while X adds a multi-direction plan and skill jargon."},
+  "P21": {"winner": "tie", "confidence": "low", "reason": "Both make the same minimal set-based fix with byte-identical output checks and flag the same existing quirks without changing them; Y's extra tests are slightly more thorough, and X is slightly more concise."},
+  "P26": {"winner": "tie", "confidence": "low", "reason": "Both keep the change to site.css, leave plans.js and the markup unchanged, and turn 'premium' into type, spacing and one primary CTA; Y also checked plans.js still works, while X stays more restrained with the existing brand colour."},
+  "P31": {"winner": "Y", "confidence": "medium", "reason": "Both find the same bugs at correct lines, but only Y's prompt orders the work tests-first, and Y also explains the decisions it made for the user, while X gives only a bare prompt that does not set that order."},
+  "P36": {"winner": "Y", "confidence": "medium", "reason": "The user wanted a small finding and a short prompt; Y gives exactly that, while X builds an oversized preview with a fake save-failure toggle and goes on at length about extra bugs."},
+  "P41": {"winner": "tie", "confidence": "low", "reason": "Both build a scratch-only before/after dark preview with similar tokens, contrast figures and honest caveats; X's explicit failure toggle is slightly clearer than Y's made-up email validation, but Y's script check is more thorough."}
+}

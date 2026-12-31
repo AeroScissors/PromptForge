@@ -1,0 +1,5 @@
+{"round": "cand", "date": "2026-12-31", "runner": "general-purpose subagents of the same model (Opus 5.5) in a Claude Duet cloud session, one fresh agent per run; simulated skill use, NOT native Claude Code activation",
+ "candidate_commit": "6a8a1fca7cee843fdc634407088d6c8422695ec2", "baseline_commit": "8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514",
+ "plan": "same 51 case/host/trial entries as the graded condition C runs of the baseline round",
+ "grader": "grader v2 (two fixes after the candidate round, applied to every round: README.md regex in DBG-09, sentence-level prohibition for R-TRANS-01 no-new-stack). Grader v1 summaries are in ../grader-v1.",
+ "judges": "10 same-model judges, 9 packets each, each pair judged once in each order by different judges; only consistent verdicts count"}

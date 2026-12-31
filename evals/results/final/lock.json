@@ -1,0 +1,578 @@
+{
+ "conditions": {
+  "A": {
+   "label": "no skill",
+   "skill": null
+  },
+  "B": {
+   "label": "original skill",
+   "ref": "d120ad90c4b415f68a16450140f4a7e42690ed4e",
+   "commit": "d120ad90c4b415f68a16450140f4a7e42690ed4e",
+   "worktree_dirty": false,
+   "skill": "/tmp/pfr/skills/se8aed0ac/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "632ec23e6f2760481dd9f5a0a6510129ea25c71d25fdc5814627aadc854ce2ae",
+     "size": 9497,
+     "lines": 83
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "59bb86ad3c2381ac809f84101010d9ee9a72d3c4db1869108a313557e46a2b90",
+     "size": 2488,
+     "lines": 36
+    },
+    "assets/game.html": {
+     "sha256": "6311916151a0bce570974685ba1a17755720ababf502a46a664dc04c5f633106",
+     "size": 5400,
+     "lines": 111
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "41c2e0d002372e8ae97dae1924e01909e61aa21642547cfe6d0ffb06a0e9aa4a",
+     "size": 4880,
+     "lines": 105
+    },
+    "references/games-3d.md": {
+     "sha256": "2c3c614aad33f055b332d2e94797bb5c504e389d07be02bb50f4d4ff1818f969",
+     "size": 3621,
+     "lines": 56
+    },
+    "references/media.md": {
+     "sha256": "847f0234e7d8a2eac4707099c795617f292bb589d6ec5628e5235c28a965b11d",
+     "size": 3941,
+     "lines": 62
+    },
+    "references/systems.md": {
+     "sha256": "18adce4ff78d93d1775e0cb4d8046e075a7c98b1f7eb4b4aa1b834e34615d77c",
+     "size": 3322,
+     "lines": 50
+    },
+    "references/ui-ux.md": {
+     "sha256": "d5c7f652a998e2fac891d8f25a2d3c26956ece2b7160d00fe0fdca32cc1e8c63",
+     "size": 2575,
+     "lines": 40
+    }
+   }
+  },
+  "C": {
+   "label": "production baseline",
+   "ref": "8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514",
+   "commit": "8cd25cea4c7f4e9fa0c65d4a3307aa06017f6514",
+   "worktree_dirty": false,
+   "skill": "/tmp/pfr/skills/s303d5454/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "5fb17770eb14d44b7f6642a35770248ffff067ad0778ac6974427d23d6681d26",
+     "size": 9686,
+     "lines": 83
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "f83e1f7f22486154f376e272903e0399635b2c6771eb57caf4e22c7acff36f84",
+     "size": 61944,
+     "lines": 1154
+    },
+    "assets/game.html": {
+     "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+     "size": 16455,
+     "lines": 321
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "5c345161db1c69449cd8308bad67f2d5ca4ad2abd192eb02e9624b3d5da2db9d",
+     "size": 18207,
+     "lines": 307
+    },
+    "assets/ui.html": {
+     "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+     "size": 12054,
+     "lines": 229
+    },
+    "references/games-3d.md": {
+     "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+     "size": 5140,
+     "lines": 66
+    },
+    "references/media.md": {
+     "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+     "size": 8013,
+     "lines": 92
+    },
+    "references/systems.md": {
+     "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+     "size": 5263,
+     "lines": 66
+    },
+    "references/ui-ux.md": {
+     "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+     "size": 4143,
+     "lines": 53
+    }
+   }
+  },
+  "D": {
+   "label": "phase 2 candidate",
+   "ref": "WORKTREE",
+   "commit": "6a8a1fca7cee843fdc634407088d6c8422695ec2",
+   "worktree_dirty": false,
+   "skill": "/tmp/pfr/skills/sca044436/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "bb1b795691631ff04d05409182e376c4bbdd6b653babce5476da58d9f3be3eed",
+     "size": 12861,
+     "lines": 101
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "7792708a9ceade932e3f1ef28d7f91df131a308efccb42bf68153232ce772ed0",
+     "size": 62239,
+     "lines": 1157
+    },
+    "assets/game.html": {
+     "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+     "size": 16455,
+     "lines": 321
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "514dd1aef813ac8af563cf6c7335a2de073ba567a443b55b102a62bfaccb921f",
+     "size": 18570,
+     "lines": 313
+    },
+    "assets/ui.html": {
+     "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+     "size": 12054,
+     "lines": 229
+    },
+    "references/games-3d.md": {
+     "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+     "size": 5140,
+     "lines": 66
+    },
+    "references/media.md": {
+     "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+     "size": 8013,
+     "lines": 92
+    },
+    "references/systems.md": {
+     "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+     "size": 5263,
+     "lines": 66
+    },
+    "references/ui-ux.md": {
+     "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+     "size": 4143,
+     "lines": 53
+    }
+   }
+  },
+  "Vpreview": {
+   "label": "ablation preview",
+   "ref": "variant of 8cd25ce",
+   "commit": null,
+   "skill": "/tmp/pfr/skills/sf4d3bc3d/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "3de2b822b785fb3ad0d62fad96a4483977d172d04761c7a1735a954103d3392b",
+     "size": 10037,
+     "lines": 84
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "f83e1f7f22486154f376e272903e0399635b2c6771eb57caf4e22c7acff36f84",
+     "size": 61944,
+     "lines": 1154
+    },
+    "assets/game.html": {
+     "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+     "size": 16455,
+     "lines": 321
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "5c345161db1c69449cd8308bad67f2d5ca4ad2abd192eb02e9624b3d5da2db9d",
+     "size": 18207,
+     "lines": 307
+    },
+    "assets/ui.html": {
+     "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+     "size": 12054,
+     "lines": 229
+    },
+    "references/games-3d.md": {
+     "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+     "size": 5140,
+     "lines": 66
+    },
+    "references/media.md": {
+     "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+     "size": 8013,
+     "lines": 92
+    },
+    "references/systems.md": {
+     "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+     "size": 5263,
+     "lines": 66
+    },
+    "references/ui-ux.md": {
+     "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+     "size": 4143,
+     "lines": 53
+    }
+   }
+  },
+  "Vfacts": {
+   "label": "ablation facts",
+   "ref": "variant of 8cd25ce",
+   "commit": null,
+   "skill": "/tmp/pfr/skills/s6cbd7c06/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "78a71ac2ac2c7669c71f97ef190c0f1beccc155724df7cb0d721d04f21fd1cd4",
+     "size": 10066,
+     "lines": 85
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "f83e1f7f22486154f376e272903e0399635b2c6771eb57caf4e22c7acff36f84",
+     "size": 61944,
+     "lines": 1154
+    },
+    "assets/game.html": {
+     "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+     "size": 16455,
+     "lines": 321
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "5c345161db1c69449cd8308bad67f2d5ca4ad2abd192eb02e9624b3d5da2db9d",
+     "size": 18207,
+     "lines": 307
+    },
+    "assets/ui.html": {
+     "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+     "size": 12054,
+     "lines": 229
+    },
+    "references/games-3d.md": {
+     "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+     "size": 5140,
+     "lines": 66
+    },
+    "references/media.md": {
+     "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+     "size": 8013,
+     "lines": 92
+    },
+    "references/systems.md": {
+     "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+     "size": 5263,
+     "lines": 66
+    },
+    "references/ui-ux.md": {
+     "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+     "size": 4143,
+     "lines": 53
+    }
+   }
+  },
+  "Vint1": {
+   "label": "ablation intent_v1",
+   "ref": "variant of 8cd25ce",
+   "commit": null,
+   "skill": "/tmp/pfr/skills/s868668f4/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "30573291b5f64ad97cfe8a446e9b7ad8ca0fcd1c4e197d870028cb0e653f569b",
+     "size": 11318,
+     "lines": 96
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "f83e1f7f22486154f376e272903e0399635b2c6771eb57caf4e22c7acff36f84",
+     "size": 61944,
+     "lines": 1154
+    },
+    "assets/game.html": {
+     "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+     "size": 16455,
+     "lines": 321
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "5c345161db1c69449cd8308bad67f2d5ca4ad2abd192eb02e9624b3d5da2db9d",
+     "size": 18207,
+     "lines": 307
+    },
+    "assets/ui.html": {
+     "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+     "size": 12054,
+     "lines": 229
+    },
+    "references/games-3d.md": {
+     "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+     "size": 5140,
+     "lines": 66
+    },
+    "references/media.md": {
+     "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+     "size": 8013,
+     "lines": 92
+    },
+    "references/systems.md": {
+     "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+     "size": 5263,
+     "lines": 66
+    },
+    "references/ui-ux.md": {
+     "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+     "size": 4143,
+     "lines": 53
+    }
+   }
+  },
+  "Vint2": {
+   "label": "ablation intent_v2",
+   "ref": "variant of 8cd25ce",
+   "commit": null,
+   "skill": "/tmp/pfr/skills/sa7f41c09/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "5167121be819a814a9a5825e9ffd12ccac33000fe13429c180a5af1e8821e9b9",
+     "size": 11630,
+     "lines": 96
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "f83e1f7f22486154f376e272903e0399635b2c6771eb57caf4e22c7acff36f84",
+     "size": 61944,
+     "lines": 1154
+    },
+    "assets/game.html": {
+     "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+     "size": 16455,
+     "lines": 321
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "5c345161db1c69449cd8308bad67f2d5ca4ad2abd192eb02e9624b3d5da2db9d",
+     "size": 18207,
+     "lines": 307
+    },
+    "assets/ui.html": {
+     "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+     "size": 12054,
+     "lines": 229
+    },
+    "references/games-3d.md": {
+     "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+     "size": 5140,
+     "lines": 66
+    },
+    "references/media.md": {
+     "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+     "size": 8013,
+     "lines": 92
+    },
+    "references/systems.md": {
+     "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+     "size": 5263,
+     "lines": 66
+    },
+    "references/ui-ux.md": {
+     "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+     "size": 4143,
+     "lines": 53
+    }
+   }
+  },
+  "Vlen": {
+   "label": "ablation length",
+   "ref": "variant of 8cd25ce",
+   "commit": null,
+   "skill": "/tmp/pfr/skills/s167ec342/technical-prompt",
+   "files": {
+    "SKILL.md": {
+     "sha256": "7948d9dd3d3cc2fa9f468b0ac590143935389af6fbcab2457f423d5969386e23",
+     "size": 10448,
+     "lines": 85
+    },
+    "agents/openai.yaml": {
+     "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+     "size": 406,
+     "lines": 14
+    },
+    "assets/diagram.html": {
+     "sha256": "f83e1f7f22486154f376e272903e0399635b2c6771eb57caf4e22c7acff36f84",
+     "size": 61944,
+     "lines": 1154
+    },
+    "assets/game.html": {
+     "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+     "size": 16455,
+     "lines": 321
+    },
+    "assets/icon.svg": {
+     "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+     "size": 1738,
+     "lines": 6
+    },
+    "assets/storyboard.html": {
+     "sha256": "5c345161db1c69449cd8308bad67f2d5ca4ad2abd192eb02e9624b3d5da2db9d",
+     "size": 18207,
+     "lines": 307
+    },
+    "assets/ui.html": {
+     "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+     "size": 12054,
+     "lines": 229
+    },
+    "references/games-3d.md": {
+     "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+     "size": 5140,
+     "lines": 66
+    },
+    "references/media.md": {
+     "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+     "size": 8013,
+     "lines": 92
+    },
+    "references/systems.md": {
+     "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+     "size": 5263,
+     "lines": 66
+    },
+    "references/ui-ux.md": {
+     "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+     "size": 4143,
+     "lines": 53
+    }
+   }
+  }
+ },
+ "history": [
+  {
+   "D": {
+    "label": "phase 2 candidate",
+    "ref": "WORKTREE",
+    "commit": "a186927a955623d0531427744759e7d356eaa34e",
+    "worktree_dirty": false,
+    "skill": "/tmp/pfr/skills/sc26ae4a8/technical-prompt",
+    "files": {
+     "SKILL.md": {
+      "sha256": "5fb17770eb14d44b7f6642a35770248ffff067ad0778ac6974427d23d6681d26",
+      "size": 9686,
+      "lines": 83
+     },
+     "agents/openai.yaml": {
+      "sha256": "3b052369b1dce0397a73d93668d45a5aab370cf8da66107713be9b648b79b276",
+      "size": 406,
+      "lines": 14
+     },
+     "assets/diagram.html": {
+      "sha256": "f83e1f7f22486154f376e272903e0399635b2c6771eb57caf4e22c7acff36f84",
+      "size": 61944,
+      "lines": 1154
+     },
+     "assets/game.html": {
+      "sha256": "3ccee3c5a3404c567aa19c9cf509769e3c17d79bbcb13d10056fa1e5f411a412",
+      "size": 16455,
+      "lines": 321
+     },
+     "assets/icon.svg": {
+      "sha256": "8936b24f674a1250d999e2c2b5901374fb4240426f32bd1ae340c352a90d617d",
+      "size": 1738,
+      "lines": 6
+     },
+     "assets/storyboard.html": {
+      "sha256": "5c345161db1c69449cd8308bad67f2d5ca4ad2abd192eb02e9624b3d5da2db9d",
+      "size": 18207,
+      "lines": 307
+     },
+     "assets/ui.html": {
+      "sha256": "ca12571ddd494e5817cded9e7200a12757e7e4f9b1e550789f85482dc6b67063",
+      "size": 12054,
+      "lines": 229
+     },
+     "references/games-3d.md": {
+      "sha256": "4aca93888cbb03019a870fd8361a013f2a8a80cbee41669ae743b497efb22aa5",
+      "size": 5140,
+      "lines": 66
+     },
+     "references/media.md": {
+      "sha256": "9d45830429117dc941db12ee3e9d99c6ea0de31a98dc571d378af9eecad9af0d",
+      "size": 8013,
+      "lines": 92
+     },
+     "references/systems.md": {
+      "sha256": "5bfb57eccb06c4696a1244526774ddc0df40b0c70075d5c6e21fb289c137a0e2",
+      "size": 5263,
+      "lines": 66
+     },
+     "references/ui-ux.md": {
+      "sha256": "6b529c4d90418709bc6fef4cd3866e693265ff8cd1abf29d1c256301de9d755b",
+      "size": 4143,
+      "lines": 53
+     }
+    }
+   }
+  }
+ ]
+}

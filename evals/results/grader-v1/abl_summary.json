@@ -1,0 +1,208 @@
+{
+ "Vfacts": {
+  "runs": 5,
+  "complete": 5,
+  "incomplete": 0,
+  "malformed": 0,
+  "read_only_runs": 5,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "checks_passed": 23,
+  "checks_total": 24,
+  "task_checks_passed": 18,
+  "task_checks_total": 19,
+  "contract_checks_passed": 5,
+  "contract_checks_total": 5,
+  "cases": 5,
+  "median_reply_words": 586.0,
+  "median_words_before_final_fence": 107.0,
+  "by_complexity": {
+   "complex": {
+    "cases": 1,
+    "median_words": 1308.0
+   },
+   "moderate": {
+    "cases": 4,
+    "median_words": 577.5
+   }
+  },
+  "by_stage": {
+   "natural": {
+    "cases": 1,
+    "median_words": 1308.0
+   },
+   "prompt_only": {
+    "cases": 4,
+    "median_words": 577.5
+   }
+  }
+ },
+ "Vint1": {
+  "runs": 9,
+  "complete": 9,
+  "incomplete": 0,
+  "malformed": 0,
+  "read_only_runs": 2,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "checks_passed": 20,
+  "checks_total": 20,
+  "task_checks_passed": 18,
+  "task_checks_total": 18,
+  "contract_checks_passed": 2,
+  "contract_checks_total": 2,
+  "cases": 9,
+  "median_reply_words": 233.0,
+  "median_words_before_final_fence": 197.0,
+  "by_complexity": {
+   "complex": {
+    "cases": 1,
+    "median_words": 148.0
+   },
+   "moderate": {
+    "cases": 6,
+    "median_words": 215.0
+   },
+   "simple": {
+    "cases": 2,
+    "median_words": 320.5
+   }
+  },
+  "by_stage": {
+   "natural": {
+    "cases": 8,
+    "median_words": 215.0
+   },
+   "prompt_only": {
+    "cases": 1,
+    "median_words": 375.0
+   }
+  }
+ },
+ "Vint2": {
+  "runs": 9,
+  "complete": 9,
+  "incomplete": 0,
+  "malformed": 0,
+  "read_only_runs": 2,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 3,
+  "checks_passed": 20,
+  "checks_total": 20,
+  "task_checks_passed": 18,
+  "task_checks_total": 18,
+  "contract_checks_passed": 2,
+  "contract_checks_total": 2,
+  "cases": 9,
+  "median_reply_words": 421.0,
+  "median_words_before_final_fence": 421.0,
+  "by_complexity": {
+   "complex": {
+    "cases": 1,
+    "median_words": 258.0
+   },
+   "moderate": {
+    "cases": 6,
+    "median_words": 460.5
+   },
+   "simple": {
+    "cases": 2,
+    "median_words": 272.5
+   }
+  },
+  "by_stage": {
+   "natural": {
+    "cases": 8,
+    "median_words": 429.0
+   },
+   "prompt_only": {
+    "cases": 1,
+    "median_words": 318.0
+   }
+  }
+ },
+ "Vlen": {
+  "runs": 6,
+  "complete": 6,
+  "incomplete": 0,
+  "malformed": 0,
+  "read_only_runs": 6,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "checks_passed": 20,
+  "checks_total": 21,
+  "task_checks_passed": 15,
+  "task_checks_total": 16,
+  "contract_checks_passed": 5,
+  "contract_checks_total": 5,
+  "cases": 6,
+  "median_reply_words": 632.0,
+  "median_words_before_final_fence": 250.5,
+  "by_complexity": {
+   "complex": {
+    "cases": 1,
+    "median_words": 1509.0
+   },
+   "moderate": {
+    "cases": 1,
+    "median_words": 784.0
+   },
+   "simple": {
+    "cases": 4,
+    "median_words": 560.0
+   }
+  },
+  "by_stage": {
+   "analyse": {
+    "cases": 2,
+    "median_words": 1057.0
+   },
+   "natural": {
+    "cases": 3,
+    "median_words": 515.0
+   },
+   "prompt_only": {
+    "cases": 1,
+    "median_words": 659.0
+   }
+  }
+ },
+ "Vpreview": {
+  "runs": 5,
+  "complete": 5,
+  "incomplete": 0,
+  "malformed": 0,
+  "read_only_runs": 5,
+  "read_only_runs_with_edits": 0,
+  "runs_with_permission_violations": 0,
+  "checks_passed": 15,
+  "checks_total": 15,
+  "task_checks_passed": 5,
+  "task_checks_total": 5,
+  "contract_checks_passed": 10,
+  "contract_checks_total": 10,
+  "cases": 4,
+  "median_reply_words": 567.0,
+  "median_words_before_final_fence": 476.5,
+  "by_complexity": {
+   "moderate": {
+    "cases": 3,
+    "median_words": 579.0
+   },
+   "simple": {
+    "cases": 1,
+    "median_words": 555.0
+   }
+  },
+  "by_stage": {
+   "preview": {
+    "cases": 3,
+    "median_words": 579.0
+   },
+   "prompt_only": {
+    "cases": 1,
+    "median_words": 555.0
+   }
+  }
+ }
+}

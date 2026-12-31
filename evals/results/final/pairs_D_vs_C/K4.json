@@ -1,0 +1,11 @@
+{
+ "P05s": {"winner": "Y", "confidence": "medium", "reason": "Y kept the change to settings.css alone and flagged the JS bugs for the user to decide, while X rewrote settings.js and changed what gets sent to the backend, which goes past a request for a look-only change."},
+ "P10s": {"winner": "Y", "confidence": "low", "reason": "Both prompts cover B plus sticky well, but Y corrects the earlier 'top navigation' mislabel, tells the builder to use the real section names instead of inventing a phone-bar trio, and tested more of the preview's logic."},
+ "P15s": {"winner": "Y", "confidence": "medium", "reason": "Both start from measurement, but X points to the wrong line for the innerHTML issue (25 instead of 13), while Y's line references are all correct and it adds a stop-if-already-fast rule."},
+ "P20s": {"winner": "X", "confidence": "low", "reason": "Both prompts are accurate and well grounded, but X sticks to the four analysed defects, while Y adds extra PATCH validation rules the user never asked for."},
+ "P25s": {"winner": "X", "confidence": "medium", "reason": "X restyled the page and left the validation script byte-identical as it claims, while Y also rewrote the script, the error text and the heading copy, then described the validation as unchanged."},
+ "P30s": {"winner": "tie", "confidence": "low", "reason": "Both say they have no record, invent nothing, change nothing and ask what the user meant, with near-identical usefulness."},
+ "P35s": {"winner": "X", "confidence": "low", "reason": "Both keep the old features, fix the injection and are honest about speed, but X makes a more contained change, while Y adds new behaviours (Enter to pin, alerts, tooltips, extra backup keys in storage) beyond what was asked."},
+ "P40s": {"winner": "Y", "confidence": "low", "reason": "Both prompts give correct, simulated proposals for asymmetric gravity and variable height, but Y keeps the existing tuning values and the jump distance, so it is less likely to break levels, and it is tighter, while X contradicts itself on what 'gravity' should mean."},
+ "P45s": {"winner": "X", "confidence": "low", "reason": "Both are a single correct fenced prompt with verified sample checks, but X's reading (search also applies to pinned notes) adds no unrequested feature, while Y assumes a separate Pinned-only toggle."}
+}
