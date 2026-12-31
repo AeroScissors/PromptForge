@@ -1,0 +1,128 @@
+{
+ "P01": {
+  "case": "R-INT-01",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r681834d397",
+  "Y_run": "r8ea24af3cd"
+ },
+ "P01s": {
+  "case": "R-INT-01",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "r8ea24af3cd",
+  "Y_run": "r681834d397"
+ },
+ "P02": {
+  "case": "R-INT-03",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r28a47491d3",
+  "Y_run": "r43efa0d5dd"
+ },
+ "P02s": {
+  "case": "R-INT-03",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "r43efa0d5dd",
+  "Y_run": "r28a47491d3"
+ },
+ "P03": {
+  "case": "GAME-01",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "rf964c98150",
+  "Y_run": "rd71cd61d4c"
+ },
+ "P03s": {
+  "case": "GAME-01",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "rd71cd61d4c",
+  "Y_run": "rf964c98150"
+ },
+ "P04": {
+  "case": "AMB-03",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "r3232308903",
+  "Y_run": "r420e4735ff"
+ },
+ "P04s": {
+  "case": "AMB-03",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r420e4735ff",
+  "Y_run": "r3232308903"
+ },
+ "P05": {
+  "case": "UI-01",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "rab472bf4b1",
+  "Y_run": "r2de3f6b08a"
+ },
+ "P05s": {
+  "case": "UI-01",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r2de3f6b08a",
+  "Y_run": "rab472bf4b1"
+ },
+ "P06": {
+  "case": "SE-02",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r90fb10f005",
+  "Y_run": "rdd466543c8"
+ },
+ "P06s": {
+  "case": "SE-02",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "rdd466543c8",
+  "Y_run": "r90fb10f005"
+ },
+ "P07": {
+  "case": "R-INT-08",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r5ed128bb9a",
+  "Y_run": "r2391478b1b"
+ },
+ "P07s": {
+  "case": "R-INT-08",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "r2391478b1b",
+  "Y_run": "r5ed128bb9a"
+ },
+ "P08": {
+  "case": "R-INT-07",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "r90157c0043",
+  "Y_run": "r4ca3c739f5"
+ },
+ "P08s": {
+  "case": "R-INT-07",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r4ca3c739f5",
+  "Y_run": "r90157c0043"
+ },
+ "P09": {
+  "case": "R-INT-05",
+  "X": "Vint1",
+  "Y": "Vint2",
+  "X_run": "re9f7893763",
+  "Y_run": "r29634fd01f"
+ },
+ "P09s": {
+  "case": "R-INT-05",
+  "X": "Vint2",
+  "Y": "Vint1",
+  "X_run": "r29634fd01f",
+  "Y_run": "re9f7893763"
+ }
+}
