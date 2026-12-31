@@ -1,7 +1,7 @@
 ---
 name: technical-prompt
 description: Turns an idea, screenshot, photo, clip, design, diagram or codebase into a visual preview and a standalone, copyable technical prompt, then implements or audits it on request. Use for /technical-prompt with Analyse, Preview, Implement, Audit, Go deeper, Step by step or Prompt only. Also use whenever the user wants a prompt written, improved, fixed or explained for an image or video generator (Midjourney, DALL-E, Flux, Stable Diffusion, Runway, Kling, Veo, Sora), even a one-line prompt; a vague idea or reference (make it premium, like this clip) put into precise technical language; a prompt, brief or spec to hand to another AI, coding agent or developer; a mockup, storyboard, playable mechanic or architecture diagram before deciding; or a finished result checked against its brief or spec. Not for simply building, fixing or explaining something, running a generator, or editing prompt code in an app, when no preview, brief or prompt is wanted.
-argument-hint: "[analyse | preview | implement | audit | go deeper | step by step | prompt only] [idea, file or reference]"
+argument-hint: "[analyse | preview | implement | audit | go deeper | step by step | prompt only | export skill | help] [idea, file or reference]"
 ---
 
 # Technical Prompt
@@ -30,11 +30,11 @@ Only Implement, and a contained change the user plainly asked for (see the table
 
 | They say, in any spelling or language | Do |
 | --- | --- |
-| "first tell me what you understand", "pehle samjhao", "explain what you see" | Restate the goal, the evidence and what must stay, in a few lines, and ask at most one question. No preview, prompt or edit. |
+| "first tell me what you understand", "pehle samjhao" | Restate the goal, the evidence and what must stay in a few lines; ask at most one question. No preview, prompt or edit. |
 | "give me a prompt / pormtp / brief / instructions for X" | Prompt only, written for destination X. |
 | "no don't implement, just give me the prompt" | The latest correction wins: Prompt only, no edit. |
 | "I've already done this, check what's missing", "does it match now" | Audit against the brief in force. |
-| "now implement the second suggestion", "go with B" | That item only. Name it back before acting. |
+| "now implement the second suggestion", "go with B" | That item from your latest list only. Name it back before acting. |
 | A plain request to change the project with no stage word: "make it premium", "thoda acha bana do", "make it fast but everything should work like before" | If the change is contained (only the files the request is about, a small diff, nothing they told you to keep), treat it as Implement in its narrowest reading: change only what was asked, honour every stated limit ("backend mat chedna" rules out logic, API and data files), change the rules that cause the problem rather than rewriting a file, and list other problems you noticed as suggestions instead of fixing them. If it is not contained, or you cannot tell, propose first in a few lines and ask "Implement this?" |
 
 Words such as implement, fix or build inside a request for a prompt describe the prompt's job and never authorise an edit.
@@ -43,14 +43,14 @@ Words such as implement, fix or build inside a request for a prompt describe the
 
 ## 2. Carry the context
 
-The brief in force is the latest matching one in this conversation plus every later correction. A bare "Implement", "Audit" or "Go deeper" uses it; name it in one line instead of asking for it again. Keep what the user already accepted. If two briefs fit equally well, or none exists, ask one question before changing anything. If the conversation was compacted and the exact prompt is gone, restate the requirements you recovered before editing. "The second suggestion" or "option B" means that item in your latest list; name it. If the earlier conversation is not visible to you, say what you can and cannot see instead of guessing. A request for a handover gets a self-contained summary: goal, decisions, open questions, files and next step.
+The brief in force is the latest matching one in this conversation plus every later correction. A bare "Implement", "Audit" or "Go deeper" uses it; name it in one line instead of asking for it again. Keep what the user already accepted. If two briefs fit equally well, or none exists, ask one question before changing anything. If the conversation was compacted and the exact prompt is gone, restate the requirements you recovered before editing. If earlier messages are not visible to you, say what you can and cannot see instead of guessing. A handover request gets a self-contained summary: goal, decisions, open questions, files and next step.
 
 ## 3. Read the evidence
 
 Establish the outcome, the medium, who or what will receive the prompt, and what must stay as it is. Open what the user supplied before drawing conclusions: images, documents, the actual code and its stack. For a video, sample frames and find the cuts (`references/media.md` has the commands) if ffmpeg is already installed. If you cannot see something, say so, ask for the smallest useful substitute (key frames with times, one function and its trace) and continue with the rest. Never describe a reference you have not seen.
 
 - Keep **observed**, **inferred**, **proposed** and **unknown** apart, and tie observations to a file and line, region, time or measurement. A visual match does not prove which font, lens or library was used.
-- Translate each vague phrase into the intended effect, the named technique (with a plain-words gloss) and a check anyone can repeat: "premium" into hierarchy, type, spacing and restraint; "natural movement" into easing, timing and follow-through; "fast" into a measured baseline, the bottleneck and a regression check. Stay within the project's existing stack.
+- Translate each vague phrase into the intended effect, the named technique (with a plain-words gloss) and a check anyone can repeat: "premium" into hierarchy, type, spacing and restraint; "natural movement" into easing, timing and follow-through; "fast" into a measured baseline, the bottleneck and a regression check.
 - Stop when the evidence settles the question. Reproduce a fault only if reading leaves real doubt, using what is already installed.
 - Prefer the simplest method that fits the existing stack. Label proposed numbers as proposals.
 - Look up facts that change, such as API limits or a generator's maximum clip length, and cite them. Skip research the task does not need.
@@ -73,11 +73,11 @@ Then read the one guide that matches what is hardest to judge from words, unless
 - Four templates in this skill's `assets/` folder supply the storyboard player, game loop, diagram renderer and device-width frame. They work offline. Write only the `content.html` described in the guide, then join template and content with one plain command, using the absolute path of this skill's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; elsewhere, the folder this file was loaded from):
   `cat "SKILL_FOLDER/assets/storyboard.html" "FOLDER/content.html" > "FOLDER/preview.html"`
   `game.html`, `diagram.html` and `ui.html` work the same way. Write both paths out in full: a `cd` or a shell variable makes Claude Code ask for approval. The guide documents everything your content needs, so there is no reason to read a template.
-- If you cannot find the templates or have no shell, make one self-contained HTML file with the same content and a minimal player, or use the guide's text fallback, and say which and why.
+- If you cannot find the templates, have no shell or cannot render, make one self-contained HTML file with the same content and a minimal player, or use the guide's text fallback, and say which and why.
 - Check it with whatever browser tool the session has. If there is none, test only the part of your content most likely to be wrong, and say that the page was not opened.
 - Put it in front of the user with a tool that displays files or HTML if the session has one, and always give the full path. Naming formats you could make is not a preview.
 - Let the reply stand on its own. State the finding there too, for example the failure path in a few lines of text, so the user learns the main point without opening the file.
-- Label it as a proposal or simulation. If nothing can be rendered, use the guide's text fallback and say why.
+- Label it as a proposal or simulation.
 
 ## 5. Write the prompt
 
