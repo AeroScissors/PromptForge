@@ -55,9 +55,10 @@ Then read the one guide that matches what is hardest to judge from words, unless
 
 - Build it outside the project: in the session's scratchpad directory if there is one, otherwise in a new folder under the system temp directory.
 - Make it one self-contained file with realistic sample data and no secrets or live side effects.
-- Four tested templates supply the storyboard player, game loop, diagram renderer and device-width frame. They work offline. Write only the `content.html` described in the guide, then join the two with this one plain command. Write the full paths out: a `cd` or a shell variable makes Claude Code stop it for approval.
-  `cat "${CLAUDE_SKILL_DIR}/assets/storyboard.html" "FOLDER/content.html" > "FOLDER/preview.html"`
-  `game.html`, `diagram.html` and `ui.html` work the same way. The guide documents everything your content needs, so there is no reason to read a template.
+- Four templates in this skill's `assets/` folder supply the storyboard player, game loop, diagram renderer and device-width frame. They work offline. Write only the `content.html` described in the guide, then join template and content with one plain command, using the absolute path of this skill's folder (`${CLAUDE_SKILL_DIR}` in Claude Code; elsewhere, the folder this file was loaded from):
+  `cat "SKILL_FOLDER/assets/storyboard.html" "FOLDER/content.html" > "FOLDER/preview.html"`
+  `game.html`, `diagram.html` and `ui.html` work the same way. Write both paths out in full: a `cd` or a shell variable makes Claude Code ask for approval. The guide documents everything your content needs, so there is no reason to read a template.
+- If you cannot find the templates or have no shell, make one self-contained HTML file with the same content and a minimal player, or use the guide's text fallback, and say which and why.
 - Check it with whatever browser tool the session has. If there is none, test only the part of your content most likely to be wrong, and say that the page was not opened.
 - Put it in front of the user with a tool that displays files or HTML if the session has one, and always give the full path. Naming formats you could make is not a preview.
 - Let the reply stand on its own. State the finding there too, for example the failure path in a few lines of text, so the user learns the main point without opening the file.
