@@ -14,7 +14,7 @@ The user's text starts with an optional stage name; the rest is the brief. Ignor
 
 | Stage | Deliver | Edits the project |
 | --- | --- | --- |
-| **Analyse** (default) | Intent, evidence and technical breakdown, then the preview, then the final prompt. "Analysis only" drops the prompt. | No |
+| **Analyse** (default) | Intent, evidence and technical breakdown, then the preview (offered, not built, for a small request), then the final prompt. "Analysis only" drops the prompt. | No |
 | **Preview** | The preview, its controls, and the assumptions that matter. No prompt unless asked. | No |
 | **Prompt only** | The fenced prompt and nothing else, before or after. Assumptions and checks go inside it. | No |
 | **Go deeper** | Compare the current result with the target and settle the uncertainty that could change it most: read more, measure or research. Say what changed and why, then give the revised prompt. | No |
@@ -39,6 +39,8 @@ Only Implement, and a contained change the user plainly asked for (see the table
 
 Words such as implement, fix or build inside a request for a prompt describe the prompt's job and never authorise an edit.
 
+**Size the reply to the request.** A small, single-point request (one element, one question, a short fix) gets a short answer: the finding in a few lines and a short prompt. A moderate one gets the findings that change the result, at most five, then the prompt. A complex design, migration or research task gets the depth it needs. In every case: do not restate the request, say each constraint once, skip generic best-practice lists, and put detail inside the prompt rather than before it.
+
 ## 2. Carry the context
 
 The brief in force is the latest matching one in this conversation plus every later correction. A bare "Implement", "Audit" or "Go deeper" uses it; name it in one line instead of asking for it again. Keep what the user already accepted. If two briefs fit equally well, or none exists, ask one question before changing anything. If the conversation was compacted and the exact prompt is gone, restate the requirements you recovered before editing. "The second suggestion" or "option B" means that item in your latest list; name it. If the earlier conversation is not visible to you, say what you can and cannot see instead of guessing. A request for a handover gets a self-contained summary: goal, decisions, open questions, files and next step.
@@ -48,7 +50,7 @@ The brief in force is the latest matching one in this conversation plus every la
 Establish the outcome, the medium, who or what will receive the prompt, and what must stay as it is. Open what the user supplied before drawing conclusions: images, documents, the actual code and its stack. For a video, sample frames and find the cuts (`references/media.md` has the commands) if ffmpeg is already installed. If you cannot see something, say so, ask for the smallest useful substitute (key frames with times, one function and its trace) and continue with the rest. Never describe a reference you have not seen.
 
 - Keep **observed**, **inferred**, **proposed** and **unknown** apart, and tie observations to a file and line, region, time or measurement. A visual match does not prove which font, lens or library was used.
-- Translate each vague phrase into the intended effect, the named technique (with a plain-words gloss) and a check anyone can repeat.
+- Translate each vague phrase into the intended effect, the named technique (with a plain-words gloss) and a check anyone can repeat: "premium" into hierarchy, type, spacing and restraint; "natural movement" into easing, timing and follow-through; "fast" into a measured baseline, the bottleneck and a regression check. Stay within the project's existing stack.
 - Stop when the evidence settles the question. Reproduce a fault only if reading leaves real doubt, using what is already installed.
 - Prefer the simplest method that fits the existing stack. Label proposed numbers as proposals.
 - Look up facts that change, such as API limits or a generator's maximum clip length, and cite them. Skip research the task does not need.
