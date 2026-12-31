@@ -18,7 +18,7 @@ def build(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=False)
     records = {}
-    for key in ("D", "E", "D-meta", "E-meta", "G"):
+    for key in ("D", "E", "D-meta", "E-meta", "G", "G2"):
         base = "D" if key.startswith("D") else "E"
         commit = PLAN["candidates"][base]["commit"]
         dest = out / "sources" / key
@@ -31,13 +31,13 @@ def build(out):
             bp.export(commit, str(dest))
         if key not in ("D", "E"):
             shutil.copyfile(OVERLAY / "openai.yaml", src / "agents/openai.yaml")
-        if key == "G":
-            shutil.copyfile(OVERLAY / "SKILL.md", src / "SKILL.md")
+        if key in ("G", "G2"):
+            shutil.copyfile(OVERLAY / ("G2.md" if key == "G2" else "SKILL.md"), src / "SKILL.md")
         files = packages.tree_manifest(str(src))
         records[key] = {"base": commit, "source": files,
                         "source_hash": packages.manifest_hash(files), "targets": {}}
         for target, spec in bp.TARGETS.items():
-            if key != "G" and target != "codex":
+            if key not in ("G", "G2") and target != "codex":
                 continue
             folder = out / key
             folder.mkdir(exist_ok=True)
@@ -60,7 +60,7 @@ def build(out):
             records[key]["targets"][target] = dict(file=path.name, sha256=sha, files=runtime,
                                                     body=kept["skill_body_sha256"], changes=changes)
     for child, parent, delta in [("D-meta", "D", "agents/openai.yaml"),
-                                 ("E-meta", "E", "agents/openai.yaml"), ("G", "E-meta", "SKILL.md")]:
+                                 ("E-meta", "E", "agents/openai.yaml"), ("G", "E-meta", "SKILL.md"), ("G2", "G", "SKILL.md")]:
         a, b = records[child]["source"], records[parent]["source"]
         if a.keys() != b.keys() or {f for f in a if a[f] != b[f]} != {delta}:
             raise ValueError("unexpected runtime difference")

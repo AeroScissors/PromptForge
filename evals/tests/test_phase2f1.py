@@ -109,6 +109,16 @@ class Validation(unittest.TestCase):
             with self.assertRaises((ValueError, KeyError)):
                 check(**kwargs)
 
+    def test_second_pilot(self):
+        self.assertFalse(help_contract(GOOD.replace("$", "")))
+        self.assertIn(b"$technical-prompt", (OVERLAY / "G2.md").read_bytes().split(b"**Help**")[1].splitlines()[0])
+        plan = comparison.paired_g2()
+        self.assertEqual([r["condition"] for r in plan[:2]], ["G", "G2"])
+        self.assertEqual(len(plan), 20)
+        for i in range(2, 20, 2):
+            self.assertEqual(plan[i]["case"], plan[i+1]["case"])
+            self.assertEqual({plan[i]["condition"], plan[i+1]["condition"]}, {"G2", "E-meta"})
+
     def test_pairs(self):
         pairs = comparison.schedule()
         self.assertEqual(len(pairs), 20)

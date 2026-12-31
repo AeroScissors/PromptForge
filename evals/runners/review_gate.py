@@ -89,7 +89,7 @@ def pilot_gate(status, grade, ledger, expected, reply, evidence, *, allow_unveri
             "activation requires explicit disposition")
     require(ledger["host"] == "codex" and ledger["billing"] == "subscription" and
             ledger["limits"]["total_runs"] == 20 and 1 <= len(ledger["entries"]) <= 20, "invalid limits")
-    entry = ledger["entries"][0]
+    entry, = [e for e in ledger["entries"] if e["run_id"] == status["run_id"]]
     require(entry["state"] == "settled" and entry["run_id"] == status["run_id"] and
             entry["attempt"] == 1 and entry["status"] == "ok" and entry["usage"] == status["usage"]
             and status["usage"]["inputTokens"] > 0 and status["usage"]["outputTokens"] > 0, "ledger mismatch")

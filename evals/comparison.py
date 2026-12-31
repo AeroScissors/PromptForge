@@ -18,6 +18,13 @@ from review_gate import REL, classify, digest, help_contract, inputs, pilot_gate
 PINS = {"G": "222ca171c01f9e77bd065ce269f1dfed262ca8335a84e2a079df74d0e16428ee",
         "E-meta": "72196fb0663781dad3a6463c027d308fe8e20bd6dcd4c486cce4aefe03553022"}
 LABEL = "paired-g1"
+G2_PIN = "12947e0fc363da2bef9ec6ab352a89da6db096ff6670986916e341a692f8bb19"
+
+
+def paired_g2():
+    # The first G attempt is retained. Only the nine non-Help pairs remain balanced.
+    return [schedule()[0]] + [dict(x, condition="G2" if x["condition"] == "G" else "E-meta")
+                              for i, x in enumerate(schedule()) if i != 1]
 
 
 def read(path):
@@ -37,19 +44,27 @@ def schedule():
     return rows
 
 
-def prepare(w, dist):
-    w.mkdir()
+def prepare(w, dist, previous=None):
+    if previous is None:
+        w.mkdir()
+    else:
+        require(len(read(w / "ledger/codex.json")["entries"]) == 1, "one prior attempt required")
+        require(not (w / "manifest-g2.json").exists(), "already revised")
+    plan = paired_g2()[1:] if previous else schedule()
+    label = "paired-g2" if previous else LABEL
     records = read(dist / "conditions.json")
     cases = native.native_cases()
     lock = {"conditions": {}}
-    for c, pin in PINS.items():
+    for c, pin in (dict(PINS, G2=G2_PIN) if previous else PINS).items():
         r = records[c]
         t = r["targets"]["codex"]
         require(t["sha256"] == pin, "pin")
         lock["conditions"][c] = dict(skill=str(dist / "sources" / c / "technical-prompt"),
                                      commit=r["source_hash"], label=c)
+    if previous:
+        write(w / "keys/lock-g1.json", read(w / "keys/lock.json"))
     write(w / "keys/lock.json", lock)
-    manifest = harness.prepare(str(w), cases, schedule(), seed=17, label=LABEL)
+    manifest = harness.prepare(str(w), cases, plan, seed=17, label=label)
     rows = []
     for ref in manifest:
         rid = ref["run_id"]
@@ -58,7 +73,7 @@ def prepare(w, dist):
         c = meta["condition"]
         pkg = records[c]["targets"]["codex"]
         path = dist / c / pkg["file"]
-        record = dict(host="codex", target="codex", file=path.name, path=str(path), sha256=PINS[c],
+        record = dict(host="codex", target="codex", file=path.name, path=str(path), sha256=G2_PIN if c == "G2" else PINS[c],
                       runtime_manifest=pkg["files"], runtime_manifest_sha256=packages.manifest_hash(pkg["files"]),
                       candidate=c, commit=meta["commit"])
         harness.install_package(str(w), rid, record, "codex")
@@ -67,12 +82,16 @@ def prepare(w, dist):
         (run / "TASK.md").write_text("Disposable native project. Inputs are supplied by the runner.", encoding="utf8")
         meta = read(w / "keys" / (rid + ".json"))
         rows.append(dict(run_id=rid, condition=c, case=meta["case"], candidate_commit=meta["commit"],
-                         distribution_sha256=PINS[c], fixture_hash=meta["fixture_hash"],
+                         distribution_sha256=G2_PIN if c == "G2" else PINS[c], fixture_hash=meta["fixture_hash"],
                          baseline_hash=meta["baseline_hash"], case_hash=digest(cases[meta["case"]])))
-    order = [(i["case"], i["condition"]) for i in schedule()]
+    order = [(i["case"], i["condition"]) for i in plan]
     rows.sort(key=lambda r: order.index((r["case"], r["condition"])))
-    write(w / "manifest.json", rows)
-    budget.Ledger.open(str(w), "codex", total_runs=20, billing="subscription")
+    if previous:
+        rows.insert(0, previous[0])
+        write(w / "manifest-g2.json", rows)
+    else:
+        write(w / "manifest.json", rows)
+        budget.Ledger.open(str(w), "codex", total_runs=20, billing="subscription")
     print("manifest", digest(rows))
 
 
@@ -82,7 +101,7 @@ def check_project(w, row, cases, dist):
     m = read(w / "keys" / (rid + ".json"))
     r = read(dist / "conditions.json")[c]
     t = r["targets"]["codex"]
-    require(PINS[c] == row["distribution_sha256"] == packages.sha256_file(dist / c / t["file"]), "package drift")
+    require((G2_PIN if c == "G2" else PINS[c]) == row["distribution_sha256"] == packages.sha256_file(dist / c / t["file"]), "package drift")
     require(m["condition"] == c and m["case"] == row["case"] and m["host"] == "codex" and
             m["commit"] == row["candidate_commit"] == r["source_hash"] == packages.manifest_hash(r["source"])
             and m["run_id"] == rid and digest(cases[m["case"]]) == row["case_hash"], "candidate or fixture identity")
@@ -96,9 +115,10 @@ def check_project(w, row, cases, dist):
 
 
 def verify(w, dist, pin):
-    rows = read(w / "manifest.json")
+    revised = (w / "manifest-g2.json").is_file()
+    rows = read(w / ("manifest-g2.json" if revised else "manifest.json"))
     require(digest(rows) == pin and [(i["case"], i["condition"]) for i in rows] ==
-            [(i["case"], i["condition"]) for i in schedule()] and len(set(i["run_id"] for i in rows)) == 20,
+            [(i["case"], i["condition"]) for i in (paired_g2() if revised else schedule())] and len(set(i["run_id"] for i in rows)) == 20,
             "wrong manifest")
     cases = native.native_cases()
     ledger = read(w / "ledger/codex.json")
@@ -128,7 +148,7 @@ def verify(w, dist, pin):
 
 
 def review(w, rows, ledger, accept):
-    row = rows[0]
+    row = rows[1] if rows[1]["condition"] == "G2" else rows[0]
     root = w / "runs" / row["run_id"]
     out = root / "out"
     s = read(out / "status.json")
@@ -137,6 +157,7 @@ def review(w, rows, ledger, accept):
     require(grade == read(out / "grade.json") and not any((root / "scratch").iterdir()), "pilot grade or scratch")
     facts = classify(read(out / "events.json"), s["request"], root / "project" / REL, s["inventory"], help_contract(reply))
     require(facts == s["evidence"], "inconsistent classification")
+    require(facts["host_skill_echo"], "missing structured host acknowledgement")
     return pilot_gate(s, grade, ledger, row, reply, facts, allow_unverified=accept)
 
 
@@ -193,7 +214,7 @@ def attempt(w, row, ledger):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("action", choices=["prepare", "check", "inspect", "pilot", "review", "continue"])
+    p.add_argument("action", choices=["prepare", "revise", "check", "inspect", "pilot", "review", "continue"])
     p.add_argument("work", type=Path)
     p.add_argument("dist", type=Path)
     p.add_argument("--manifest")
@@ -211,6 +232,10 @@ def main():
         rows, data = verify(w, d, a.manifest)
         n = len(data["entries"])
         print("verified", len(rows), "settled", n, flush=True)
+        revised = rows[1]["condition"] == "G2"
+        if a.action == "revise":
+            require(not revised and n == 1, "invalid revision")
+            return prepare(w, d, rows)
         if a.action == "check":
             return
         if a.action == "inspect":
@@ -221,7 +246,7 @@ def main():
                 s.close()
             return
         if a.action == "pilot":
-            require(n == 0, "pilot already attempted")
+            require(n == int(revised), "pilot already attempted")
         else:
             require(n > 0, "missing pilot")
             receipt = review(w, rows, data, a.accept_unverified)
@@ -230,7 +255,7 @@ def main():
                 return
             require(receipt == a.receipt, "explicit review required")
         require(a.execute, "execution disabled")
-        for row in rows[n:1 if a.action == "pilot" else 20]:
+        for row in rows[n:1 + int(revised) if a.action == "pilot" else 20]:
             require(read(w / "ledger/codex.json") == data, "ledger drift")
             check_project(w, row, native.native_cases(), d)
             ledger = budget.Ledger.open(str(w), "codex", total_runs=20, billing="subscription")
