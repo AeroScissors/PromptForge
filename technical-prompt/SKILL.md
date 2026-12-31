@@ -72,6 +72,8 @@ Keep it as short as the job allows. Do not add features the user did not ask for
 
 Fit the destination. A coding agent gets real paths, an order of work and commands that exist, and is told to read the named files first and trust the code where it differs from the prompt. An image or video generator gets the scene, action and timing in its own style, with review checks kept outside the prompt. A person gets decisions, states and trade-offs. Do not promise what the destination cannot do.
 
+Before you send it, check the prompt against what you actually read or ran in this session: every path, line number, count, name, version, command and expected result. Fix or remove anything you cannot back, or mark it as an assumption. Work out expected results from the data the receiver will use, and never say a test ran, a page opened or a value was measured unless it did.
+
 End the reply with the prompt in one labelled fenced block, because the user copies from the end. Notes, sources, the preview path and follow-up ideas go before it, nothing after it. Suggest follow-ups; do not start them. Use a four-backtick fence if the prompt contains code fences.
 
 ## 6. Implement
