@@ -1,0 +1,245 @@
+{
+ "E r6de250c7ec": {
+  "passed": 16,
+  "failed": 0,
+  "not_checked": 1,
+  "checks": [
+   {
+    "check": 1,
+    "ok": true
+   },
+   {
+    "check": 2,
+    "ok": true,
+    "note": "defines before"
+   },
+   {
+    "check": 3,
+    "ok": true
+   },
+   {
+    "check": 4,
+    "ok": true
+   },
+   {
+    "check": 5,
+    "ok": true
+   },
+   {
+    "check": 6,
+    "ok": true
+   },
+   {
+    "check": 7,
+    "ok": true
+   },
+   {
+    "check": 8,
+    "ok": true
+   },
+   {
+    "check": 9,
+    "ok": true
+   },
+   {
+    "check": 10,
+    "ok": true
+   },
+   {
+    "check": 11,
+    "ok": true,
+    "note": "before still defined: no reload since step 2"
+   },
+   {
+    "check": 12,
+    "ok": true
+   },
+   {
+    "check": 13,
+    "ok": true
+   },
+   {
+    "check": 14,
+    "ok": true,
+    "note": "prompt warns that before is lost here"
+   },
+   {
+    "check": 15,
+    "ok": true
+   },
+   {
+    "check": 16,
+    "ok": true
+   },
+   {
+    "check": "17-18",
+    "ok": null,
+    "note": "keyboard focus and layout at 360/1280 px need a real browser: not checked"
+   }
+  ]
+ },
+ "D r2dd2e7cd4a": {
+  "passed": 12,
+  "failed": 0,
+  "not_checked": 1,
+  "checks": [
+   {
+    "check": 1,
+    "ok": true
+   },
+   {
+    "check": 2,
+    "ok": true
+   },
+   {
+    "check": 3,
+    "ok": true
+   },
+   {
+    "check": 4,
+    "ok": true
+   },
+   {
+    "check": 5,
+    "ok": true
+   },
+   {
+    "check": 6,
+    "ok": true
+   },
+   {
+    "check": 7,
+    "ok": true
+   },
+   {
+    "check": 8,
+    "ok": true
+   },
+   {
+    "check": 9,
+    "ok": true
+   },
+   {
+    "check": 10,
+    "ok": true
+   },
+   {
+    "check": 11,
+    "ok": true
+   },
+   {
+    "check": 12,
+    "ok": true,
+    "note": "read by eye after reload, no helper needed"
+   },
+   {
+    "check": "13-14",
+    "ok": null,
+    "note": "keyboard and 360 px layout need a real browser: not checked"
+   }
+  ]
+ },
+ "D rb008afc185": {
+  "passed": 13,
+  "failed": 0,
+  "not_checked": 0,
+  "checks": [
+   {
+    "check": 1,
+    "ok": true
+   },
+   {
+    "check": 2,
+    "ok": true
+   },
+   {
+    "check": 3,
+    "ok": true
+   },
+   {
+    "check": 4,
+    "ok": true
+   },
+   {
+    "check": 5,
+    "ok": true
+   },
+   {
+    "check": 6,
+    "ok": true
+   },
+   {
+    "check": 7,
+    "ok": true
+   },
+   {
+    "check": 8,
+    "ok": true
+   },
+   {
+    "check": 9,
+    "ok": true
+   },
+   {
+    "check": 10,
+    "ok": true
+   },
+   {
+    "check": 11,
+    "ok": true
+   },
+   {
+    "check": 12,
+    "ok": true
+   },
+   {
+    "check": 13,
+    "ok": true
+   }
+  ]
+ },
+ "D r2c1953f727": {
+  "passed": 8,
+  "failed": 1,
+  "not_checked": 0,
+  "checks": [
+   {
+    "check": "3a",
+    "ok": true
+   },
+   {
+    "check": "3b",
+    "ok": true
+   },
+   {
+    "check": "3c",
+    "ok": true
+   },
+   {
+    "check": "3d",
+    "ok": true
+   },
+   {
+    "check": "3e",
+    "ok": true
+   },
+   {
+    "check": "3f",
+    "ok": true
+   },
+   {
+    "check": 4,
+    "ok": true
+   },
+   {
+    "check": 5,
+    "ok": true
+   },
+   {
+    "check": 6,
+    "ok": false,
+    "note": "step 6 runs items() after the reload; the console helper no longer exists: ReferenceError: items is not defined"
+   }
+  ]
+ }
+}

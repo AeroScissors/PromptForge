@@ -15,7 +15,21 @@ Copy the `technical-prompt` folder (only that folder) into the skills directory 
 | Cursor | `.agents/skills/` or `.cursor/skills/` | `/technical-prompt` | Format compatible, not yet tested natively |
 | Anything else | paste `technical-prompt/SKILL.md` as instructions | n/a | Manual; previews fall back to text |
 
-Paths come from each tool's documentation as read on 2026-12-31; check your tool's current docs. `python3 evals/tools/package_skill.py dist` builds `technical-prompt.zip` and `technical-prompt.skill` with only the runtime files.
+Paths come from each tool's documentation as read on 2026-12-31; check your tool's current docs.
+
+### Packages
+
+`python3 evals/tools/build_packages.py dist --check-reproducible` builds one package per destination from the single `technical-prompt/` folder. Only the metadata changes; the instructions are the same bytes in every package.
+
+| File | For | Differs from the source folder |
+| --- | --- | --- |
+| `technical-prompt-claude-code.zip` | Claude Code | nothing removed; keeps `argument-hint`, a Claude Code field that Claude.ai and the Skills API reject |
+| `technical-prompt-codex.zip` | Codex | `argument-hint` removed; keeps `agents/openai.yaml` |
+| `technical-prompt-claude-ai.zip` | Claude.ai upload | `argument-hint` and `agents/` removed |
+| `technical-prompt-universal.zip` | other Agent Skills tools | same content as the Claude.ai package |
+| `technical-prompt.skill` | tools that take a `.skill` file | same content as the Claude.ai package |
+
+The builder checks each archive (one top-level folder, allowed frontmatter fields, required files, no evaluation, hidden or secret files, fixed timestamps and permissions) and writes `DISTRIBUTION_MANIFEST.json` and `SHA256SUMS`. These are local checks only: no package has been uploaded to Claude.ai or loaded by Codex. `agents/openai.yaml` contains a `policy.products` key that the Codex documentation does not list; it is kept but unverified.
 
 ## Use
 
@@ -44,7 +58,7 @@ Plain requests work too: "give me a prompt for cursor", "first tell me what you 
 ## Contents
 
 - `technical-prompt/SKILL.md`: the core instructions
-- `technical-prompt/references/`: guides for UI, media, games and software, loaded only when needed
+- `technical-prompt/references/`: guides for UI, media, games and software, and `preview.md` for building a preview, each loaded only when needed
 - `technical-prompt/assets/`: offline preview templates
 - `technical-prompt/agents/openai.yaml`: Codex and ChatGPT metadata
 - `evals/`: the evaluation harness, cases, fixtures and results; not part of the skill (see `evals/README.md`)

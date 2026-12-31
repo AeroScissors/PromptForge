@@ -1,0 +1,89 @@
+{
+ "skill_md": [
+  {
+   "label": "A original d120ad9",
+   "skill_md_bytes": 9497,
+   "words": 1630,
+   "lines": 83,
+   "est_tokens_bytes_div_4": 2374,
+   "description_chars": 862,
+   "frontmatter_bytes": 1022,
+   "body_bytes": 8466
+  },
+  {
+   "label": "C production 8cd25ce",
+   "skill_md_bytes": 9686,
+   "words": 1653,
+   "lines": 83,
+   "est_tokens_bytes_div_4": 2422,
+   "description_chars": 954,
+   "frontmatter_bytes": 1114,
+   "body_bytes": 8563
+  },
+  {
+   "label": "D Phase 2 6a8a1fc",
+   "skill_md_bytes": 12861,
+   "words": 2211,
+   "lines": 101,
+   "est_tokens_bytes_div_4": 3215,
+   "description_chars": 802,
+   "frontmatter_bytes": 984,
+   "body_bytes": 11868
+  },
+  {
+   "label": "E Phase 2.1 55364ca",
+   "skill_md_bytes": 10743,
+   "words": 1803,
+   "lines": 102,
+   "est_tokens_bytes_div_4": 2686,
+   "description_chars": 802,
+   "frontmatter_bytes": 984,
+   "body_bytes": 9750
+  },
+  {
+   "label": "E1 all-in-core",
+   "skill_md_bytes": 12243,
+   "words": 2069,
+   "lines": 104,
+   "est_tokens_bytes_div_4": 3061,
+   "description_chars": 802,
+   "frontmatter_bytes": 984,
+   "body_bytes": 11250
+  },
+  {
+   "label": "F rejected b29ae62",
+   "skill_md_bytes": 10983,
+   "words": 1848,
+   "lines": 102,
+   "est_tokens_bytes_div_4": 2746,
+   "description_chars": 802,
+   "frontmatter_bytes": 984,
+   "body_bytes": 9990
+  }
+ ],
+ "bundled_files": {
+  "6a8a1fc": {
+   "assets/diagram.html": 62239,
+   "assets/game.html": 16455,
+   "assets/icon.svg": 1738,
+   "assets/storyboard.html": 18570,
+   "assets/ui.html": 12054,
+   "references/games-3d.md": 5140,
+   "references/media.md": 8013,
+   "references/systems.md": 5263,
+   "references/ui-ux.md": 4143
+  },
+  "55364ca": {
+   "assets/diagram.html": 62239,
+   "assets/game.html": 16455,
+   "assets/icon.svg": 1738,
+   "assets/storyboard.html": 18570,
+   "assets/ui.html": 12054,
+   "references/games-3d.md": 5510,
+   "references/media.md": 8013,
+   "references/preview.md": 2232,
+   "references/systems.md": 6231,
+   "references/ui-ux.md": 4143
+  }
+ }
+}

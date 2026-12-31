@@ -1,0 +1,109 @@
+{
+ "source": "working tree",
+ "commit": "2fd1b82ab08000c9b46ad605036ffc6387b49a6a",
+ "targets": {
+  "claude-code": {
+   "file": "technical-prompt-claude-code.zip",
+   "sha256": "bfee74db147de336dc5e6db18b5e224d0bd36f6716fb28c6f1294cc6c6c4792e",
+   "bytes": 59582,
+   "transformations": [],
+   "target": "claude-code",
+   "files": 12,
+   "problems": [],
+   "notes": [
+    "agents/openai.yaml key policy.products is not documented (kept, unverified)"
+   ],
+   "frontmatter_fields": [
+    "argument-hint",
+    "description",
+    "name"
+   ],
+   "skill_md_bytes": 10743,
+   "description_chars": 802
+  },
+  "codex": {
+   "file": "technical-prompt-codex.zip",
+   "sha256": "181e30141cfe8881547a6ae0953b86489d8bdada74c17d152c6a77cc3a8ac002",
+   "bytes": 59522,
+   "transformations": [
+    "removed frontmatter field argument-hint"
+   ],
+   "target": "codex",
+   "files": 12,
+   "problems": [],
+   "notes": [
+    "agents/openai.yaml key policy.products is not documented (kept, unverified)"
+   ],
+   "frontmatter_fields": [
+    "description",
+    "name"
+   ],
+   "skill_md_bytes": 10597,
+   "description_chars": 802
+  },
+  "claude-ai": {
+   "file": "technical-prompt-claude-ai.zip",
+   "sha256": "32789b224459ac18447bc00147e784484553b24737883f1ba2f6d3882e4f064f",
+   "bytes": 59016,
+   "transformations": [
+    "removed frontmatter field argument-hint",
+    "removed agents/ (Codex and ChatGPT metadata)"
+   ],
+   "target": "claude-ai",
+   "files": 11,
+   "problems": [],
+   "notes": [],
+   "frontmatter_fields": [
+    "description",
+    "name"
+   ],
+   "skill_md_bytes": 10597,
+   "description_chars": 802
+  },
+  "universal": {
+   "file": "technical-prompt-universal.zip",
+   "sha256": "32789b224459ac18447bc00147e784484553b24737883f1ba2f6d3882e4f064f",
+   "bytes": 59016,
+   "transformations": [
+    "removed frontmatter field argument-hint",
+    "removed agents/ (Codex and ChatGPT metadata)"
+   ],
+   "target": "universal",
+   "files": 11,
+   "problems": [],
+   "notes": [],
+   "frontmatter_fields": [
+    "description",
+    "name"
+   ],
+   "skill_md_bytes": 10597,
+   "description_chars": 802
+  },
+  "skill": {
+   "file": "technical-prompt.skill",
+   "sha256": "32789b224459ac18447bc00147e784484553b24737883f1ba2f6d3882e4f064f",
+   "bytes": 59016,
+   "transformations": [
+    "removed frontmatter field argument-hint",
+    "removed agents/ (Codex and ChatGPT metadata)"
+   ],
+   "target": "skill",
+   "files": 11,
+   "problems": [],
+   "notes": [],
+   "frontmatter_fields": [
+    "description",
+    "name"
+   ],
+   "skill_md_bytes": 10597,
+   "description_chars": 802
+  }
+ },
+ "reproducible": {
+  "claude-code": true,
+  "codex": true,
+  "claude-ai": true,
+  "universal": true,
+  "skill": true
+ }
+}

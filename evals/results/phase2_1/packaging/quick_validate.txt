@@ -1,0 +1,15 @@
+== claude-code
+Unexpected key(s) in SKILL.md frontmatter: argument-hint. Allowed properties are: allowed-tools, compatibility, description, license, metadata, name
+exit 1
+== codex
+Skill is valid!
+exit 0
+== claude-ai
+Skill is valid!
+exit 0
+== universal
+Skill is valid!
+exit 0
+== .skill
+Skill is valid!
+exit 0
