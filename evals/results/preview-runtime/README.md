@@ -15,7 +15,8 @@ page's scripts run and its controls can be pressed without throwing.
   (a proposal page or a copy of the project's own file).
 - `templates_without_content_baseline.jsonl` and `..._candidate.jsonl`: each template opened
   with no content file next to it.
-- `summary.json`: counts.
+- `final_round_previews.jsonl`: the same check on the final candidate round (label `cand`): 7 template pages, 9 content files and 6 other pages ran clean; the one failure is again a copy of the login fixture.
+- `summary.json`: counts for the first file.
 
 ## Results
 - 74 files: 21 template pages, 29 content files and 21 other pages ran with no errors.
