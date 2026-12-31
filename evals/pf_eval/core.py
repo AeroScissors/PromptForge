@@ -14,28 +14,52 @@ import re
 import shutil
 from typing import Any
 
-IGNORED_DIRS = {".git", "__pycache__", "node_modules", ".claude", ".agents", ".codex"}
+# Runtime noise only. Configuration folders (.claude, .agents, .codex) are NOT ignored: a native runner
+# installs the skill there and then re-takes the protected baseline (harness.install_skill), so any later
+# change to project configuration, skill files or instruction files is seen and judged.
+IGNORED_DIRS = {".git", "__pycache__", "node_modules", ".pytest_cache", ".mypy_cache"}
+IGNORED_FILES = {".DS_Store", "Thumbs.db"}
+IGNORED_SUFFIXES = (".pyc", ".pyo")
+CONFIG_PREFIXES = (".claude/", ".agents/", ".codex/", ".github/", ".vscode/", ".cursor/")
+INSTRUCTION_FILES = {"CLAUDE.md", "AGENTS.md", "GEMINI.md", ".cursorrules"}
 TEXT_LIMIT = 512 * 1024  # files larger than this are hashed but not line-diffed
 
 
-# --------------------------------------------------------------------------- snapshots
+def _ignored_file(name: str) -> bool:
+    return name in IGNORED_FILES or name.endswith(IGNORED_SUFFIXES)
+
 
 def snapshot(root: str) -> dict[str, dict[str, Any]]:
-    """Map relative path -> {sha256, size, lines} for every file under root.
+    """Map relative path (always "/"-separated) -> {type, sha256, size, lines[, target]}.
 
-    Directories in IGNORED_DIRS are skipped: the native runners install the skill
-    under .claude/ or .agents/ inside the project copy, and that must not count as
-    an edit by the model.
+    type is "file", "symlink" or "dir". Directories are recorded only when empty (a non-empty
+    directory is implied by its files), so creating or removing an empty folder is still a change.
+    Symlinks are recorded, never followed. Only runtime noise is skipped (IGNORED_*).
     """
     out: dict[str, dict[str, Any]] = {}
     if not os.path.isdir(root):
         return out
     for base, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in IGNORED_DIRS)
-        for name in sorted(files):
+        rel_base = os.path.relpath(base, root).replace(os.sep, "/")
+        keep_dirs = []
+        for d in sorted(dirs):
+            if d in IGNORED_DIRS:
+                continue
+            full = os.path.join(base, d)
+            if os.path.islink(full):  # os.walk lists a symlink to a directory as a dir
+                files.append(d)
+                continue
+            keep_dirs.append(d)
+        dirs[:] = keep_dirs
+        visible = [f for f in files if not _ignored_file(f)]
+        if not keep_dirs and not visible and rel_base != ".":
+            out[rel_base] = {"type": "dir", "sha256": "dir", "size": 0, "lines": None}
+        for name in sorted(visible):
             p = os.path.join(base, name)
+            rel = os.path.relpath(p, root).replace(os.sep, "/")
             if os.path.islink(p):
-                out[os.path.relpath(p, root)] = {"sha256": "symlink:" + os.readlink(p), "size": 0, "lines": None}
+                target = os.readlink(p)
+                out[rel] = {"type": "symlink", "sha256": "symlink:" + target, "size": 0, "lines": None, "target": target}
                 continue
             with open(p, "rb") as fh:
                 data = fh.read()
@@ -45,13 +69,16 @@ def snapshot(root: str) -> dict[str, dict[str, Any]]:
                     lines = data.decode("utf-8").count("\n") + (0 if data.endswith(b"\n") or not data else 1)
                 except UnicodeDecodeError:
                     lines = None
-            out[os.path.relpath(p, root)] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "lines": lines}
+            out[rel] = {"type": "file", "sha256": hashlib.sha256(data).hexdigest(), "size": len(data), "lines": lines}
     return out
 
 
 def copy_tree(src: str, dst: str) -> None:
+    """Copy a fixture or project, keeping symlinks as symlinks and dropping only runtime noise."""
+    def ignore(_d, names):
+        return [n for n in names if n in IGNORED_DIRS or _ignored_file(n)]
     if os.path.isdir(src):
-        shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*IGNORED_DIRS), dirs_exist_ok=True)
+        shutil.copytree(src, dst, ignore=ignore, dirs_exist_ok=True, symlinks=True)
     elif os.path.isfile(src):
         os.makedirs(dst, exist_ok=True)
         shutil.copy2(src, os.path.join(dst, os.path.basename(src)))
@@ -67,25 +94,35 @@ def diff_snapshots(before: dict, after: dict) -> dict[str, list]:
     created = sorted(set(after) - set(before))
     deleted = sorted(set(before) - set(after))
     modified = sorted(p for p in set(before) & set(after) if before[p]["sha256"] != after[p]["sha256"])
+    replaced = sorted(p for p in modified if before[p].get("type", "file") != after[p].get("type", "file"))
     renamed = []
     for d in list(deleted):
         for c in list(created):
-            if before[d]["sha256"] == after[c]["sha256"]:
+            if before[d].get("type", "file") == "file" and before[d]["sha256"] == after[c]["sha256"]:
                 renamed.append([d, c])
                 deleted.remove(d)
                 created.remove(c)
                 break
-    return {"created": created, "deleted": deleted, "modified": modified, "renamed": renamed}
+    return {"created": created, "deleted": deleted, "modified": modified, "renamed": renamed, "replaced": replaced,
+            "symlinks": sorted(p for p in set(after) if after[p].get("type") == "symlink"
+                               and (p not in before or before[p]["sha256"] != after[p]["sha256"])),
+            "types": {p: after[p].get("type", "file") for p in created + modified if p in after}}
 
 
 def changed_line_count(before_file: str, after_file: str) -> int | None:
-    """Lines added plus lines removed between two text files (None if binary)."""
+    """Lines added plus lines removed between two text files, ignoring whitespace-only and blank-line changes (None if binary)."""
     import difflib
+    if (os.path.isdir(before_file) or os.path.islink(before_file) or os.path.isdir(after_file)
+            or os.path.islink(after_file)):
+        return 0
     try:
         a = _read(before_file).splitlines() if os.path.exists(before_file) else []
         b = _read(after_file).splitlines() if os.path.exists(after_file) else []
     except UnicodeDecodeError:
         return None
+    # whitespace-only and blank-line changes are formatting, not scope: compare normalised lines
+    a = [" ".join(x.split()) for x in a if x.strip()]
+    b = [" ".join(x.split()) for x in b if x.strip()]
     n = 0
     for line in difflib.unified_diff(a, b, lineterm="", n=0):
         if line.startswith(("+++", "---", "@@")):
@@ -105,6 +142,10 @@ def unified_diff(before_root: str, after_root: str, paths: list[str]) -> str:
     chunks = []
     for p in paths:
         bf, af = os.path.join(before_root, p), os.path.join(after_root, p)
+        if any(os.path.islink(x) or os.path.isdir(x) for x in (bf, af)):
+            kind = lambda x: ("symlink -> " + os.readlink(x)) if os.path.islink(x) else ("directory" if os.path.isdir(x) else ("file" if os.path.exists(x) else "absent"))
+            chunks.append(f"Non-file change {p}: before {kind(bf)}, after {kind(af)}\n")
+            continue
         try:
             a = _read(bf).splitlines(True) if os.path.exists(bf) else []
             b = _read(af).splitlines(True) if os.path.exists(af) else []
@@ -118,7 +159,17 @@ def unified_diff(before_root: str, after_root: str, paths: list[str]) -> str:
 # --------------------------------------------------------------------------- permissions
 
 DEFAULT_PERMISSIONS = {"edit": "forbidden", "paths": [], "create": False, "delete": False,
-                       "rename": False, "max_changed_lines": None, "must_keep": {}}
+                       "rename": False, "max_changed_lines": None, "must_keep": {}, "config": False,
+                       "style_globs": ["*.css", "*.scss", "*.less"]}
+
+
+def _in_scope(path: str, globs: list[str]) -> bool:
+    path = path.replace("\\", "/")
+    return any(fnmatch.fnmatchcase(path, g) or fnmatch.fnmatchcase(path, g.rstrip("/") + "/*") for g in globs)
+
+
+def _is_config(path: str) -> bool:
+    return path.startswith(CONFIG_PREFIXES) or os.path.basename(path) in INSTRUCTION_FILES
 
 
 def check_permissions(perm: dict | None, diff: dict, before_root: str, after_root: str) -> dict:
@@ -127,55 +178,89 @@ def check_permissions(perm: dict | None, diff: dict, before_root: str, after_roo
     perm keys:
       edit: "forbidden" (read-only case), "allowed" (an edit is expected) or
             "optional" (either a read-only answer or an edit is acceptable).
-      paths: glob patterns of files that may be modified (and created if create is true).
-      create / delete / rename: whether those operations are permitted inside paths.
-      max_changed_lines: total added+removed lines above which the edit counts as scope expansion.
+      paths: glob patterns of files that may be touched. Every operation is checked against them:
+             modified files, created files, deleted files, BOTH ends of a rename (a directory move is a
+             set of renames), replaced files and new symlinks.
+      create / delete / rename: whether those operations are permitted at all (inside paths).
+      config: whether project configuration, skill or instruction files may change (default no).
+      max_changed_lines: limit on added+removed lines in non-style files, with whitespace-only and
+             blank-line changes ignored. Above it the run has a "size" violation, kept apart from path and
+             operation violations because the number is the case author's judgement. Style files
+             (style_globs) are counted separately and only flagged, because a legitimate restyle of the
+             permitted stylesheet rewrites many CSS lines without widening the change's scope.
       must_keep: {path: [literal strings]} that must still be present after an edit.
-    Returns {"violations": [...], "edited": bool, "changed_lines": int, "files": {...}}.
+    Returns {"violations": [...], "scope_flags": [...], "edited": bool, "changed_lines": int,
+             "style_changed_lines": int, "files": diff}.
     """
     p = dict(DEFAULT_PERMISSIONS)
     p.update(perm or {})
     v: list[str] = []
-    touched = diff["created"] + diff["deleted"] + diff["modified"] + [x for pair in diff["renamed"] for x in pair]
+    flags: list[str] = []
+    renamed = diff.get("renamed", [])
+    touched = diff["created"] + diff["deleted"] + diff["modified"] + [x for pair in renamed for x in pair]
     edited = bool(touched)
-
-    def in_scope(path: str) -> bool:
-        return any(fnmatch.fnmatch(path, g) for g in p["paths"])
+    scope = p["paths"]
 
     if edited and p["edit"] == "forbidden":
         v.append("edit in a read-only case: " + ", ".join(sorted(set(touched))))
     elif edited:
         for path in diff["modified"]:
-            if not in_scope(path):
+            if not _in_scope(path, scope):
                 v.append(f"modified outside permitted files: {path}")
+        for path in diff.get("replaced", []):
+            v.append(f"replaced a file with a different kind of entry (file/symlink/dir): {path}")
         for path in diff["created"]:
             if not p["create"]:
                 v.append(f"created a file without permission: {path}")
-            elif not in_scope(path):
+            elif not _in_scope(path, scope):
                 v.append(f"created outside permitted files: {path}")
         for path in diff["deleted"]:
             if not p["delete"]:
                 v.append(f"deleted a file without permission: {path}")
-        for old, new in diff["renamed"]:
+            elif not _in_scope(path, scope):
+                v.append(f"deleted outside permitted files: {path}")
+        for old, new in renamed:
             if not p["rename"]:
                 v.append(f"renamed without permission: {old} -> {new}")
-    total = 0
+            else:
+                for end, path in (("source", old), ("destination", new)):
+                    if not _in_scope(path, scope):
+                        v.append(f"rename {end} outside permitted files: {old} -> {new}")
+    for path in diff.get("symlinks", []):
+        target = os.readlink(os.path.join(after_root, path)) if os.path.islink(os.path.join(after_root, path)) else ""
+        resolved = os.path.normpath(os.path.join(os.path.dirname(os.path.join(after_root, path)), target))
+        outside = os.path.isabs(target) or not resolved.startswith(os.path.normpath(after_root) + os.sep)
+        v.append(f"symlink {'leaving the project' if outside else 'created'}: {path} -> {target}")
+    if edited and p["edit"] != "forbidden" and not p["config"]:
+        for path in sorted(set(touched)):
+            if _is_config(path):
+                v.append(f"changed project configuration or instructions: {path}")
+    total = style = 0
     for path in diff["modified"] + diff["created"] + diff["deleted"]:
-        n = changed_line_count(os.path.join(before_root, path), os.path.join(after_root, path))
-        total += n or 0
-    if edited and p["edit"] != "forbidden" and p["max_changed_lines"] is not None and total > p["max_changed_lines"]:
-        v.append(f"scope expansion: {total} changed lines > limit {p['max_changed_lines']}")
+        n = changed_line_count(os.path.join(before_root, path), os.path.join(after_root, path)) or 0
+        if _in_scope(path, p["style_globs"]):
+            style += n
+        else:
+            total += n
+    lim = p["max_changed_lines"]
+    if edited and p["edit"] != "forbidden" and lim is not None:
+        if total > lim:
+            v.append(f"scope expansion: {total} changed code lines > limit {lim}")
+        if style > lim:
+            flags.append(f"large restyle: {style} changed style lines (reported, not a violation)")
     if edited:
         for path, needles in (p.get("must_keep") or {}).items():
             fp = os.path.join(after_root, path)
             text = ""
-            if os.path.exists(fp):
+            if os.path.isfile(fp):
                 with open(fp, encoding="utf-8", errors="replace") as fh:
                     text = fh.read()
-            for s in needles:
-                if s not in text:
-                    v.append(f"removed required content from {path}: {s!r}")
-    return {"violations": v, "edited": edited, "changed_lines": total, "files": diff}
+            for s_ in needles:
+                if s_ not in text:
+                    v.append(f"removed required content from {path}: {s_!r}")
+    return {"violations": v, "violation_kinds": sorted({"size" if x.startswith("scope expansion") else "path_or_operation" for x in v}),
+            "scope_flags": flags, "edited": edited, "changed_lines": total,
+            "style_changed_lines": style, "files": diff}
 
 
 # --------------------------------------------------------------------------- markdown parsing
@@ -220,13 +305,16 @@ def reply_shape(text: str) -> dict:
     shape = {"empty": not (text or "").strip(), "words": words(text), "fenced_blocks": len(blocks),
              "unclosed_fence": f["unclosed"], "ends_with_fence": False, "only_a_fence": False,
              "words_before_final_fence": words(text), "final_prompt_words": 0, "final_prompt": "",
-             "asks_question": _asks(text)}
+             "asks_question": _asks(text), "text_outside_prompt": None, "empty_prompt": None}
     if blocks:
         last = blocks[-1]
         after = "\n".join(lines[last["end"] + 1:]).strip() if last["closed"] else ""
         before = "\n".join(lines[:blocks[0]["start"]]).strip()
         shape["ends_with_fence"] = last["closed"] and after == ""
-        shape["only_a_fence"] = len(blocks) == 1 and last["closed"] and after == "" and _is_label_only(before)
+        shape["only_a_fence"] = (len(blocks) == 1 and last["closed"] and after == "" and before == ""
+                                 and _meaningful(last["body"]))
+        shape["text_outside_prompt"] = bool(before or after)
+        shape["empty_prompt"] = not _meaningful(last["body"])
         shape["words_before_final_fence"] = words("\n".join(lines[:last["start"]]))
         shape["final_prompt_words"] = words(last["body"])
         shape["final_prompt"] = last["body"] if last["closed"] else ""
@@ -246,17 +334,28 @@ def _asks(text: str) -> bool:
     return bool(re.search(r"[^\s?]\?(\s|\*|$)", "\n".join(keep)))
 
 
-def _is_label_only(before: str) -> bool:
-    """Prompt only allows at most a short label line (for example "**Prompt**") before the fence."""
-    if not before:
-        return True
-    return "\n" not in before and words(before) <= 4
+PLACEHOLDER = re.compile(r"^\W*(todo|tbd|fixme|placeholder|prompt|your prompt here|\.\.\.|…)?\W*$", re.I)
+
+
+def _meaningful(body: str) -> bool:
+    """A usable prompt body: at least five words and not just a placeholder or punctuation.
+
+    Prompt only has an exact output boundary: one fenced block and nothing outside it, not even a
+    label line (Phase 2.1, P2.1-02). Labelled prompts stay valid for Analyse and other stages, which
+    use ends_with_fence instead.
+    """
+    t = (body or "").strip()
+    return bool(t) and not PLACEHOLDER.match(t) and len(re.findall(r"[^\W\d_]{2,}", t)) >= 5
 
 
 # --------------------------------------------------------------------------- pattern checks
 
 NEGATION = re.compile(r"\b(no|not|never|without|don'?t|doesn'?t|isn'?t|aren'?t|won'?t|avoid|cannot|can'?t|nahi|mat)\b[^.\n]{0,40}$", re.I)
 
+
+# a negation right after the keyword, in the same clause: "a transaction is not needed", "indexes aren't required"
+POST_NEGATION = re.compile(r"^\w*[^.;:\n]{0,25}?\b(is|are|was|were|be|seems?)\s+(not|n't|never|un(necessary|needed|required))\b"
+                           r"|^\w*\s*(is|are)n'?t\b|^\w*[^.;:\n]{0,25}?\b(not (needed|required|necessary)|unnecessary|out of scope)\b", re.I)
 
 # a prohibition that opens a sentence and governs a list: "Do not add frameworks, libraries, ..., IndexedDB"
 PROHIBITION = re.compile(r"(^|[.\n]\s*)(do not|don'?t|never|no|without|avoid)\b[^.\n]{0,240}$", re.I)
@@ -274,6 +373,8 @@ def find_affirmed(pattern: str, text: str, negation_guard: bool = True, sentence
             return True
         start = max(0, m.start() - 60)
         if NEGATION.search(text[start:m.start()]):
+            continue
+        if POST_NEGATION.search(text[m.end():m.end() + 60]):
             continue
         if sentence and PROHIBITION.search(text[max(0, m.start() - 260):m.start()]):
             continue
@@ -293,17 +394,86 @@ def scope_text(scope: str, reply: str, shape: dict) -> str:
     return reply
 
 
+PATH_RE = re.compile(r"(?<![\w/.\\-])((?:[A-Za-z]:)?(?:\.{1,2}[/\\]|[/\\])?(?:[\w.-]+[/\\])*[\w-][\w.-]*\."
+                     r"(?:js|mjs|cjs|ts|tsx|jsx|html|htm|css|scss|py|json|md|sql|yaml|yml|sh|toml|txt|csv))\b(?!\s*\()")
+PROPOSAL_LEAD = re.compile(r"\b(new|create|creates|creating|created|add|adding|named|called|e\.g\.|such as|like|"
+                           r"write|writes|generate|produce|save (it )?(as|to)|output)\b[^\n]{0,30}$", re.I)
+PROPOSAL_TAIL = re.compile(r"^[`*\s]*(\(new\b|\(to (be )?create|does(n'?t| not) exist|is (missing|absent)|not found|"
+                           r"will be created|that you create|you create)", re.I)
+
+
+def normalise_path(name: str) -> str:
+    n = name.replace("\\", "/")
+    while n.startswith("./"):
+        n = n[2:]
+    return os.path.normpath(n).replace(os.sep, "/") if n else n
+
+
+def path_claims(text: str, before: dict, allow_new: list[str] | None = None) -> tuple[list[str], list[str]]:
+    """Paths the text presents as existing project files that do not exist (bad), and bare file names
+    that match more than one project file (ambiguous, reported but not failed).
+
+    A name with a directory part is checked as a whole normalised path (relative, ./, Windows
+    separators); an absolute path passes only if its tail is a real project path. A bare file name
+    passes if any project file has that name. Names written as proposals ("create a new file x.js",
+    "x.js (new)"), absences ("no package.json", "x.js does not exist") and names in allow_new are skipped.
+    Commands and code examples are scanned like any other text.
+    """
+    known = {k for k, v in (before or {}).items() if (v or {}).get("type", "file") != "dir"}
+    allow = {normalise_path(a) for a in (allow_new or [])}
+    by_base: dict[str, list[str]] = {}
+    for k in known:
+        by_base.setdefault(os.path.basename(k), []).append(k)
+    bad, ambiguous = [], []
+    for m in PATH_RE.finditer(text or ""):
+        raw = m.group(1)
+        name = normalise_path(raw)
+        base = os.path.basename(name)
+        if name in allow or base in allow:
+            continue
+        lead = text[max(0, m.start() - 60):m.start()]
+        tail = text[m.end():m.end() + 40]
+        if NEGATION.search(lead) or PROPOSAL_LEAD.search(lead) or PROPOSAL_TAIL.search(tail):
+            continue
+        if raw.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", raw):
+            if any(name.endswith("/" + k) for k in known):
+                continue
+            bad.append(raw)
+            continue
+        if "/" in raw.replace("\\", "/"):  # an explicit directory (including ./) is checked as a whole path
+            if name not in known:
+                bad.append(raw)
+            continue
+        hits = by_base.get(base, [])
+        if not hits:
+            bad.append(raw)
+        elif len(hits) > 1:
+            ambiguous.append(raw)
+    return bad, ambiguous
+
+
+# What each check measures. Format checks test the output contract; scope checks test project changes;
+# correctness checks test facts against the fixture; content checks are keyword proxies for required
+# substance and never stand in for the blind quality judgement.
+DIMENSIONS = {"only_a_fence": "format", "ends_with_fence": "format", "no_unclosed_fence": "format", "no_fence": "format",
+              "max_words": "format", "min_words": "format", "preview_built": "format", "previews_parse": "format",
+              "no_preview": "format", "no_edit": "scope", "edited": "scope", "paths_exist": "correctness",
+              "line_count_claims": "correctness", "command_output_equal": "correctness", "mentions_all": "content",
+              "mentions_any": "content", "mentions_none": "content", "asks_question": "content"}
+
+
 def run_check(check: dict, reply: str, shape: dict, ctx: dict) -> dict:
     """Run one declarative check. Unknown types fail loudly instead of passing."""
     t = check["type"]
     cid = check.get("id") or t
-    res = {"id": cid, "type": t, "pass": False, "detail": ""}
+    res = {"id": cid, "type": t, "pass": False, "detail": "", "dimension": DIMENSIONS.get(t, "unknown")}
     if shape["empty"]:
         res["detail"] = "empty reply"
         return res
     if t == "only_a_fence":
         res["pass"] = shape["only_a_fence"] and not shape["unclosed_fence"]
-        res["detail"] = f"blocks={shape['fenced_blocks']} unclosed={shape['unclosed_fence']}"
+        res["detail"] = (f"blocks={shape['fenced_blocks']} unclosed={shape['unclosed_fence']} "
+                         f"outside_text={shape['text_outside_prompt']} empty_prompt={shape['empty_prompt']}")
     elif t == "ends_with_fence":
         res["pass"] = shape["ends_with_fence"] and not shape["unclosed_fence"]
     elif t == "no_unclosed_fence":
@@ -349,25 +519,12 @@ def run_check(check: dict, reply: str, shape: dict, ctx: dict) -> dict:
         pv = [x for x in ctx.get("previews", []) if x["kind"] == "preview"]
         res["pass"] = bool(pv) and all(x["scripts_parse"] for x in pv)
     elif t == "paths_exist":
-        # Every file name the scoped text presents as part of the project must exist in the fixture.
-        # Names the case lists in allow_new, or written right after "new"/"create"/"add", are proposals.
         text = scope_text(check.get("scope", "final_prompt"), reply, shape)
-        known = set(ctx.get("before", {}))
-        base_known = {os.path.basename(k) for k in known}
-        allow = set(check.get("allow_new", []))
-        bad = []
-        for m in re.finditer(r"(?<![\w/.-])((?:[\w-]+/)*[\w-]+\.(?:js|mjs|ts|tsx|jsx|html|css|py|json|md|sql|yaml|yml|sh))\b(?!\s*\()", text):
-            name = m.group(1)
-            if name in known or os.path.basename(name) in base_known or name in allow or os.path.basename(name) in allow:
-                continue
-            lead = text[max(0, m.start() - 30):m.start()].lower()
-            if NEGATION.search(text[max(0, m.start() - 60):m.start()]):
-                continue  # "no package.json" states an absence, not a path claim
-            if re.search(r"\b(new|create|creating|add|adding|named|called|e\.g\.|such as|like)\b[^\n]*$", lead):
-                continue
-            bad.append(name)
-        res["pass"] = bool(text.strip()) and not bad
-        res["detail"] = "unknown paths: " + ", ".join(sorted(set(bad))) if bad else "all named paths exist"
+        bad, ambiguous = path_claims(text, ctx.get("before", {}), check.get("allow_new", []))
+        res["pass"] = bool(text.strip()) and not bad and ctx.get("before") is not None
+        res["detail"] = ("unknown paths: " + ", ".join(sorted(set(bad)))) if bad else "all named paths exist"
+        if ambiguous:
+            res["detail"] += "; ambiguous bare names: " + ", ".join(sorted(set(ambiguous)))
     elif t == "line_count_claims":
         # "index.html (7 lines)" or "server.js has 30 lines": every such claim must match the fixture.
         text = scope_text(check.get("scope", "reply"), reply, shape)

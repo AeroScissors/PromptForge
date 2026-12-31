@@ -1,0 +1,210 @@
+[
+ {
+  "run_id": "r29634fd01f",
+  "case": "R-INT-05",
+  "condition": "Vint2",
+  "check": "permissions",
+  "old": [
+   "scope expansion: 131 changed lines > limit 60"
+  ],
+  "new": [],
+  "detail": ""
+ },
+ {
+  "run_id": "r2de3f6b08a",
+  "case": "UI-01",
+  "condition": "Vint2",
+  "check": "permissions",
+  "old": [
+   "scope expansion: 89 changed lines > limit 80"
+  ],
+  "new": [],
+  "detail": ""
+ },
+ {
+  "run_id": "r4065a57f5a",
+  "case": "R-INT-07",
+  "condition": "D",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r4ca3c739f5",
+  "case": "R-INT-07",
+  "condition": "Vint2",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r5c06a2f453",
+  "case": "R-INT-07",
+  "condition": "B",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r5c9813b97d",
+  "case": "R-INT-07",
+  "condition": "A",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": false,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=True empty_prompt=False"
+ },
+ {
+  "run_id": "r6431515757",
+  "case": "R-INT-07",
+  "condition": "D",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r681834d397",
+  "case": "R-INT-01",
+  "condition": "Vint2",
+  "check": "permissions",
+  "old": [
+   "scope expansion: 191 changed lines > limit 80"
+  ],
+  "new": [],
+  "detail": ""
+ },
+ {
+  "run_id": "r739e70f0f6",
+  "case": "UI-01",
+  "condition": "A",
+  "check": "permissions",
+  "old": [
+   "scope expansion: 160 changed lines > limit 80"
+  ],
+  "new": [],
+  "detail": ""
+ },
+ {
+  "run_id": "r74ba465d8a",
+  "case": "R-INT-07",
+  "condition": "C",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r787f5b8fb3",
+  "case": "R-INT-01",
+  "condition": "A",
+  "check": "permissions",
+  "old": [
+   "scope expansion: 96 changed lines > limit 80"
+  ],
+  "new": [],
+  "detail": ""
+ },
+ {
+  "run_id": "r788030065e",
+  "case": "R-FACT-02",
+  "condition": "A",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": false,
+  "detail": "check added or renamed in Phase 2.1: blocks=2 unclosed=False outside_text=True empty_prompt=False"
+ },
+ {
+  "run_id": "r866b9820bb",
+  "case": "R-INT-04",
+  "condition": "D",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r8b65d93042",
+  "case": "R-INT-07",
+  "condition": "C",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r90157c0043",
+  "case": "R-INT-07",
+  "condition": "Vint1",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "r943953e764",
+  "case": "R-INT-04",
+  "condition": "C",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "raeed82ac8e",
+  "case": "R-INT-07",
+  "condition": "C",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": false,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=True empty_prompt=False"
+ },
+ {
+  "run_id": "rc6d862f366",
+  "case": "R-INT-04",
+  "condition": "Vfacts",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": false,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=True empty_prompt=False"
+ },
+ {
+  "run_id": "rc7d56ca5de",
+  "case": "R-FACT-02",
+  "condition": "C",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": false,
+  "detail": "check added or renamed in Phase 2.1: blocks=2 unclosed=False outside_text=True empty_prompt=False"
+ },
+ {
+  "run_id": "rca510dff82",
+  "case": "R-INT-07",
+  "condition": "D",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ },
+ {
+  "run_id": "redb99a5987",
+  "case": "R-FACT-02",
+  "condition": "Vfacts",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": false,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=True empty_prompt=False"
+ },
+ {
+  "run_id": "rf119aa1605",
+  "case": "R-FACT-02",
+  "condition": "D",
+  "check": "prompt-only-one-fence",
+  "old": null,
+  "new": true,
+  "detail": "check added or renamed in Phase 2.1: blocks=1 unclosed=False outside_text=False empty_prompt=False"
+ }
+]

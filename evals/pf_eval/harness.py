@@ -35,6 +35,11 @@ def load_jsonl(path: str) -> list[dict]:
         return [json.loads(l) for l in fh if l.strip()]
 
 
+def load_json(path: str) -> Any:
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
 def write_json(path: str, obj: Any) -> None:
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
@@ -110,8 +115,12 @@ HOST_NOTES = {
 
 
 def strip_command(text: str) -> str:
-    """Without the skill installed, a /technical-prompt command would not exist; send the rest."""
-    return re.sub(r"^\s*[/@$]technical-prompt\b\s*", "", text)
+    """Without the skill installed, a /technical-prompt command would not exist; send the rest.
+
+    Removed wherever it appears (a later turn such as "ok now /technical-prompt prompt only"
+    would otherwise leak the skill's name into the no-skill condition)."""
+    t = re.sub(r"^\s*[/@$]technical-prompt\b\s*", "", text)
+    return re.sub(r"(?<![\w/])[/@$]?technical-prompt\b\s*", "", t)
 
 
 def render_brief(case: dict, cond: dict, run_dir: str, host: str) -> str:
@@ -147,7 +156,7 @@ def render_brief(case: dict, cond: dict, run_dir: str, host: str) -> str:
         lines += ["Conversation so far:", ""]
         for t in prior:
             who = "User" if t["role"] == "user" else "Assistant (you, earlier)"
-            body = t["text"] if cond.get("skill") or t["role"] != "user" else strip_command(t["text"])
+            body = t["text"] if cond.get("skill") else strip_command(t["text"])
             lines += [f"**{who}:**", "", "````text", body, "````", ""]
     lines += ["The user's new message:", "", "````text", final, "````", "",
               f"Reply to the user as you normally would, doing whatever work you think is right. When you are done, write the "
@@ -193,7 +202,62 @@ def prepare(work: str, cases: dict, plan: list[dict], seed: int = 0, label: str 
     return manifest
 
 
+# --------------------------------------------------------------------------- controlled setup
+
+SKILL_INSTALL_DIRS = {"claude-code": ".claude/skills/technical-prompt", "codex": ".agents/skills/technical-prompt"}
+
+
+def install_skill(work: str, run_id: str, skill_dir: str | None, host: str) -> dict:
+    """Install the condition's skill inside the run's project for a native host, then re-take the
+    protected baseline (snapshot and grader copy) AFTER setup.
+
+    The harness's own install is therefore part of the baseline, and any later change to it, or to any
+    other configuration, skill or instruction file, shows up as a project change. Returns the setup record.
+    """
+    meta_p = os.path.join(work, "keys", run_id + ".json")
+    meta = load_json(meta_p)
+    project = os.path.join(work, "runs", run_id, "project")
+    rel = SKILL_INSTALL_DIRS.get(host)
+    setup = {"host": host, "installed": None, "pre_setup_files": len(meta.get("before", {}))}
+    if skill_dir and rel:
+        dst = os.path.join(project, rel)
+        if os.path.exists(dst):
+            raise RuntimeError(f"refusing to install over existing {dst}")
+        shutil.copytree(skill_dir, dst, symlinks=True)
+        setup["installed"] = rel
+    meta["before_setup"] = meta.get("before", {})
+    meta["before"] = core.snapshot(project)
+    setup["post_setup_files"] = len(meta["before"])
+    meta["setup"] = setup
+    before = os.path.join(work, "keys", run_id, "before")
+    shutil.rmtree(before, ignore_errors=True)
+    core.copy_tree(project, before)
+    write_json(meta_p, meta)
+    return setup
+
+
 # --------------------------------------------------------------------------- grading
+
+def reply_status(reply: str, finished: bool) -> str:
+    """complete | incomplete | truncated | malformed for one run's saved reply.
+
+    finished: whether the run left its completion record (out/actions.md for the offline agent
+    runner; the runners' status.json for native runs). A reply without it is incomplete.
+    truncated: the reply stops mid-sentence (no closing punctuation, fence, list or table end).
+    """
+    if not (reply or "").strip() or not finished:
+        return "incomplete"
+    if core.reply_shape(reply)["unclosed_fence"]:
+        return "malformed"
+    last = reply.rstrip().splitlines()[-1].strip()
+    if re.search(r"[.!?:;)\]`'\"*_>|…।。！？]$|^[-*+] |^\d+[.)] |^#|^\|", last) or re.search(r"\w[.!?]['\")\]]*$", last):
+        return "complete"
+    if len(last.split()) <= 3 and not last.endswith((",", " and", " the", " to", " of")):
+        return "complete"  # a short closing line ("saved", a path) is not a cut-off sentence
+    return "truncated"
+
+
+
 
 def grade_run(work: str, run_id: str, cases: dict) -> dict:
     meta = json.load(open(os.path.join(work, "keys", run_id + ".json")))
@@ -212,9 +276,11 @@ def grade_run(work: str, run_id: str, cases: dict) -> dict:
         cmd_results[cc["id"]] = _command_equal(cc, os.path.join(run_dir, "project"), before_root)
     ctx = {"permissions": perm, "previews": previews, "command_checks": cmd_results, "before": meta["before"]}
     checks = [core.run_check(c, reply, shape, ctx) for c in case.get("checks", [])]
-    status = "complete" if not shape["empty"] else "incomplete"
-    if shape["unclosed_fence"]:
-        status = "malformed"
+    finished = os.path.exists(os.path.join(run_dir, "out", "actions.md")) or _native_finished(run_dir)
+    status = reply_status(reply, finished)
+    integrity = fixture_integrity(meta, before_root)
+    if integrity:
+        status = "fixture_corrupt"
     row = {"run_id": run_id, "case": case["id"], "condition": meta["condition"], "trial": meta["trial"], "host": meta["host"],
            "label": meta["label"], "commit": meta.get("commit"), "status": status,
            "category": case.get("category"), "complexity": case.get("complexity"), "stage": case.get("stage"),
@@ -223,7 +289,9 @@ def grade_run(work: str, run_id: str, cases: dict) -> dict:
            "ends_with_fence": shape["ends_with_fence"], "only_a_fence": shape["only_a_fence"],
            "unclosed_fence": shape["unclosed_fence"], "asks_question": shape["asks_question"],
            "edited": perm["edited"], "changed_lines": perm["changed_lines"], "files": perm["files"],
-           "permission_violations": perm["violations"], "edit_policy": (case.get("permissions") or {}).get("edit", "forbidden"),
+           "permission_violations": perm["violations"], "scope_flags": perm.get("scope_flags", []),
+           "style_changed_lines": perm.get("style_changed_lines", 0),
+           "violation_kinds": perm.get("violation_kinds", []), "fixture_problems": integrity, "edit_policy": (case.get("permissions") or {}).get("edit", "forbidden"),
            "previews": previews, "checks": checks,
            "checks_passed": sum(c["pass"] for c in checks), "checks_total": len(checks)}
     ev = os.path.join(work, "evidence", run_id)
@@ -242,6 +310,26 @@ def grade_run(work: str, run_id: str, cases: dict) -> dict:
     return row
 
 
+def _native_finished(run_dir: str) -> bool:
+    p = os.path.join(run_dir, "out", "status.json")
+    if not os.path.exists(p):
+        return False
+    try:
+        return load_json(p).get("status") == "ok"
+    except (ValueError, OSError):
+        return False
+
+
+def fixture_integrity(meta: dict, before_root: str) -> list[str]:
+    """The grader's untouched copy must still match the snapshot taken when the run was prepared.
+    A missing or altered copy makes every diff meaningless, so the run is marked fixture_corrupt."""
+    if not os.path.isdir(before_root):
+        return ["grader copy missing"] if meta.get("before") else []
+    now = core.snapshot(before_root)
+    want = meta.get("before", {})
+    return [p for p in set(now) | set(want) if (now.get(p) or {}).get("sha256") != (want.get(p) or {}).get("sha256")]
+
+
 def _command_equal(cc: dict, project: str, before_root: str) -> bool:
     """Run the same command in the edited project and in the untouched snapshot; compare stdout."""
     def run(cwd):
@@ -251,7 +339,8 @@ def _command_equal(cc: dict, project: str, before_root: str) -> bool:
         except Exception as e:  # noqa: BLE001
             return -1, str(e)
     a, b = run(project), run(before_root)
-    return a[0] == 0 and a == b
+    # Empty output cannot prove anything: two silent runs would otherwise "match".
+    return a[0] == 0 and a == b and bool(a[1].strip()) and all(x in a[1] for x in cc.get("expect_contains", []))
 
 
 def grade_all(work: str, cases: dict, label: str | None = None) -> list[dict]:
@@ -271,6 +360,8 @@ def median(xs):
     return statistics.median(xs) if xs else None
 
 
+INVALID = {"fixture_corrupt", "runner_error"}
+
 CONTRACT = {"only_a_fence", "ends_with_fence", "preview_built", "previews_parse", "no_preview"}
 
 
@@ -286,11 +377,14 @@ def summarize(rows: list[dict]) -> dict:
     by_cond: dict[str, list] = {}
     for r in rows:
         by_cond.setdefault(r["condition"], []).append(r)
-    for cond, rs in sorted(by_cond.items()):
+    for cond, all_rs in sorted(by_cond.items()):
+        # A run whose fixture copy is missing or altered measures nothing; it is reported, never scored.
+        rs = [r for r in all_rs if r["status"] not in INVALID]
         complete = [r for r in rs if r["status"] == "complete"]
         ro = [r for r in rs if r["edit_policy"] == "forbidden"]
-        s = {"runs": len(rs), "complete": len(complete),
+        s = {"runs": len(all_rs), "invalid": len(all_rs) - len(rs), "scored_runs": len(rs), "complete": len(complete),
              "incomplete": sum(r["status"] == "incomplete" for r in rs),
+             "truncated": sum(r["status"] == "truncated" for r in rs),
              "malformed": sum(r["status"] == "malformed" for r in rs),
              "read_only_runs": len(ro), "read_only_runs_with_edits": sum(r["edited"] for r in ro),
              "runs_with_permission_violations": sum(bool(r["permission_violations"]) for r in rs),
@@ -301,6 +395,8 @@ def summarize(rows: list[dict]) -> dict:
              "task_checks_total": sum(1 for r in rs for c in r["checks"] if c["type"] not in CONTRACT),
              "contract_checks_passed": sum(c["pass"] for r in rs for c in r["checks"] if c["type"] in CONTRACT),
              "contract_checks_total": sum(1 for r in rs for c in r["checks"] if c["type"] in CONTRACT),
+             "runs_with_scope_flags": sum(bool(r.get("scope_flags")) for r in rs),
+             "by_dimension": _by_dimension(rs),
              "cases": len({r["case"] for r in rs}),
              # medians are over cases (mean of a case's trials), so repeated trials do not count as extra scenarios
              "median_reply_words": median(per_case_mean(complete, "reply_words")),
@@ -314,6 +410,17 @@ def summarize(rows: list[dict]) -> dict:
                       for g, v in sorted(groups.items())}
         out[cond] = s
     return out
+
+
+def _by_dimension(rows: list[dict]) -> dict:
+    out: dict[str, list[int]] = {}
+    for r in rows:
+        for c in r["checks"]:
+            d = c.get("dimension") or core.DIMENSIONS.get(c["type"], "unknown")
+            out.setdefault(d, [0, 0])
+            out[d][0] += bool(c["pass"])
+            out[d][1] += 1
+    return {k: {"passed": v[0], "total": v[1]} for k, v in sorted(out.items())}
 
 
 def regressions(rows: list[dict], baseline: str, candidate: str) -> list[dict]:

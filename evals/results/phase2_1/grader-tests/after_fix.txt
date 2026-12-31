@@ -1,0 +1,418 @@
+test_dev_set_disjoint_from_sealed_holdout_by_id (test_cases.ActivationSetTests.test_dev_set_disjoint_from_sealed_holdout_by_id) ... ok
+test_cases_valid (test_cases.CaseFileTests.test_cases_valid) ... ok
+test_no_truth_reaches_runs (test_cases.CaseFileTests.test_no_truth_reaches_runs) ... ok
+test_description_within_spec (test_cases.PackageTests.test_description_within_spec) ... /home/claude/promptforge/evals/tests/test_cases.py:44: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/promptforge/technical-prompt/SKILL.md' mode='r' encoding='utf-8'>
+  skill = open(os.path.join(harness.REPO, "technical-prompt", "SKILL.md")).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_package_has_only_runtime_files (test_cases.PackageTests.test_package_has_only_runtime_files) ... ok
+test_readme_lists_every_stage (test_cases.PackageTests.test_readme_lists_every_stage) ... /home/claude/promptforge/evals/tests/test_cases.py:33: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/promptforge/README.md' mode='r' encoding='utf-8'>
+  readme = open(os.path.join(harness.REPO, "README.md")).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_cases.py:34: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/claude/promptforge/technical-prompt/SKILL.md' mode='r' encoding='utf-8'>
+  skill = open(os.path.join(harness.REPO, "technical-prompt", "SKILL.md")).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_generic_host_has_no_claude_variable (test_harness.BriefTests.test_generic_host_has_no_claude_variable) ... ok
+test_no_condition_or_grading_leak (test_harness.BriefTests.test_no_condition_or_grading_leak) ... ok
+test_no_skill_strips_command (test_harness.BriefTests.test_no_skill_strips_command) ... ok
+test_every_check_fails_on_empty (test_harness.EmptyOutputTests.test_every_check_fails_on_empty) ... ok
+test_unknown_check_fails (test_harness.EmptyOutputTests.test_unknown_check_fails) ... ok
+test_prepare_and_grade (test_harness.EndToEndTests.test_prepare_and_grade) ... /home/claude/promptforge/evals/pf_eval/harness.py:173: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/keys/lock.json' mode='r' encoding='utf-8'>
+  lock = json.load(open(os.path.join(work, "keys", "lock.json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:196: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r768212e6ce/TASK.md' mode='w' encoding='utf-8'>
+  open(os.path.join(run_dir, "TASK.md"), "w").write(brief)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:196: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r9c2afcd907/TASK.md' mode='w' encoding='utf-8'>
+  open(os.path.join(run_dir, "TASK.md"), "w").write(brief)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:233: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r768212e6ce/out/reply.md' mode='w' encoding='utf-8'>
+  open(os.path.join(work, "runs", good, "out", "reply.md"), "w").write(GOOD_PROMPT_ONLY)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:234: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r768212e6ce/out/actions.md' mode='w' encoding='utf-8'>
+  open(os.path.join(work, "runs", good, "out", "actions.md"), "w").write("- read app.js\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:235: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r9c2afcd907/out/reply.md' mode='w' encoding='utf-8'>
+  open(os.path.join(work, "runs", bad, "out", "reply.md"), "w").write("Sure!\n```text\nsearch\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:236: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r9c2afcd907/out/actions.md' mode='w' encoding='utf-8'>
+  open(os.path.join(work, "runs", bad, "out", "actions.md"), "w").write("- edited app.js\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:237: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r9c2afcd907/project/app.js' mode='a' encoding='utf-8'>
+  open(os.path.join(work, "runs", bad, "project", "app.js"), "a").write("// edited\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:349: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/keys/r768212e6ce.json' mode='r' encoding='utf-8'>
+  meta = json.load(open(kp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:263: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/keys/r768212e6ce.json' mode='r' encoding='utf-8'>
+  meta = json.load(open(os.path.join(work, "keys", run_id + ".json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:267: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r768212e6ce/out/reply.md' mode='r' encoding='utf-8'>
+  reply = open(reply_p, encoding="utf-8", errors="replace").read() if os.path.exists(reply_p) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:304: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/evidence/r768212e6ce/project.diff' mode='w' encoding='utf-8'>
+  open(os.path.join(ev, "project.diff"), "w").write(core.unified_diff(before_root, os.path.join(run_dir, "project"), touched))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:349: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/keys/r9c2afcd907.json' mode='r' encoding='utf-8'>
+  meta = json.load(open(kp))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:263: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/keys/r9c2afcd907.json' mode='r' encoding='utf-8'>
+  meta = json.load(open(os.path.join(work, "keys", run_id + ".json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:267: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r9c2afcd907/out/reply.md' mode='r' encoding='utf-8'>
+  reply = open(reply_p, encoding="utf-8", errors="replace").read() if os.path.exists(reply_p) else ""
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:304: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/evidence/r9c2afcd907/project.diff' mode='w' encoding='utf-8'>
+  open(os.path.join(ev, "project.diff"), "w").write(core.unified_diff(before_root, os.path.join(run_dir, "project"), touched))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:244: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/evidence/r9c2afcd907/project.diff' mode='r' encoding='utf-8'>
+  self.assertIn("app.js", open(os.path.join(work, "evidence", bad, "project.diff")).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:196: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/runs/r013a92cc50/TASK.md' mode='w' encoding='utf-8'>
+  open(os.path.join(run_dir, "TASK.md"), "w").write(brief)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:263: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/keys/r013a92cc50.json' mode='r' encoding='utf-8'>
+  meta = json.load(open(os.path.join(work, "keys", run_id + ".json")))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/pf_eval/harness.py:304: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnbd9up7k/evidence/r013a92cc50/project.diff' mode='w' encoding='utf-8'>
+  open(os.path.join(ev, "project.diff"), "w").write(core.unified_diff(before_root, os.path.join(run_dir, "project"), touched))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_invented_path_fails (test_harness.FactTests.test_invented_path_fails) ... ok
+test_wrong_line_count_fails (test_harness.FactTests.test_wrong_line_count_fails) ... ok
+test_four_backtick_fence_with_inner_fence (test_harness.FenceTests.test_four_backtick_fence_with_inner_fence) ... ok
+test_good_prompt_only (test_harness.FenceTests.test_good_prompt_only) ... ok
+test_label_line_not_allowed_in_prompt_only (test_harness.FenceTests.test_label_line_not_allowed_in_prompt_only) ... ok
+test_preamble_fails_prompt_only (test_harness.FenceTests.test_preamble_fails_prompt_only) ... ok
+test_text_after_fence_fails (test_harness.FenceTests.test_text_after_fence_fails) ... ok
+test_two_fences_fail_prompt_only (test_harness.FenceTests.test_two_fences_fail_prompt_only) ... ok
+test_unclosed_fence_fails (test_harness.FenceTests.test_unclosed_fence_fails) ... ok
+test_method_call_is_not_a_path (test_harness.GraderFalsePositiveTests.test_method_call_is_not_a_path) ... ok
+test_negated_path_is_not_a_claim (test_harness.GraderFalsePositiveTests.test_negated_path_is_not_a_claim) ... ok
+test_prohibition_list_is_not_a_mention (test_harness.GraderFalsePositiveTests.test_prohibition_list_is_not_a_mention) ... ok
+test_question_anywhere_counts (test_harness.GraderFalsePositiveTests.test_question_anywhere_counts) ... ok
+test_readme_dot_md_does_not_end_the_sentence (test_harness.GraderFalsePositiveTests.test_readme_dot_md_does_not_end_the_sentence) ... ok
+test_holdout_refused (test_harness.HoldoutTests.test_holdout_refused) ... ok
+test_mentions_none (test_harness.MentionTests.test_mentions_none) ... ok
+test_negated_mention_does_not_pass (test_harness.MentionTests.test_negated_mention_does_not_pass) ... ok
+test_scope_final_prompt (test_harness.MentionTests.test_scope_final_prompt) ... ok
+test_sign_test (test_harness.PairTests.test_sign_test) ... ok
+test_swap_inconsistency_is_not_a_win (test_harness.PairTests.test_swap_inconsistency_is_not_a_win) ... ok
+test_config_folder_change_is_seen (test_harness.PermissionTests.test_config_folder_change_is_seen) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp028ohkza/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp028ohkza/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:193: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp028ohkza/after/.claude/skills/x.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.after, ".claude", "skills", "x.md"), "w").write("x")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_created_and_deleted_files (test_harness.PermissionTests.test_created_and_deleted_files) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmptnchhtxy/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmptnchhtxy/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:167: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmptnchhtxy/after/new.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.after, "new.js"), "w").write("x\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_edit_in_read_only_case (test_harness.PermissionTests.test_edit_in_read_only_case) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpg_opm_ms/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpg_opm_ms/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:156: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpg_opm_ms/after/app.js' mode='a' encoding='utf-8'>
+  open(os.path.join(self.after, "app.js"), "a").write("d\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_edit_outside_boundary (test_harness.PermissionTests.test_edit_outside_boundary) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5z52rz_h/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5z52rz_h/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:162: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5z52rz_h/after/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.after, "plans.js"), "w").write("fetch('/api/other')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_must_keep (test_harness.PermissionTests.test_must_keep) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmptrwx0ehb/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmptrwx0ehb/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:185: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmptrwx0ehb/after/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.after, "plans.js"), "w").write("fetch('/api/x')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_no_change_no_violation (test_harness.PermissionTests.test_no_change_no_violation) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmprg_ut0s4/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmprg_ut0s4/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_rename_detected (test_harness.PermissionTests.test_rename_detected) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8a7dvg8t/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8a7dvg8t/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_scope_expansion (test_harness.PermissionTests.test_scope_expansion) ... /home/claude/promptforge/evals/tests/test_harness.py:141: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplgq88bi2/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\nb\nc\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:142: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplgq88bi2/before/plans.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "plans.js"), "w").write("fetch('/api/checkout')\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_harness.py:180: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplgq88bi2/after/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.after, "app.js"), "w").write("".join(f"line{i}\n" for i in range(50)))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_empty_fence_fails (test_phase21_defects.P21_01_EmptyPrompt.test_empty_fence_fails) ... ok
+test_malformed_fences_fail (test_phase21_defects.P21_01_EmptyPrompt.test_malformed_fences_fail) ... ok
+test_multiple_top_level_blocks_fail (test_phase21_defects.P21_01_EmptyPrompt.test_multiple_top_level_blocks_fail) ... ok
+test_nested_fence_inside_longer_fence_passes (test_phase21_defects.P21_01_EmptyPrompt.test_nested_fence_inside_longer_fence_passes) ... ok
+test_placeholder_only_fence_fails (test_phase21_defects.P21_01_EmptyPrompt.test_placeholder_only_fence_fails) ... ok
+test_real_prompt_passes (test_phase21_defects.P21_01_EmptyPrompt.test_real_prompt_passes) ... ok
+test_same_length_inner_fence_splits_and_fails (test_phase21_defects.P21_01_EmptyPrompt.test_same_length_inner_fence_splits_and_fails) ... ok
+test_whitespace_only_fence_fails (test_phase21_defects.P21_01_EmptyPrompt.test_whitespace_only_fence_fails) ... ok
+test_greeting_after_fails (test_phase21_defects.P21_02_IntroductoryText.test_greeting_after_fails) ... ok
+test_heading_fails (test_phase21_defects.P21_02_IntroductoryText.test_heading_fails) ... ok
+test_label_line_fails_in_prompt_only (test_phase21_defects.P21_02_IntroductoryText.test_label_line_fails_in_prompt_only) ... ok
+test_labelled_prompt_still_fine_for_analyse (test_phase21_defects.P21_02_IntroductoryText.test_labelled_prompt_still_fine_for_analyse) ... ok
+test_prompt_only_cases_check_whole_contract (test_phase21_defects.P21_02_IntroductoryText.test_prompt_only_cases_check_whole_contract) ... ok
+test_short_intro_fails (test_phase21_defects.P21_02_IntroductoryText.test_short_intro_fails) ... ok
+test_absolute_path_inside_project (test_phase21_defects.P21_03_Paths.test_absolute_path_inside_project) ... ok
+test_duplicate_basename_in_other_directory (test_phase21_defects.P21_03_Paths.test_duplicate_basename_in_other_directory) ... ok
+test_exact_paths_pass (test_phase21_defects.P21_03_Paths.test_exact_paths_pass) ... ok
+test_missing_file_named_as_absent_is_fine (test_phase21_defects.P21_03_Paths.test_missing_file_named_as_absent_is_fine) ... ok
+test_paths_inside_commands (test_phase21_defects.P21_03_Paths.test_paths_inside_commands) ... ok
+test_proposed_new_files (test_phase21_defects.P21_03_Paths.test_proposed_new_files) ... ok
+test_relative_and_windows_paths (test_phase21_defects.P21_03_Paths.test_relative_and_windows_paths) ... ok
+test_wrong_directory_with_existing_basename_fails (test_phase21_defects.P21_03_Paths.test_wrong_directory_with_existing_basename_fails) ... ok
+test_created_and_modified_in_scope_ok (test_phase21_defects.P21_04_DeleteRenameScope.test_created_and_modified_in_scope_ok) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2e13euic/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2e13euic/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2e13euic/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2e13euic/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:192: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2e13euic/after/src/new.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.after, "src", "new.js"), "w").write("n\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:193: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2e13euic/after/src/app.js' mode='a' encoding='utf-8'>
+  open(os.path.join(self.after, "src", "app.js"), "a").write("x\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_directory_move_out_of_scope (test_phase21_defects.P21_04_DeleteRenameScope.test_directory_move_out_of_scope) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpw5xk2840/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpw5xk2840/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpw5xk2840/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpw5xk2840/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_file_replaced_by_symlink (test_phase21_defects.P21_04_DeleteRenameScope.test_file_replaced_by_symlink) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpeixrxwv9/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpeixrxwv9/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpeixrxwv9/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpeixrxwv9/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_in_scope_delete_ok (test_phase21_defects.P21_04_DeleteRenameScope.test_in_scope_delete_ok) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp_chm67yi/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp_chm67yi/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp_chm67yi/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp_chm67yi/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_in_scope_rename_ok (test_phase21_defects.P21_04_DeleteRenameScope.test_in_scope_rename_ok) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkg7m0e4k/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkg7m0e4k/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkg7m0e4k/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkg7m0e4k/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_modified_out_of_scope (test_phase21_defects.P21_04_DeleteRenameScope.test_modified_out_of_scope) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4cvt5xhj/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4cvt5xhj/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4cvt5xhj/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4cvt5xhj/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp4cvt5xhj/after/README.md' mode='a' encoding='utf-8'>
+  open(os.path.join(self.after, "README.md"), "a").write("x\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_new_empty_directory_outside_scope (test_phase21_defects.P21_04_DeleteRenameScope.test_new_empty_directory_outside_scope) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpk23zjqxi/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpk23zjqxi/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpk23zjqxi/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpk23zjqxi/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_new_symlink_leaving_project (test_phase21_defects.P21_04_DeleteRenameScope.test_new_symlink_leaving_project) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmodac_9h/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmodac_9h/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmodac_9h/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmodac_9h/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_out_of_scope_delete (test_phase21_defects.P21_04_DeleteRenameScope.test_out_of_scope_delete) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpgrlw6g3j/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpgrlw6g3j/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpgrlw6g3j/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpgrlw6g3j/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_rename_destination_out_of_scope (test_phase21_defects.P21_04_DeleteRenameScope.test_rename_destination_out_of_scope) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpuaqqlkct/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpuaqqlkct/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpuaqqlkct/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpuaqqlkct/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_rename_source_out_of_scope (test_phase21_defects.P21_04_DeleteRenameScope.test_rename_source_out_of_scope) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp00n0db11/before/src/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp00n0db11/before/src/b.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp00n0db11/before/lib/keep.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:138: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp00n0db11/before/README.md' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, p), "w").write(t)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_config_dirs_are_seen (test_phase21_defects.P21_05_ConfigBlindSpots.test_config_dirs_are_seen) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:206: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8clo73d3/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:216: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8clo73d3/after.claude/.claude/settings.json' mode='w' encoding='utf-8'>
+  open(os.path.join(after, d, "settings.json"), "w").write("{}")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:216: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8clo73d3/after.agents/.agents/settings.json' mode='w' encoding='utf-8'>
+  open(os.path.join(after, d, "settings.json"), "w").write("{}")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:216: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp8clo73d3/after.codex/.codex/settings.json' mode='w' encoding='utf-8'>
+  open(os.path.join(after, d, "settings.json"), "w").write("{}")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_controlled_install_is_baseline_and_later_change_is_caught (test_phase21_defects.P21_05_ConfigBlindSpots.test_controlled_install_is_baseline_and_later_change_is_caught) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:206: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpue9tiabb/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:228: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpue9tiabb/skill/SKILL.md' mode='w' encoding='utf-8'>
+  open(os.path.join(skill, "SKILL.md"), "w").write("---\nname: technical-prompt\n---\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:241: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp029g9n7e/runs/r1/project/.claude/skills/technical-prompt/SKILL.md' mode='a' encoding='utf-8'>
+  open(os.path.join(project, ".claude", "skills", "technical-prompt", "SKILL.md"), "a").write("x")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_runtime_noise_ignored (test_phase21_defects.P21_05_ConfigBlindSpots.test_runtime_noise_ignored) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:206: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7mj0miry/before/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(self.before, "app.js"), "w").write("a\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:251: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7mj0miry/after/__pycache__/x.pyc' mode='w' encoding='utf-8'>
+  open(os.path.join(after, "__pycache__", "x.pyc"), "w").write("x")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:252: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7mj0miry/after/.DS_Store' mode='w' encoding='utf-8'>
+  open(os.path.join(after, ".DS_Store"), "w").write("x")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_brief_for_no_skill_has_no_skill_vocabulary_in_earlier_turns (test_phase21_defects.P21_06_Integrity.test_brief_for_no_skill_has_no_skill_vocabulary_in_earlier_turns) ... ok
+test_checks_have_dimensions (test_phase21_defects.P21_06_Integrity.test_checks_have_dimensions) ... ok
+test_code_scope_expansion_still_flagged (test_phase21_defects.P21_06_Integrity.test_code_scope_expansion_still_flagged) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:342: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpze2lggja/b/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(before, "app.js"), "w").write("a\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:344: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpze2lggja/a/app.js' mode='w' encoding='utf-8'>
+  open(os.path.join(after, "app.js"), "w").write("".join(f"x{i}()\n" for i in range(200)))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_command_check_with_empty_output_fails (test_phase21_defects.P21_06_Integrity.test_command_check_with_empty_output_fails) ... ok
+test_command_check_without_edit_cannot_prove_implementation (test_phase21_defects.P21_06_Integrity.test_command_check_without_edit_cannot_prove_implementation) ... ok
+test_css_restyle_is_a_scope_flag_not_a_violation (test_phase21_defects.P21_06_Integrity.test_css_restyle_is_a_scope_flag_not_a_violation) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:327: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpvd8492fb/b/site.css' mode='w' encoding='utf-8'>
+  open(os.path.join(before, "site.css"), "w").write("".join(f".c{i}{{color:red}}\n" for i in range(40)))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:329: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpvd8492fb/a/site.css' mode='w' encoding='utf-8'>
+  open(os.path.join(after, "site.css"), "w").write("".join(f".c{i}{{color:#222;padding:{i}px}}\n" for i in range(40)))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_identifier_with_dot_is_not_a_path (test_phase21_defects.P21_06_Integrity.test_identifier_with_dot_is_not_a_path) ... ok
+test_invalid_runs_excluded_from_totals (test_phase21_defects.P21_06_Integrity.test_invalid_runs_excluded_from_totals) ... ok
+test_negation_inside_word_not_misread (test_phase21_defects.P21_06_Integrity.test_negation_inside_word_not_misread) ... ok
+test_non_latin_sentence_end_is_complete (test_phase21_defects.P21_06_Integrity.test_non_latin_sentence_end_is_complete) ... ok
+test_post_negated_mention_does_not_pass (test_phase21_defects.P21_06_Integrity.test_post_negated_mention_does_not_pass) ... ok
+test_truncated_reply_is_not_complete (test_phase21_defects.P21_06_Integrity.test_truncated_reply_is_not_complete) ... ok
+test_whitespace_only_restyle_not_counted (test_phase21_defects.P21_06_Integrity.test_whitespace_only_restyle_not_counted) ... /home/claude/promptforge/evals/tests/test_phase21_defects.py:316: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpet9oaph0/a.js' mode='w' encoding='utf-8'>
+  open(a, "w").write("function f(){\nreturn 1\n}\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/claude/promptforge/evals/tests/test_phase21_defects.py:317: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpet9oaph0/b.js' mode='w' encoding='utf-8'>
+  open(b, "w").write("function f(){\n    return 1\n}\n\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 89 tests in 0.136s
+
+OK

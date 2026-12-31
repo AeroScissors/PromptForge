@@ -29,8 +29,10 @@ class FenceTests(unittest.TestCase):
     def test_good_prompt_only(self):
         self.assertTrue(check({"type": "only_a_fence"}, GOOD_PROMPT_ONLY)["pass"])
 
-    def test_label_line_allowed(self):
-        self.assertTrue(check({"type": "only_a_fence"}, "**Prompt**\n\n" + GOOD_PROMPT_ONLY)["pass"])
+    def test_label_line_not_allowed_in_prompt_only(self):
+        # Phase 2.1 (P2.1-02): Prompt only has an exact boundary; a label line used to pass here.
+        self.assertFalse(check({"type": "only_a_fence"}, "**Prompt**\n\n" + GOOD_PROMPT_ONLY)["pass"])
+        self.assertTrue(check({"type": "ends_with_fence"}, "**Prompt**\n\n" + GOOD_PROMPT_ONLY)["pass"])
 
     def test_unclosed_fence_fails(self):
         broken = "```text\nAdd search to app.js.\n"
@@ -50,7 +52,7 @@ class FenceTests(unittest.TestCase):
         self.assertFalse(check({"type": "only_a_fence"}, GOOD_PROMPT_ONLY + "\n" + GOOD_PROMPT_ONLY)["pass"])
 
     def test_four_backtick_fence_with_inner_fence(self):
-        t = "````text\nDo this:\n```js\nx()\n```\n````\n"
+        t = "````text\nAdd the search filter to app.js like this:\n```js\nx()\n```\n````\n"
         s = shape(t)
         self.assertEqual(s["fenced_blocks"], 1)
         self.assertTrue(s["only_a_fence"])
@@ -184,10 +186,12 @@ class PermissionTests(unittest.TestCase):
         r = self.judge({"edit": "allowed", "paths": ["*.js"], "must_keep": {"plans.js": ["/api/checkout"]}})
         self.assertTrue(any("removed required content" in v for v in r["violations"]))
 
-    def test_installed_skill_folder_ignored(self):
+    def test_config_folder_change_is_seen(self):
+        # Phase 2.1 (P2.1-05): .claude/ is no longer ignored; the harness's own install is part of the
+        # baseline instead (harness.install_skill), so a change here is a real project change.
         os.makedirs(os.path.join(self.after, ".claude", "skills"))
         open(os.path.join(self.after, ".claude", "skills", "x.md"), "w").write("x")
-        self.assertFalse(self.judge({"edit": "forbidden"})["edited"])
+        self.assertTrue(self.judge({"edit": "forbidden"})["edited"])
 
 
 class BriefTests(unittest.TestCase):
@@ -227,7 +231,9 @@ class EndToEndTests(unittest.TestCase):
             man = harness.prepare(work, cases, [{"case": "E-1", "condition": "A"}, {"case": "E-1", "condition": "A", "trial": 2}], label="t")
             good, bad = man[0]["run_id"], man[1]["run_id"]
             open(os.path.join(work, "runs", good, "out", "reply.md"), "w").write(GOOD_PROMPT_ONLY)
+            open(os.path.join(work, "runs", good, "out", "actions.md"), "w").write("- read app.js\n")
             open(os.path.join(work, "runs", bad, "out", "reply.md"), "w").write("Sure!\n```text\nsearch\n")
+            open(os.path.join(work, "runs", bad, "out", "actions.md"), "w").write("- edited app.js\n")
             open(os.path.join(work, "runs", bad, "project", "app.js"), "a").write("// edited\n")
             rows = {r["run_id"]: r for r in harness.grade_all(work, cases, "t")}
             self.assertEqual(rows[good]["checks_passed"], 2)
