@@ -265,7 +265,7 @@ $("contact").onclick = () => {
   redraw();
 };
 addEventListener("keydown", e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("select")) return;
+  if (!shots?.length || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.("select")) return;
   if (e.code === "Space" && e.target.closest?.("button, input:not([type=range])")) return;
   const act = { Space: toggle, ArrowLeft: () => step(-1), ArrowRight: () => step(1), Home: () => seek(0), End: () => seek(total) }[e.code];
   if (act) { e.preventDefault(); act(); }
@@ -273,6 +273,12 @@ addEventListener("keydown", e => {
 
 // The storyboard itself is appended after this template, so start once the whole page is parsed.
 addEventListener("DOMContentLoaded", () => {
+  if (typeof STORYBOARD === "undefined" || !Array.isArray(STORYBOARD.shots) || !STORYBOARD.shots.length) {
+    shots = [];
+    $("title").textContent = document.title = "No storyboard found: the content file is missing or has no shots";
+    document.querySelectorAll("button, input, select").forEach(el => (el.disabled = true));
+    return;
+  }
   [W, H] = { "9:16": [900, 1600], "1:1": [1000, 1000] }[STORYBOARD.aspect] || [1600, 900];
   shots = STORYBOARD.shots.map(s => { const o = { ...s, start: total }; total += s.seconds; return o; });
   $("title").textContent = document.title = STORYBOARD.title;

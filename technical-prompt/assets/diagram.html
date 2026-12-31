@@ -1140,6 +1140,9 @@ function section(script) {
 
 addEventListener("DOMContentLoaded", () => {
   const sections = [...document.querySelectorAll('script[type="text/plain"]')].map(section).filter(Boolean);
+  if (!document.querySelector('script[type="text/plain"]'))
+    document.querySelector("main").append(html("div", { className: "warn", role: "alert" },
+      html("strong", { textContent: "\u26a0 No diagram found: the content file is missing or has no <script type=\"text/plain\"> block." })));
   let width = 0, timer;
   const render = () => {
     if (innerWidth === width) return;
