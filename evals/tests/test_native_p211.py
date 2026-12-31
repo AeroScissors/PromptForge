@@ -776,6 +776,7 @@ class PlanTests(unittest.TestCase):
             self.assertRegex(text, r"\b100(-query| queries| development activation)", rel)
 
 
+@unittest.skipUnless(HAS_GIT or native_eval.in_kit(), "needs git history or the kit's candidate sources")
 class CommandLineTests(Base):
     def test_full_smoke_flow_with_mocks(self):
         work = os.path.join(self.tmp, "w")
