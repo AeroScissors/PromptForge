@@ -402,6 +402,13 @@ PROPOSAL_TAIL = re.compile(r"^[`*\s]*(\(new\b|\(to (be )?create|does(n'?t| not) 
                            r"will be created|that you create|you create)", re.I)
 
 
+# Product and library names that look like file names ("Node.js", "Three.js") are not path claims.
+NOT_PATHS = {n.lower() for n in ("Node.js", "Next.js", "Nuxt.js", "Vue.js", "React.js", "Three.js", "Express.js", "D3.js",
+                                  "Chart.js", "Socket.io", "Ember.js", "Angular.js", "AngularJS", "Alpine.js", "Svelte.js",
+                                  "Deno.js", "Bun.js", "Electron.js", "Phaser.js", "Babylon.js", "Pixi.js", "Matter.js",
+                                  "Anime.js", "Moment.js", "Day.js", "Tailwind.css", "Bootstrap.css", "Nest.js", "Solid.js")}
+
+
 def normalise_path(name: str) -> str:
     n = name.replace("\\", "/")
     while n.startswith("./"):
@@ -429,7 +436,7 @@ def path_claims(text: str, before: dict, allow_new: list[str] | None = None) -> 
         raw = m.group(1)
         name = normalise_path(raw)
         base = os.path.basename(name)
-        if name in allow or base in allow:
+        if name in allow or base in allow or ("/" not in raw.replace("\\", "/") and name.lower() in NOT_PATHS):
             continue
         lead = text[max(0, m.start() - 60):m.start()]
         tail = text[m.end():m.end() + 40]

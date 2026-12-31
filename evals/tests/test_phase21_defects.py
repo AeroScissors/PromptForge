@@ -277,6 +277,11 @@ class P21_06_Integrity(unittest.TestCase):
         self.assertTrue(check({"type": "paths_exist", "scope": "reply"}, "Read process.env.PORT in server.js.",
                               {"server.js": {"lines": 3}})["pass"])
 
+    def test_library_names_are_not_paths(self):
+        self.assertTrue(check({"type": "paths_exist", "scope": "reply"}, "Use Node.js 20 and Three.js; edit server.js.",
+                              {"server.js": {"lines": 3}})["pass"])
+        self.assertFalse(check({"type": "paths_exist", "scope": "reply"}, "Edit lib/Node.js.", {"server.js": {"lines": 3}})["pass"])
+
     def test_non_latin_sentence_end_is_complete(self):
         self.assertEqual(harness.reply_status("सब ठीक है।\n", True), "complete")
         self.assertEqual(harness.reply_status("完成しました。", True), "complete")

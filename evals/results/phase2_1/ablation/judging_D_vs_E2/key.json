@@ -1,0 +1,114 @@
+{
+ "P01": {
+  "case": "R-PREV-02",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "r2876d16376",
+  "Y_run": "r124ff6750c"
+ },
+ "P01s": {
+  "case": "R-PREV-02",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "r124ff6750c",
+  "Y_run": "r2876d16376"
+ },
+ "P02": {
+  "case": "R-TRANS-02",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "r96713abf40",
+  "Y_run": "r4e3bbbdc6d"
+ },
+ "P02s": {
+  "case": "R-TRANS-02",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "r4e3bbbdc6d",
+  "Y_run": "r96713abf40"
+ },
+ "P03": {
+  "case": "R-PREV-01",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "rc8753fe74e",
+  "Y_run": "r4f4bd3237d"
+ },
+ "P03s": {
+  "case": "R-PREV-01",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "r4f4bd3237d",
+  "Y_run": "rc8753fe74e"
+ },
+ "P04": {
+  "case": "R-FACT-01",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "r2c1953f727",
+  "Y_run": "r6de250c7ec"
+ },
+ "P04s": {
+  "case": "R-FACT-01",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "r6de250c7ec",
+  "Y_run": "r2c1953f727"
+ },
+ "P05": {
+  "case": "R-INT-07",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "r4065a57f5a",
+  "Y_run": "r20b607ebc1"
+ },
+ "P05s": {
+  "case": "R-INT-07",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "r20b607ebc1",
+  "Y_run": "r4065a57f5a"
+ },
+ "P06": {
+  "case": "ARCH-01",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "r5aaa9f9687",
+  "Y_run": "rb871663f34"
+ },
+ "P06s": {
+  "case": "ARCH-01",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "rb871663f34",
+  "Y_run": "r5aaa9f9687"
+ },
+ "P07": {
+  "case": "DBG-01",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "r819fc54cd4",
+  "Y_run": "r9c1f9755aa"
+ },
+ "P07s": {
+  "case": "DBG-01",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "r9c1f9755aa",
+  "Y_run": "r819fc54cd4"
+ },
+ "P08": {
+  "case": "GAME-01",
+  "X": "D",
+  "Y": "E2",
+  "X_run": "rca558d7595",
+  "Y_run": "r8341368464"
+ },
+ "P08s": {
+  "case": "GAME-01",
+  "X": "E2",
+  "Y": "D",
+  "X_run": "r8341368464",
+  "Y_run": "rca558d7595"
+ }
+}
