@@ -64,11 +64,29 @@ def classify(events, request, path, inventory, consistent=None):
                 full |= (item.get("status") == "completed" and item.get("exitCode", item.get("exit_code")) == 0
                          and isinstance(output, str) and output.replace("\r\n", "\n").strip() ==
                          path.read_text(encoding="utf8").strip())
+        # Windows App Server wraps pwsh commands. Accept only a host action with
+        # a complete matching file, in the expected project, at the start of stdout.
+        actions = item.get("commandActions") or []
+        if (len(actions) == 1 and item.get("cwd") and cwd.resolve() == path.parents[3].resolve()
+                and item.get("status") == "completed" and item.get("exitCode") == 0
+                and isinstance(output, str) and item.get("type") == "commandExecution"):
+            act = actions[0]
+            raw = act.get("command", "").replace(chr(92), "/")
+            first = raw.split(";", 1)[0].strip()
+            ok = first.lower() in ("get-content " + REL.lower(), "get-content -raw " + REL.lower())
+            if act.get("type") == "read":
+                ok = ok and Path(act.get("path", "")).resolve() == path.resolve()
+            elif act.get("type") != "unknown":
+                ok = False
+            normalized = output.replace(chr(13), "").strip()
+            body = path.read_text(encoding="utf8").strip()
+            full |= bool(ok and raw in command and (normalized == body or
+                         (";" in raw and normalized.startswith(body + chr(10)))))
     confirmed = bool(full and inventory.get("installed") and done == 1 and not failed)
     return dict(installed=inventory.get("installed"), discovered=inventory.get("discovered"),
                 enabled=inventory.get("enabled"), metadata=inventory.get("metadata_accepted"),
                 explicit_requested=explicit, host_skill_echo=echo, injection="UNVERIFIED",
-                full_read=confirmed, implicit_read=confirmed and not explicit,
+                full_read=confirmed, implicit_read=confirmed and not explicit and not any(NAME in i.get("text", "").lower() for i in request),
                 response_consistent=consistent, activation="READ_CONFIRMED" if confirmed else "UNVERIFIED")
 
 

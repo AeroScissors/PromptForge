@@ -85,6 +85,26 @@ class Validation(unittest.TestCase):
             events[0]["params"]["item"] = item | change
             self.assertFalse(classify(events, [], self.path, self.inv)["full_read"])
 
+    def test_windows_shell_receipt(self):
+        cmd = "Get-Content " + REL
+        body = self.path.read_text(encoding="utf8").replace(chr(10), chr(13)*2 + chr(10))
+        action = dict(type="read", path=str(self.path), command=cmd)
+        item = dict(type="commandExecution", cwd=str(self.path.parents[3]), command='pwsh.exe -Command "' + cmd + '"',
+                    status="completed", exitCode=0, aggregatedOutput=body, commandActions=[action])
+        events = [dict(method="item/completed", params=dict(item=item)), {"type": "turn.completed"}]
+        request = [dict(type="text", text="Earlier: /technical-prompt Analyse")]
+        a = classify(events, request, self.path, self.inv)
+        self.assertTrue(a["full_read"])
+        self.assertFalse(a["implicit_read"])
+        action["path"] = str(self.path.parent)
+        self.assertFalse(classify(events, request, self.path, self.inv)["full_read"])
+        cmd += "; Get-Content server.js"
+        item.update(command="pwsh.exe -Command " + cmd, commandActions=[dict(type="unknown", command=cmd)],
+                    aggregatedOutput=body + "another file")
+        self.assertTrue(classify(events, request, self.path, self.inv)["full_read"])
+        item["aggregatedOutput"] = body[:110]
+        self.assertFalse(classify(events, request, self.path, self.inv)["full_read"])
+
     def test_review_is_fail_closed(self):
         row = dict(run_id="r1", case="R-HELP-01", condition="G", candidate_commit="g",
                    distribution_sha256="pkg", baseline_hash="tree")
