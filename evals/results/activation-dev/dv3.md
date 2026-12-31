@@ -1,0 +1,4 @@
+---
+name: technical-prompt
+description: Turns ideas, screenshots, clips, designs or code into a visual preview and a standalone, copyable technical prompt, then implements or audits it on request. Use for /technical-prompt stages (Analyse, Preview, Implement, Audit, Go deeper, Step by step, Prompt only, Export skill, Help); for writing, fixing or explaining prompts for image and video generators; for putting vague wishes or references into precise technical language; for briefs or specs to hand to another AI, coding agent or developer; for a mockup, storyboard, playable mechanic or architecture diagram before deciding; and for checking finished work against its brief. Not for simply building, fixing or explaining something, running a generator, or editing prompt strings in an app's code, when no preview, brief or prompt is wanted.
+---

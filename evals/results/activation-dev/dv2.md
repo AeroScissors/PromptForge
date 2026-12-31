@@ -1,0 +1,4 @@
+---
+name: technical-prompt
+description: Writes and improves technical prompts, briefs and specs that another AI, coding agent, image or video generator, or developer can act on, from a rough idea, screenshot, clip, design or codebase. Use when the user wants a prompt or instructions for a tool (even misspelled or in mixed language, like "pormtp for cursor" or "cursor ko kya bolu"), wants a generator prompt fixed, wants vague words (premium, natural, snappy) made concrete, wants to see a mockup, storyboard, playable mechanic or diagram before building, wants finished work checked against its brief, or types /technical-prompt with a stage. Not for building, fixing, reviewing or explaining code directly, generating images, or ordinary writing when no prompt, brief, preview or audit is wanted.
+---

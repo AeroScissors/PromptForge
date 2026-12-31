@@ -1,0 +1,165 @@
+{
+ "B": {
+  "tp": 50,
+  "fn": 0,
+  "fp": 0,
+  "tn": 50,
+  "missing": 0,
+  "errors": [],
+  "recall": 1.0,
+  "false_activation_rate": 0.0,
+  "precision": 1.0
+ },
+ "C": {
+  "tp": 50,
+  "fn": 0,
+  "fp": 0,
+  "tn": 50,
+  "missing": 0,
+  "errors": [],
+  "recall": 1.0,
+  "false_activation_rate": 0.0,
+  "precision": 1.0
+ },
+ "dv1": {
+  "tp": 47,
+  "fn": 3,
+  "fp": 0,
+  "tn": 50,
+  "missing": 0,
+  "errors": [
+   {
+    "id": "ACT-P30",
+    "kind": "fn",
+    "routed_to": "frontend-design"
+   },
+   {
+    "id": "ACT-P13",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT2-P10",
+    "kind": "fn",
+    "routed_to": "none"
+   }
+  ],
+  "recall": 0.94,
+  "false_activation_rate": 0.0,
+  "precision": 1.0
+ },
+ "dv2": {
+  "tp": 50,
+  "fn": 0,
+  "fp": 0,
+  "tn": 50,
+  "missing": 0,
+  "errors": [],
+  "recall": 1.0,
+  "false_activation_rate": 0.0,
+  "precision": 1.0
+ },
+ "dv3": {
+  "tp": 50,
+  "fn": 0,
+  "fp": 0,
+  "tn": 50,
+  "missing": 0,
+  "errors": [],
+  "recall": 1.0,
+  "false_activation_rate": 0.0,
+  "precision": 1.0
+ },
+ "names_only": {
+  "tp": 34,
+  "fn": 16,
+  "fp": 0,
+  "tn": 50,
+  "missing": 0,
+  "errors": [
+   {
+    "id": "ACT-P13",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT2-P08",
+    "kind": "fn",
+    "routed_to": "code-review"
+   },
+   {
+    "id": "ACT2-P09",
+    "kind": "fn",
+    "routed_to": "frontend-design"
+   },
+   {
+    "id": "ACT-P30",
+    "kind": "fn",
+    "routed_to": "frontend-design"
+   },
+   {
+    "id": "ACT-P20",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT-P06",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT2-P10",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT-P12",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT-P22",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT-P10",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT2-P13",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT-P07",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT2-P20",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT2-P07",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT-P25",
+    "kind": "fn",
+    "routed_to": "none"
+   },
+   {
+    "id": "ACT-P03",
+    "kind": "fn",
+    "routed_to": "frontend-design"
+   }
+  ],
+  "recall": 0.68,
+  "false_activation_rate": 0.0,
+  "precision": 1.0
+ }
+}
