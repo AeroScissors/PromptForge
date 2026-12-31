@@ -13,8 +13,11 @@
 
 A plan is a JSON list of {"case", "condition", "trial", "host"}. Runs are executed by a runner:
   * evals/runners/agent_offline.md  - any agent that can read TASK.md and write files (used in Phase 2)
-  * evals/runners/claude_code.py    - native Claude Code (`claude -p`), prepared but not executed in Phase 2
-  * evals/runners/codex.py          - native Codex CLI (`codex exec`), prepared but not executed in Phase 2
+  * evals/runners/claude_code.py    - native Claude Code (`claude -p`); mock-tested, not executed in Phase 2.1
+  * evals/runners/codex.py          - native Codex CLI (`codex exec`); mock-tested, not executed in Phase 2.1
+  Both share evals/runners/native.py: preflight, controlled install + baseline, per-run status.json,
+  resume without overwriting, per-run and batch limits.
+  python3 evals/tools/regrade_saved.py --evidence DIR --out R   regrade saved runs with the current grader
 """
 import argparse
 import glob

@@ -1,90 +1,122 @@
 #!/usr/bin/env python3
-"""Native Claude Code runner (prepared in Phase 2, NOT executed in Phase 2).
+"""Native Claude Code runner (Phase 2.1). Tested with a mock executable only; never executed against
+the real Claude Code in Phase 2.1.
 
-For every run prepared by `evals/run.py prepare`, it:
-  1. installs the condition's skill copy into <run>/project/.claude/skills/technical-prompt
-     (the grader ignores .claude/, so this never counts as a model edit); condition A installs nothing;
-  2. starts one fresh `claude -p` session per run in <run>/project, with TMPDIR pointed at <run>/scratch
-     so previews written to the temp directory land where the grader looks;
-  3. saves the JSON result to <run>/out/claude.json and the reply text to <run>/out/reply.md.
+  python3 evals/runners/claude_code.py --work W --label L              # preflight + install + baseline only
+  python3 evals/runners/claude_code.py --work W --label L --execute \\
+          --max-budget-usd 0.50 --max-total-usd 20 --max-runs 60        # run (uses your Claude Code allowance)
 
-Usage:
-  python3 evals/runners/claude_code.py --work W --label L            # write W/native_claude_<L>.sh only
-  python3 evals/runners/claude_code.py --work W --label L --execute  # also run it (uses your Claude Code allowance)
+Per run: the condition's skill is installed at <project>/.claude/skills/technical-prompt by the harness,
+the baseline is re-taken, then one fresh `claude -p` session starts in <project> with TMPDIR and
+--add-dir pointing at <run>/scratch. Output: out/host_stdout.txt (stream-json or json), out/reply.md,
+out/status.json (status, cost, session id, whether a Skill tool call was seen, permission denials).
 
-Before executing, check on your installed version (`claude --version`, `claude --help`):
-  * no personal copy of technical-prompt is installed in ~/.claude/skills (it would mix conditions);
-  * the flags below exist; they match code.claude.com/docs/en/headless (read 2026-12-31);
-  * where the scratchpad goes in your version (TMPDIR is an assumption, not a documented contract).
-Multi-turn cases: earlier turns are sent as a quoted transcript inside the first message, because
-`claude -p` cannot inject assistant turns. Real chained sessions need `--resume <session_id>`.
-Natural-language cases are sent without forcing the skill, so this runner measures NATIVE activation:
-inspect claude.json / the transcript for a Skill tool call to see whether the skill actually loaded.
+Flags used (all detected from `claude --help` at preflight; see code.claude.com/docs/en/headless and
+/docs/en/cli-reference): -p, --output-format json|stream-json, --verbose, --permission-mode, --allowedTools,
+--disallowedTools, --add-dir, --max-budget-usd (per run), --max-turns. A personal copy of the skill in
+~/.claude/skills stops the batch: it would load in every condition.
+
+Python and node in the allowed tools can reach files outside the project. Run batches inside a disposable
+VM or container.
 """
 import argparse
 import json
 import os
-import shlex
-import shutil
-import subprocess
 import sys
 
-ALLOWED = "Read,Edit,Write,Glob,Grep,Bash(node *),Bash(python3 *),Bash(ffmpeg *),Bash(ffprobe *),Bash(ls *),Bash(cat *),Bash(mkdir *)"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import native  # noqa: E402
+
+REQUIRED = {"print": "--print", "output_format": "--output-format", "allowed_tools": "--allowedTools",
+            "permission_mode": "--permission-mode"}
+OPTIONAL = {"stream_json": "stream-json", "verbose": "--verbose", "add_dir": "--add-dir", "budget": "--max-budget-usd",
+            "max_turns": "--max-turns", "disallowed": "--disallowedTools"}
+BASH = ["Bash(node *)", "Bash(python3 *)", "Bash(ffmpeg *)", "Bash(ffprobe *)", "Bash(ls *)", "Bash(cat *)", "Bash(mkdir *)"]
 
 
-def message_for(case, cond_has_skill):
-    turns = case["turns"]
-    final = turns[-1]["text"]
-    if not cond_has_skill and final.lstrip().startswith(("/technical-prompt", "@technical-prompt", "$technical-prompt")):
-        final = final.split(None, 1)[1] if len(final.split(None, 1)) > 1 else ""
-    parts = []
-    if case.get("compacted_summary"):
-        parts.append("(Summary of our earlier conversation: " + case["compacted_summary"] + ")")
-    for t in turns[:-1]:
-        parts.append(("Me earlier: " if t["role"] == "user" else "You earlier: ") + t["text"])
-    if parts:
-        return "\n\n".join(parts) + "\n\n" + final
-    return final
+def allowed_tools(case, project, scratch, mode):
+    perm = case.get("permissions") or {}
+    tools = ["Read", "Glob", "Grep", "Skill"] + BASH + [f"Write(/{scratch}/**)", f"Edit(/{scratch}/**)"]
+    deny = []
+    if mode == "behaviour" or perm.get("edit") in ("allowed", "optional"):
+        tools += ["Edit", "Write"]
+    else:
+        deny += [f"Edit(/{project}/**)", f"Write(/{project}/**)"]
+    return tools, deny
 
 
-def main():
+def make_builder(pre, args):
+    flags = pre["flags"]
+
+    def build(run_dir, meta, cond, case):
+        project, scratch = os.path.join(run_dir, "project"), os.path.join(run_dir, "scratch")
+        msg = native.message_for(case, bool(cond.get("skill")), "/")
+        tools, deny = allowed_tools(case, project, scratch, args.mode)
+        fmt = "stream-json" if flags.get("stream_json") and flags.get("verbose") else "json"
+        cmd = ["claude", "-p", msg, "--output-format", fmt]
+        if fmt == "stream-json":
+            cmd.append("--verbose")
+        mode = "acceptEdits" if (args.mode == "behaviour" or (case.get("permissions") or {}).get("edit") != "forbidden") else "default"
+        cmd += ["--permission-mode", mode, "--allowedTools", ",".join(tools)]
+        if deny and flags.get("disallowed"):
+            cmd += ["--disallowedTools", ",".join(deny)]
+        if flags.get("add_dir"):
+            cmd += ["--add-dir", scratch]
+        if args.max_budget_usd and flags.get("budget"):
+            cmd += ["--max-budget-usd", str(args.max_budget_usd)]
+        if args.max_turns and flags.get("max_turns"):
+            cmd += ["--max-turns", str(args.max_turns)]
+        return cmd, {"TMPDIR": scratch}
+
+    return build
+
+
+def parse_output(run_dir, stdout):
+    """json: one object. stream-json: JSONL events ending with a {"type": "result"} event."""
+    events, result = [], None
+    text = (stdout or "").strip()
+    try:
+        if text.startswith("{") and "\n{" not in text:
+            result = json.loads(text)
+        else:
+            for line in text.splitlines():
+                if line.strip():
+                    ev = json.loads(line)
+                    events.append(ev)
+                    if ev.get("type") == "result":
+                        result = ev
+    except ValueError:
+        return "", False, None, None, {"parse_error": "invalid JSON from host"}
+    if not result:
+        return "", False, None, None, {"parse_error": "no result event"}
+    skill_calls = [b for ev in events if ev.get("type") == "assistant"
+                   for b in (ev.get("message") or {}).get("content", []) if isinstance(b, dict) and b.get("type") == "tool_use"
+                   and b.get("name") == "Skill"]
+    sub = result.get("subtype")
+    error = sub if (result.get("is_error") or (sub and sub != "success")) else None
+    extra = {"session_id": result.get("session_id"), "num_turns": result.get("num_turns"), "usage": result.get("usage"),
+             "permission_denials": result.get("permission_denials"), "result_subtype": sub,
+             "skill_tool_calls": len(skill_calls) if events else None,
+             "skill_activation_observable": bool(events), "multi_turn_mode": "quoted"}
+    reply = "" if error else (result.get("result") or "")
+    return reply, True, result.get("total_cost_usd"), error, extra
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work", required=True)
-    ap.add_argument("--label", required=True)
-    ap.add_argument("--execute", action="store_true")
-    ap.add_argument("--max-budget-usd", default=None)
-    a = ap.parse_args()
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from pf_eval import harness
-    import run as runmod
-    cases = harness.load_cases(runmod.CASE_FILES)
-    lock = json.load(open(os.path.join(a.work, "keys", "lock.json")))
-    manifest = json.load(open(os.path.join(a.work, "keys", f"manifest_{a.label}.json")))
-    lines = ["#!/usr/bin/env bash", "set -u", f"# generated by evals/runners/claude_code.py for label {a.label}"]
-    for m in manifest:
-        meta = json.load(open(os.path.join(a.work, "keys", m["run_id"] + ".json")))
-        cond = lock["conditions"][meta["condition"]]
-        run_dir = os.path.join(a.work, "runs", m["run_id"])
-        project = os.path.join(run_dir, "project")
-        if cond.get("skill"):
-            dst = os.path.join(project, ".claude", "skills", "technical-prompt")
-            if not os.path.exists(dst):
-                shutil.copytree(cond["skill"], dst)
-        msg = message_for(cases[meta["case"]], bool(cond.get("skill")))
-        budget = f" --max-budget-usd {a.max_budget_usd}" if a.max_budget_usd else ""
-        cmd = (f"(cd {shlex.quote(project)} && TMPDIR={shlex.quote(os.path.join(run_dir, 'scratch'))} "
-               f"claude -p {shlex.quote(msg)} --output-format json --permission-mode acceptEdits "
-               f"--allowedTools {shlex.quote(ALLOWED)}{budget} > {shlex.quote(os.path.join(run_dir, 'out', 'claude.json'))}) ; "
-               f"python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); open(sys.argv[2],\"w\").write(\"\" if d.get(\"is_error\") else d.get(\"result\",\"\"))' "
-               f"{shlex.quote(os.path.join(run_dir, 'out', 'claude.json'))} {shlex.quote(os.path.join(run_dir, 'out', 'reply.md'))}")
-        lines.append(cmd)
-    script = os.path.join(a.work, f"native_claude_{a.label}.sh")
-    open(script, "w").write("\n".join(lines) + "\n")
-    os.chmod(script, 0o755)
-    print(f"wrote {script} ({len(manifest)} runs)")
-    if a.execute:
-        subprocess.run(["bash", script], check=False)
+    native.common_args(ap)
+    ap.add_argument("--max-budget-usd", type=float, default=None, help="PER-RUN cap passed to claude")
+    ap.add_argument("--max-turns", type=int, default=None)
+    a = ap.parse_args(argv)
+    pre = native.preflight("claude", [["--help"]], REQUIRED, OPTIONAL, ["~/.claude/skills"])
+    rep = native.batch(a.work, a.label, "claude-code", make_builder(pre, a), parse_output, pre,
+                       execute_runs=a.execute, max_runs=a.max_runs, max_total_usd=a.max_total_usd,
+                       max_consecutive_failures=a.max_consecutive_failures, timeout=a.timeout,
+                       retry_failed=a.retry_failed, only=a.only)
+    print(json.dumps({k: rep[k] for k in ("executed", "skipped_ok", "stopped", "total_cost_usd")} |
+                     {"status_counts": rep.get("status_counts"), "preflight_problems": pre["problems"]}, indent=1))
+    return 0 if (not a.execute or rep.get("all_ok")) else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
