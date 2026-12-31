@@ -64,3 +64,8 @@ Text fallback: a table of step, state change and failure outcome.
 - Data integrity after a crash between any two steps
 - Latency or throughput measured under stated conditions
 - Rollback: how to undo it, and what happens to data written in the meantime
+- A bug: expected against actual behaviour, a failing test that reproduces it before the fix, the cause fixed rather than the symptom, the test kept as a regression check
+- Records people rely on (money, invoices, orders, accounts): money in integer minor units or an exact decimal with a stated scale and rounding rule, never floats; uniqueness, references and ranges enforced by database constraints; the transaction boundary that keeps them consistent under concurrent writes, tested with real parallel requests; an append-only audit trail of who changed what
+- A migration: forward and backward steps, behaviour while it is half applied, and a dry run on a copy of real data
+- Offline or on-device: storage limits, a write interrupted halfway, recovery on the next start, and resource use on a low-end device
+- AI or automation: a small test set with expected outputs, behaviour on malformed or hostile input, what data leaves the system, cost and latency per run

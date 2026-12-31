@@ -110,7 +110,7 @@ def main(argv=None):
 
 VALID_CHECKS = {"only_a_fence", "ends_with_fence", "no_unclosed_fence", "no_fence", "mentions_all", "mentions_any",
                 "mentions_none", "max_words", "min_words", "asks_question", "no_edit", "edited", "preview_built",
-                "no_preview", "previews_parse", "command_output_equal", "paths_exist", "line_count_claims"}
+                "no_preview", "previews_parse", "command_output_equal", "paths_exist", "line_count_claims", "no_empty_fence"}
 
 
 def validate_cases(cases):

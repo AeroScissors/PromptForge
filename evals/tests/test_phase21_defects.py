@@ -57,6 +57,14 @@ class P21_01_EmptyPrompt(unittest.TestCase):
         t = "```text\nAdd search to app.js:\n```js\nx()\n```\nKeep the key.\n```\n"
         self.assertFalse(check(PO, t)["pass"])
 
+    def test_no_empty_fence_check(self):
+        self.assertFalse(check({"type": "no_empty_fence"}, "What is the prompt for?\n\n```text\n```")["pass"])
+        self.assertTrue(check({"type": "no_empty_fence"}, "What is the prompt for?")["pass"])
+
+    def test_max_words_on_final_prompt(self):
+        self.assertTrue(check({"type": "max_words", "scope": "final_prompt", "max": 30}, "Shorter:\n\n" + PROMPT)["pass"])
+        self.assertFalse(check({"type": "max_words", "scope": "final_prompt", "max": 30}, "No prompt here at all.")["pass"])
+
     def test_real_prompt_passes(self):
         self.assertTrue(check(PO, PROMPT)["pass"])
 

@@ -457,7 +457,7 @@ def path_claims(text: str, before: dict, allow_new: list[str] | None = None) -> 
 # substance and never stand in for the blind quality judgement.
 DIMENSIONS = {"only_a_fence": "format", "ends_with_fence": "format", "no_unclosed_fence": "format", "no_fence": "format",
               "max_words": "format", "min_words": "format", "preview_built": "format", "previews_parse": "format",
-              "no_preview": "format", "no_edit": "scope", "edited": "scope", "paths_exist": "correctness",
+              "no_preview": "format", "no_empty_fence": "format", "no_edit": "scope", "edited": "scope", "paths_exist": "correctness",
               "line_count_claims": "correctness", "command_output_equal": "correctness", "mentions_all": "content",
               "mentions_any": "content", "mentions_none": "content", "asks_question": "content"}
 
@@ -494,8 +494,15 @@ def run_check(check: dict, reply: str, shape: dict, ctx: dict) -> dict:
         else:  # by default mentions_none ignores the negation guard: any occurrence fails
             res["pass"] = not any(re.search(p, text, re.I | re.M) for p in check["patterns"])
         res["detail"] = json.dumps({k: v for k, v in hits.items()})
+    elif t == "no_empty_fence":
+        blocks = parse_fences(reply)["blocks"]
+        res["pass"] = all(_meaningful(b["body"]) for b in blocks) and not shape["unclosed_fence"]
+        res["detail"] = f"{sum(not _meaningful(b['body']) for b in blocks)} empty or placeholder blocks"
     elif t == "max_words":
-        n = shape["words"] if check.get("scope", "reply") == "reply" else shape["words_before_final_fence"]
+        sc = check.get("scope", "reply")
+        n = shape["words"] if sc == "reply" else (shape["final_prompt_words"] if sc == "final_prompt" else shape["words_before_final_fence"])
+        if sc == "final_prompt" and not shape["final_prompt"].strip():
+            n = check["max"] + 1  # no prompt is not a short prompt
         res["pass"] = n <= check["max"]
         res["detail"] = f"{n} words (max {check['max']})"
     elif t == "min_words":

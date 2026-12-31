@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SKILL = os.path.join(ROOT, "technical-prompt")
 REQUIRED = ["SKILL.md", "agents/openai.yaml", "assets/icon.svg", "assets/storyboard.html", "assets/game.html",
             "assets/diagram.html", "assets/ui.html", "references/ui-ux.md", "references/media.md",
-            "references/games-3d.md", "references/systems.md"]
+            "references/games-3d.md", "references/systems.md", "references/preview.md"]
 ALLOWED_TOP = {"SKILL.md", "agents", "assets", "references"}
 
 
