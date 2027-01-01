@@ -18,7 +18,7 @@
   button, select { cursor: pointer }
   button[aria-pressed=true] { background: var(--on); border-color: var(--on); color: var(--bar) }
   input[type=number] { width: 76px }
-  label { display: inline-flex; gap: 5px; align-items: center }
+  label { display: inline-flex; gap: 5px; align-items: center; min-height: 24px }
   :focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px }
   #size { color: var(--dim); font-variant-numeric: tabular-nums }
   #errors { margin: 0; padding: 8px 12px; background: #7f1d1d; color: #fff; white-space: pre-wrap }
@@ -67,6 +67,15 @@ const shell = [];   // faults in the content file itself
 // so following one would load the shell inside its own frame.
 const PROLOGUE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>{
 const say = m => parent.postMessage({ uiError: String(m) }, "*");
+// Pages opened from disk share one localStorage: a design that reuses the app's keys would overwrite the user's real data.
+for (const name of ["localStorage", "sessionStorage"]) {
+  const data = Object.create(null), api = {
+    getItem: k => data[k] ?? null, setItem: (k, v) => { data[k] = String(v); }, removeItem: k => { delete data[k]; },
+    key: i => Object.keys(data)[i] ?? null, clear: () => Object.keys(data).forEach(k => delete data[k]) };
+  Object.defineProperty(window, name, { value: new Proxy(data, {
+    get: (d, k) => k === "length" ? Object.keys(d).length : api[k] ?? d[k], set: (d, k, v) => { d[k] = String(v); return true; } }) });
+}
+Object.defineProperty(window, "indexedDB", { value: undefined });
 addEventListener("error", e => say(e.message));
 addEventListener("unhandledrejection", e => say("Unhandled rejection: " + e.reason));
 addEventListener("click", e => {

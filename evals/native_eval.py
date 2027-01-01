@@ -23,7 +23,6 @@ import argparse
 import json
 import os
 import shutil
-import subprocess
 import sys
 import zipfile
 
@@ -40,7 +39,6 @@ import packages  # noqa: E402
 
 RUNNERS = {"claude-code": claude_code, "codex": codex}
 PLAN = os.path.join(HERE, "native", "native_plan.json")
-FROZEN_E = "55364ca6d6ac9c5cb7a89f409ba734e32681f2f2"
 
 
 def load_plan() -> dict:
@@ -338,13 +336,8 @@ def cmd_kit_check(a):
 
 
 def cmd_verify_frozen(a):
-    repo = os.path.dirname(HERE)
     problems = []
-    diff = subprocess.run(["git", "-C", repo, "diff", "--stat", FROZEN_E, "--", "technical-prompt"], capture_output=True, text=True)
-    status = subprocess.run(["git", "-C", repo, "status", "--porcelain", "--", "technical-prompt"], capture_output=True, text=True)
-    if diff.stdout.strip() or status.stdout.strip():
-        problems.append("technical-prompt/ differs from 55364ca:\n" + diff.stdout + status.stdout)
-    plan = load_plan()
+    plan = load_plan()  # candidates are built from their commits, so the main technical-prompt/ folder may move on
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         for key, want in sorted(plan["packages"].items()):
@@ -354,7 +347,7 @@ def cmd_verify_frozen(a):
             print(f"{key:18} {r['sha256'][:16]} {'ok' if ok else 'DIFFERS from plan ' + want['sha256'][:16]}")
             if not ok:
                 problems.append(f"{key} package differs from the plan")
-    print("\n".join(problems) or "technical-prompt/ equals 55364ca and every planned package rebuilds to its recorded hash")
+    print("\n".join(problems) or "every planned package rebuilds to its recorded hash")
     return 1 if problems else 0
 
 

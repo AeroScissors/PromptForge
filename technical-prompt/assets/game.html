@@ -17,8 +17,8 @@
   #hud { margin-left: auto; font-variant-numeric: tabular-nums }
   #params { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 8px 20px }
   label { display: grid; grid-template-columns: 1fr auto }
-  label input { grid-column: 1 / -1; width: 100% }
-  label.switch { display: flex; gap: 6px; align-items: center }
+  label input { grid-column: 1 / -1; width: 100%; min-height: 24px }
+  label.switch { display: flex; gap: 6px; align-items: center; min-height: 24px }
   label.switch input { width: auto }
   button { font: inherit; color: inherit; background: #2a2c36; border: 1px solid #555a6e; border-radius: 6px; padding: 6px 12px; cursor: pointer }
   button:disabled { opacity: .4; cursor: default }
@@ -279,6 +279,7 @@ addEventListener("DOMContentLoaded", () => {
     P[name] = value;
     const label = document.createElement("label"), out = document.createElement("output"), slider = document.createElement("input");
     Object.assign(slider, { type: "range", min, max, step, value });
+    slider.setAttribute("aria-label", name);   // the label element names the output, its first field
     out.textContent = value;
     slider.oninput = () => { P[name] = +slider.value; out.textContent = slider.value; };
     label.append(name, out, slider);

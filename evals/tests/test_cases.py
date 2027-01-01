@@ -44,7 +44,8 @@ class PackageTests(unittest.TestCase):
         skill = open(os.path.join(harness.REPO, "technical-prompt", "SKILL.md")).read()
         d = re.search(r"^description: (.*)$", skill, re.M).group(1)
         self.assertLessEqual(len(d), 1024)
-        self.assertNotIn("CLAUDE_SKILL_DIR}/assets", skill)
+        if "CLAUDE_SKILL_DIR}/assets" in skill:  # only Claude Code fills this in, so other hosts need the plain wording too
+            self.assertIn("if that still shows a variable, they are in the `assets` folder beside this file", skill)
 
 
 class ActivationSetTests(unittest.TestCase):

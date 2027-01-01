@@ -12,6 +12,7 @@ from review_gate import REL, classify, inputs, help_contract, pilot_gate, STAGES
 from build_2f1 import OVERLAY
 from pf_eval import core
 import native
+from test_packages import frozen
 
 GOOD = "\n".join("$technical-prompt " + stage + " my dashboard" for stage in STAGES)
 
@@ -27,8 +28,7 @@ class Validation(unittest.TestCase):
         self.inv = dict(installed=True, discovered=True, enabled=True, metadata_accepted=True)
 
     def test_frozen_delta(self):
-        original = ROOT.parent / "technical-prompt"
-        old = (original / "SKILL.md").read_bytes().splitlines(keepends=True)
+        old = frozen("SKILL.md").splitlines(keepends=True)
         new = self.path.read_bytes().splitlines(keepends=True)
         self.assertEqual(len(old), len(new))
         changes = [a for a, b in zip(old, new) if a != b]
@@ -38,7 +38,7 @@ class Validation(unittest.TestCase):
             self.assertIn(stage, next(x.decode() for x in new if b"**Help**" in x))
 
     def test_metadata_control(self):
-        original = (ROOT.parent / "technical-prompt/agents/openai.yaml").read_bytes()
+        original = frozen("agents/openai.yaml")
         self.assertIn(b"  - api\n", original)
         self.assertIn("unknown variant", (OVERLAY / "host_stderr.txt").read_text(encoding="utf8"))
         self.assertEqual((OVERLAY / "openai.yaml").read_bytes(),

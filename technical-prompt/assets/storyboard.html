@@ -21,13 +21,15 @@
   button, select { font: inherit; color: inherit; background: #2a2c36; border: 1px solid #555a6e; border-radius: 6px; padding: 6px 10px; cursor: pointer }
   button[aria-pressed=true] { background: #3d5aa0; border-color: #9db8ff }
   :focus-visible { outline: 2px solid #9db8ff; outline-offset: 2px }
-  label { display: inline-flex; gap: 5px; align-items: center }
+  label { display: inline-flex; gap: 5px; align-items: center; min-height: 24px }
+  #seek { min-height: 24px }
   #sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px }
   #sheet h2 { grid-column: 1 / -1; font-size: 14px; margin: 8px 0 0 }
   figure { margin: 0; font-size: 12px; color: #b9bac6 }
   figure svg { display: block; width: 100%; background: #000; border-radius: 4px }
   table { width: 100%; border-collapse: collapse }
   th, td { text-align: left; vertical-align: top; padding: 8px; border-top: 1px solid #33363f }
+  th, td button { white-space: nowrap }
   tr[aria-current=true] { background: #23262f }
   @media (max-width: 700px) {
     thead { display: none }

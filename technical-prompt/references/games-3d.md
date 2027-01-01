@@ -63,6 +63,7 @@ Text fallback: a sequence of states with player input, world response, camera or
 - 95th and 99th percentile frame times stay inside the budget (16.7 ms at 60 FPS)
 - Fail, then restart: control returns in under two seconds
 - A tuning change: work out what it does to the distances and timings the levels depend on (jump height and distance, time to apex, swing reach) and keep them unless the user asked to change them; name the trade-off when they cannot all stay
+- A distance, height or time you quote: measure it with targets, walls and other obstacles removed; a shot that a target stops has not flown its full range
 - Use only fields and inputs the existing code really has; a new input (a held-jump flag) is a proposal the prompt must ask for
 
 For an existing build, exercise or capture the real interaction instead of the prototype.

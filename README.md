@@ -9,13 +9,23 @@ Copy the `technical-prompt` folder (only that folder) into the skills directory 
 | Tool | Where the folder goes | How to call it | Status |
 | --- | --- | --- | --- |
 | Claude Code | `~/.claude/skills/` or a project's `.claude/skills/` | `/technical-prompt` | Designed for it |
-| OpenAI Codex | `~/.agents/skills/` or a repository's `.agents/skills/` | `$technical-prompt` | Format compatible, not yet tested natively |
+| OpenAI Codex | `~/.agents/skills/` or a repository's `.agents/skills/` | `$technical-prompt` | Tested (G5, CLI 0.180.0-alpha.5.1) |
 | Gemini CLI | `~/.gemini/skills/` or `.gemini/skills/` | by description, after a consent prompt | Format compatible, not yet tested natively |
 | Google Antigravity | `.agents/skills/` or `~/.gemini/config/skills/` | `/technical-prompt` | Format compatible, not yet tested natively |
 | Cursor | `.agents/skills/` or `.cursor/skills/` | `/technical-prompt` | Format compatible, not yet tested natively |
 | Anything else | paste `technical-prompt/SKILL.md` as instructions | n/a | Manual; previews fall back to text |
 
 Paths come from each tool's documentation as read on 2026-12-31; check your tool's current docs.
+
+### Let it start by itself (Claude Code and Codex)
+
+Typing the command starts the skill: `/technical-prompt` in Claude Code, `$technical-prompt` in Codex. Without it, both often answer directly and skip the skill. To have it start when it fits, add this line to a file in your project's main folder, `CLAUDE.md` for Claude Code or `AGENTS.md` for Codex:
+
+```text
+Use the technical-prompt skill when the requested deliverable is a build-ready handoff, generator instructions, a preview before deciding, or verification against stated acceptance requirements. For ordinary implementation, troubleshooting, general explanations and unrelated writing, answer normally.
+```
+
+In one test of 16 requests, one try each, the skill was used correctly in 16 of 16 with this line and in 11 of 16 without it. Both Claude Code (Claude Sonnet) and Codex (CLI 0.180.0-alpha.5.1, gpt-6-sol) gave that result, with this version (G5). The line is not tested in other tools or with other models.
 
 ### Packages
 

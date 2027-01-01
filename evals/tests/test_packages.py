@@ -1,5 +1,6 @@
 """Platform package builder tests. Run: python3 -m unittest discover -s evals/tests"""
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,20 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
 import build_packages as bp  # noqa: E402
+
+E = "55364ca6d6ac9c5cb7a89f409ba734e32681f2f2"
+
+
+def frozen(name):
+    """A skill file as it was in candidate E, from the test kit or from git history. The main folder has moved on."""
+    kit = os.path.join(bp.ROOT, "candidates", "E", "technical-prompt", name)
+    if os.path.isfile(kit):
+        with open(kit, "rb") as f:
+            return f.read()
+    r = subprocess.run(["git", "-C", bp.ROOT, "show", f"{E}:technical-prompt/{name}"], capture_output=True)
+    if r.returncode:
+        raise unittest.SkipTest("needs the repository's git history")
+    return r.stdout
 
 
 class PackageBuilderTests(unittest.TestCase):
@@ -31,7 +46,7 @@ class PackageBuilderTests(unittest.TestCase):
         files, _ = json.JSONDecoder().raw_decode(page.read_text(encoding="utf-8").split("const files=", 1)[1])
         self.assertEqual(set(files), {"diagram", "ui", "game", "storyboard"})
         for name, data in files.items():
-            self.assertEqual(base64.b64decode(data), (root / "technical-prompt/assets" / (name + ".html")).read_bytes())
+            self.assertEqual(base64.b64decode(data), frozen(f"assets/{name}.html"))
 
     def test_transformed_body_bytes(self):
         with open(os.path.join(bp.ROOT, "technical-prompt", "SKILL.md"), "rb") as f:
