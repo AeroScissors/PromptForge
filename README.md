@@ -181,4 +181,6 @@ The builder checks each archive (one top-level folder, allowed frontmatter field
 
 </details>
 
-No licence has been chosen yet.
+## Licence
+
+[MIT](LICENSE). You can use, change and share it, as long as you keep the licence text.
