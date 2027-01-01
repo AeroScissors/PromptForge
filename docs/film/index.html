@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>PromptForge film</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..800&family=IBM+Plex+Mono:wght@500;600&display=block">
+<style>html,body{margin:0;height:100%;background:#17181c;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* One continuous shot. Vague words are hot metal; the PromptForge icon is the hammer that makes them exact.
+   Every frame is render(t) and nothing reads the clock, so a frame always comes out the same.
+   Open the page to watch it loop; add ?t=12.5 to hold one moment. */
+const W = 1920, H = 1080, DURATION = 36.2
+const c = document.getElementById('c').getContext('2d')
+const INK = '#26282d', STEEL = '#6b7078', PAPER = '#f6f7f8', HOT = '#ff5a1f'
+const img = {}
+const FILES = ['home-before', 'home-after', 'wall-before', 'wall-after']
+
+// ---- small maths -------------------------------------------------------------------------------------------------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, p) => a + (b - a) * p
+const out = p => 1 - (1 - p) ** 4, inn = p => p ** 3, io = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2
+const seg = (t, a, b, e = io) => e(clamp((t - a) / (b - a)))
+const rnd = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s) }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
+const mix = (a, b, p) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(lerp(v, y[i], p)))})` }
+
+// ---- the wall of screens -----------------------------------------------------------------------------------------
+const TW = 216, TH = 468, COLS = 15, PX = 250, PY = 502, HOME = 35
+const tile = i => ({ x: (i % COLS) * PX + TW / 2 + (i >= 45 ? PX * 1.5 : 0), y: Math.floor(i / COLS) * PY + TH / 2 })
+const CX = (COLS * PX - 34) / 2, CY = (4 * PY - 34) / 2, home = tile(HOME)
+const GY = -1700                                   // the second half happens on the same plane, above the wall
+
+// ---- camera: [start, end, x, y, scale]; a zoom keeps one point of the picture still --------------------------------
+const hx = (px, py) => [home.x - TW / 2 + px / 5, home.y - TH / 2 + py / 5]
+const hero = s => [home.x + 400 / s, home.y, s]
+const KEYS = [
+  [0, 0, CX, CY + 60, .5], [0, 2.6, CX, CY + 60, .47], [2.6, 5.6, CX, CY + 60, .46],
+  [5.6, 6.8, ...hx(790, 985), 4.5], [6.8, 8.3, ...hx(790, 1010), 4.7],
+  [8.3, 8.95, ...hx(790, 1190), 4.95], [8.95, 10.1, ...hx(790, 1190), 5.1],
+  [10.1, 10.8, ...hx(790, 1990), 4.5], [10.8, 11.9, ...hx(790, 2000), 4.65],
+  [11.9, 12.8, ...hero(2.02)], [12.8, 15.5, ...hero(2.05)], [15.5, 19.3, ...hero(2.16)],
+  [19.3, 20.7, CX, CY + 60, .46], [20.7, 22.7, CX, CY + 60, .45], [22.7, 23.9, CX, GY, 1],
+]
+function camera(t) {
+  let a = KEYS[0]
+  for (const k of KEYS) {
+    if (t >= k[1]) { a = k; continue }
+    if (t < k[0]) break
+    const p = (k[1] - k[0] > 1.25 && Math.abs(Math.log(k[4] / a[4])) < .1 ? x => x : io)((t - k[0]) / (k[1] - k[0]))
+    const s = Math.exp(lerp(Math.log(a[4]), Math.log(k[4]), p))
+    const w = Math.abs(Math.log(k[4] / a[4])) < .1 ? p : (1 / a[4] - 1 / s) / (1 / a[4] - 1 / k[4])
+    return { x: lerp(a[2], k[2], w), y: lerp(a[3], k[3], w), s }
+  }
+  return { x: a[2], y: a[3], s: a[4] }
+}
+let cam
+const scr = (x, y) => [(x - cam.x) * cam.s + W / 2, (y - cam.y) * cam.s + H / 2]
+
+// ---- the hammer and its blows ------------------------------------------------------------------------------------
+const HITS = { premium: 13.4, cinematic: 24.5, weighty: 27.4, reliable: 30.15 }
+const icon = new Path2D('M7 20.4524C6.225 20.4524 5.53333 20.2857 4.925 19.9524C4.31667 19.6107 3.84167 19.1357 3.5 18.5274C3.16667 17.9191 3 17.2274 3 16.4524V6.45239C3 5.67739 3.16667 4.98573 3.5 4.37739C3.84167 3.76906 4.31667 3.29823 4.925 2.96489C5.53333 2.62323 6.225 2.45239 7 2.45239H17C17.775 2.45239 18.4667 2.62323 19.075 2.96489C19.6833 3.29823 20.1542 3.76906 20.4875 4.37739C20.8292 4.98573 21 5.67739 21 6.45239V16.4524C21 17.2274 20.8292 17.9191 20.4875 18.5274C20.1542 19.1357 19.6833 19.6107 19.075 19.9524C18.4667 20.2857 17.775 20.4524 17 20.4524H7Z')
+const glyph = new Path2D('M7.95981 8.77245C8.22487 8.41907 8.72648 8.34735 9.07992 8.6123C9.43319 8.87741 9.50509 9.37903 9.24008 9.73241L7.79965 11.6523L9.24008 13.5723C9.50496 13.9257 9.43325 14.4273 9.07992 14.6924C8.72654 14.9573 8.22491 14.8854 7.95981 14.5322L6.16 12.1328C5.94667 11.8484 5.94667 11.4563 6.16 11.1719L7.95981 8.77245ZM12.6844 8.89452C12.882 8.49943 13.3625 8.33957 13.7577 8.5371C14.1526 8.73474 14.3136 9.21526 14.1161 9.61034L11.7157 14.4101C11.5181 14.8051 11.0375 14.9649 10.6424 14.7676C10.2473 14.57 10.0865 14.0895 10.284 13.6943L12.6844 8.89452ZM15.3202 8.6123C15.6736 8.34741 16.1752 8.41908 16.4403 8.77245L18.2401 11.1719C18.4533 11.4563 18.4534 11.8484 18.2401 12.1328L16.4403 14.5322C16.1753 14.8855 15.6736 14.9571 15.3202 14.6924C14.9667 14.4273 14.8949 13.9257 15.16 13.5723L16.5995 11.6523L15.16 9.73241C14.8949 9.37896 14.9667 8.87738 15.3202 8.6123Z')
+function drawIcon(x, y, size, { rot = 0, depth = .1, heat = 0, alpha = 1, face = '#4d4d4d' } = {}) {
+  const k = size / 18
+  c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.rotate(rot); c.scale(k, k); c.translate(-12, -11.45)
+  for (let d = depth * 18; d > 0; d -= .25) { c.save(); c.translate(0, d); c.fillStyle = mix('#232429', HOT, heat * .75); c.fill(icon); c.restore() }
+  c.fillStyle = face; c.fill(icon)
+  const g = c.createLinearGradient(3, 2.4, 21, 20.4)
+  g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fill(icon)
+  c.fillStyle = '#fff'; c.fill(glyph); c.restore()
+}
+/* Falls fast, stops dead for a few frames, then lifts away. (x, y) is the top of the word it lands on. */
+function hammer(t, hit, x, y, size = 250) {
+  const fall = clamp((t - hit + .26) / .26), lift = seg(t, hit + .14, hit + .62, inn)
+  if (t < hit - .26 || lift >= 1) return
+  const rest = y - size / 2 - size * .1, at = yy => drawIcon(x, yy, size, { rot: lerp(-.22, 0, fall) + lift * .18, heat: t < hit ? 0 : 1 - lift })
+  const pos = lerp(-size, rest, inn(fall)) - lift * (rest + size * 1.2)
+  if (t < hit) for (let i = 3; i; i--) { c.save(); c.globalAlpha *= .13; at(pos - i * 55 * fall); c.restore() }
+  at(pos)
+}
+function sparks(t, hit, x, y, n = 46, power = 1) {
+  const d = t - hit - .05
+  if (d < 0 || d > 1) return
+  c.save(); c.lineCap = 'round'
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * (1.04 + .92 * rnd(i + hit)), v = (420 + 1150 * rnd(i * 3.3 + hit)) * power, life = .35 + .6 * rnd(i * 7.7)
+    if (d > life) continue
+    const p = q => [x + Math.cos(a) * v * q * (1 - .35 * q) + (rnd(i * 5.1) - .5) * 360 * power, y + Math.sin(a) * v * .8 * q + 1500 * q * q]
+    const [x0, y0] = p(Math.max(0, d - .03)), [x1, y1] = p(d)
+    c.globalAlpha = 1 - d / life; c.strokeStyle = mix('#ffd88a', HOT, d / life); c.lineWidth = 3 + 4 * rnd(i * 2.2)
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke()
+  }
+  c.restore()
+}
+const kick = t => Object.values(HITS).reduce((s, h) => t > h + .08 && t < h + .7 ? s + 20 * Math.exp(-(t - h - .08) * 8) * Math.sin((t - h) * 62) : s, 0)
+
+// ---- text --------------------------------------------------------------------------------------------------------
+const face = (size, weight = 600, mono) => `${weight} ${size}px ${mono ? '"IBM Plex Mono", monospace' : 'Archivo, "Segoe UI", sans-serif'}`
+function text(s, x, y, size, { color = INK, weight = 600, mono, align = 'left', alpha = 1, blur = 0 } = {}) {
+  if (alpha <= 0) return
+  c.save(); c.globalAlpha *= alpha; c.font = face(size, weight, mono); c.textAlign = align; c.fillStyle = color
+  c.letterSpacing = mono ? '0px' : `${-size * .022}px`
+  if (blur > .3) c.filter = `blur(${blur}px)`
+  c.fillText(s, x, y); c.restore()
+}
+/* heat 1: glowing, soft, never quite still. heat 0: sharp and steady. squash: 1 is normal height. */
+function metal(t, s, x, y, size, { heat = 1, squash = 1, alpha = 1, cold = INK, align = 'center', light = 0 } = {}) {
+  if (alpha <= 0) return
+  c.save(); c.globalAlpha *= alpha; c.translate(x, y); c.scale(1 + (1 - squash) * .28, squash)
+  c.font = face(size, 700); c.letterSpacing = `${-size * .025}px`; c.textAlign = 'left'
+  const w = c.measureText(s).width; let pen = align === 'center' ? -w / 2 : 0
+  const g = c.createLinearGradient(0, -size * .75, 0, size * .1)
+  g.addColorStop(0, mix(cold, light ? '#ff9a3d' : '#ffe2a0', heat)); g.addColorStop(.55, mix(cold, light ? '#f4581c' : '#ff9138', heat)); g.addColorStop(1, mix(cold, light ? '#c9330a' : '#f0420f', heat))
+  c.fillStyle = g
+  if (heat > .02) { c.shadowColor = `rgba(255,96,26,${(light ? .38 : .85) * heat})`; c.shadowBlur = size * .34 * heat; c.filter = `blur(${(size * .011 * heat * (1.2 + Math.sin(t * 5))).toFixed(2)}px)` }
+  ;[...s].forEach((ch, i) => {
+    c.save(); c.translate(pen, Math.sin(t * 4.2 + i * 1.1) * size * .035 * heat); c.rotate(Math.sin(t * 3.1 + i * 1.9) * .035 * heat)
+    c.fillText(ch, 0, 0); c.restore(); pen += c.measureText(ch).width
+  })
+  c.restore()
+}
+const cool = (t, hit) => 1 - seg(t, hit + .1, hit + .55, out)
+const squashed = (t, hit) => t < hit ? 1 : t < hit + .14 ? .42 : lerp(.42, 1, seg(t, hit + .14, hit + .5, out))
+
+// ---- ground: dark and hot while things are vague, bright once they are exact ---------------------------------------
+function ground(t) {
+  const draw = bright => {
+    const g = c.createLinearGradient(0, 0, W * .3, H)
+    if (bright) { g.addColorStop(0, '#eceef1'); g.addColorStop(1, '#fbfbfb') } else { g.addColorStop(0, '#15161a'); g.addColorStop(1, '#24262c') }
+    c.fillStyle = g; c.fillRect(0, 0, W, H)
+    const bx = W * (.5 + .22 * Math.sin(t * .31)), by = bright ? H * (.2 + .1 * Math.cos(t * .4)) : H * 1.12
+    const b = c.createRadialGradient(bx, by, 0, bx, by, 1100)
+    b.addColorStop(0, bright ? 'rgba(150,170,200,.22)' : `rgba(255,92,28,${.3 + .05 * Math.sin(t * 1.3)})`); b.addColorStop(1, 'rgba(255,92,28,0)')
+    c.fillStyle = b; c.fillRect(0, 0, W, H)
+    c.strokeStyle = bright ? 'rgba(38,40,45,.055)' : 'rgba(255,255,255,.035)'; c.lineWidth = 1.5
+    const step = 120 * (1 + .025 * Math.sin(t * .7)); c.beginPath()
+    for (let x = W / 2 % step - step; x < W + step; x += step) { c.moveTo(x, 0); c.lineTo(x, H) }
+    for (let y = H / 2 % step - step; y < H + step; y += step) { c.moveTo(0, y); c.lineTo(W, y) }
+    c.stroke()
+  }
+  const r = seg(t, HITS.premium + .05, HITS.premium + .75, out) * 2100
+  if (r < 2090) draw(false)
+  if (r > 0) {
+    c.save(); c.beginPath(); c.arc(1330, 480, r, 0, 7); c.clip(); draw(true); c.restore()
+    if (r < 2090) { c.save(); c.globalAlpha = 1 - r / 2100; c.strokeStyle = HOT; c.lineWidth = 26; c.beginPath(); c.arc(1330, 480, r, 0, 7); c.stroke(); c.restore() }
+  }
+}
+
+// ---- the word crosses the wall and lights each screen it passes ----------------------------------------------------
+const RUN = [2.75, 5.15]
+function runner(t) {
+  const p = clamp((t - RUN[0]) / (RUN[1] - RUN[0])) * 3.999, row = Math.floor(p), f = p - row, e = lerp(f, io(f), .35)
+  return { x: lerp(120, COLS * PX - 150, row % 2 ? 1 - e : e), y: row * PY + TH / 2 + seg(f, .88, 1) * PY * .9 }
+}
+const passed = [...Array(57).keys()].map(i => {
+  const q = tile(i); let best = 1e9, at = 0
+  for (let t = RUN[0]; t < RUN[1]; t += .01) { const r = runner(t), d = Math.hypot(r.x - q.x, r.y - q.y); if (d < best) { best = d; at = t } }
+  return at
+})
+function rounded(x, y, w, h, r) { c.beginPath(); c.roundRect(x, y, w, h, r) }
+const STEPS = [[15.9, .19], [16.5, .4], [17.1, .57], [17.7, .8], [18.3, 1]]
+const wiped = t => STEPS.reduce((v, [at, y], i) => lerp(v, y, seg(t, at, at + .42, out)), 0)
+function wall(t) {
+  const others = 1 - seg(t, 5.7, 6.4) + seg(t, 19.5, 20.3), flipFrom = 20.15
+  for (let i = 0; i < 57; i++) {
+    const q = tile(i), [x, y] = scr(q.x, q.y), w = TW * cam.s, h = TH * cam.s, mine = i === HOME
+    if (x + w < 0 || x - w > W || y + h < 0 || y - h > H) continue
+    const lit = t > 15 ? 1 : .05 + .6 * seg(t, passed[i] - .12, passed[i] + .05) + .35 * (seg(t, passed[i] - .12, passed[i]) - seg(t, passed[i], passed[i] + .5))
+    const a = mine ? lerp(lit, 1, seg(t, 5.6, 6.3)) : lit * others
+    if (a < .01) continue
+    const fl = mine ? 1 : seg(t, flipFrom + Math.hypot(q.x - home.x, q.y - home.y) / 2100, flipFrom + .55 + Math.hypot(q.x - home.x, q.y - home.y) / 2100)
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(Math.max(.02, Math.abs(Math.cos(Math.PI * fl))), 1)
+    if (t > 13.4) { c.shadowColor = 'rgba(30,34,44,.22)'; c.shadowBlur = 26 * Math.min(2, cam.s); c.shadowOffsetY = 9 * Math.min(2, cam.s); c.fillStyle = '#fff'; rounded(-w / 2, -h / 2, w, h, 15 * cam.s); c.fill(); c.shadowColor = 'transparent' }
+    rounded(-w / 2, -h / 2, w, h, 15 * cam.s); c.clip()
+    if (mine) {
+      const cut = wiped(t)
+      c.drawImage(img['home-before'], -w / 2, -h / 2, w, h)
+      if (cut > 0) c.drawImage(img['home-after'], 0, 0, 1080, 2340 * cut, -w / 2, -h / 2, w, h * cut)
+    } else {
+      c.drawImage(img[fl > .5 ? 'wall-after' : 'wall-before'], i % 10 * TW, Math.floor(i / 10) * TH, TW, TH, -w / 2, -h / 2, w, h)
+    }
+    c.restore()
+    if (mine && wiped(t) > 0 && wiped(t) < 1) {
+      const yy = y - h / 2 + h * wiped(t)
+      c.save(); c.shadowColor = HOT; c.shadowBlur = 40; c.strokeStyle = '#ffb066'; c.lineWidth = 7; c.lineCap = 'round'
+      c.beginPath(); c.moveTo(x - w / 2 - 14, yy); c.lineTo(x + w / 2 + 14, yy); c.stroke(); c.restore()
+    }
+  }
+}
+
+// ---- measuring the real screen -----------------------------------------------------------------------------------
+const MARKS = [
+  { at: 6.95, off: 8.3, rects: [[34, 872, 92, 50], [212, 998, 172, 46], [212, 1048, 322, 40]], say: '21 text sizes', from: [534, 1030], to: [1345, 430] },
+  { at: 9.0, off: 10.1, rects: [[452, 1138, 560, 108]], say: 'a line through text', from: [1012, 1190], to: [1345, 800] },
+  { at: 10.85, off: 11.9, rects: [[500, 2040, 548, 44]], say: 'a leftover 3D edge', from: [1048, 2062], to: [1345, 400] },
+]
+function measure(t) {
+  for (const m of MARKS) {
+    const a = 1 - seg(t, m.off - .18, m.off + .05)
+    if (t < m.at || a <= 0) continue
+    c.save(); c.globalAlpha = a; c.strokeStyle = HOT; c.lineWidth = 6; c.lineCap = c.lineJoin = 'round'; c.shadowColor = 'rgba(255,90,31,.7)'; c.shadowBlur = 16
+    m.rects.forEach((r, i) => {
+      const p = seg(t, m.at + i * .12, m.at + i * .12 + .3, out), [x0, y0] = scr(...hx(r[0], r[1])), [x1, y1] = scr(...hx(r[0] + r[2], r[1] + r[3])), q = (1 - p) * 34
+      if (p <= 0) return
+      c.save(); c.globalAlpha *= p; rounded(x0 - q, y0 - q, x1 - x0 + 2 * q, y1 - y0 + 2 * q, 14); c.stroke(); c.restore()
+    })
+    const p = seg(t, m.at + .22, m.at + .55, out), [fx, fy] = scr(...hx(...m.from)), tx = Math.max(m.to[0], fx + 70), ty = m.to[1]
+    if (p > 0) { c.beginPath(); c.moveTo(fx, fy); c.lineTo(lerp(fx, tx - 24, p), lerp(fy, ty, p)); c.stroke() }
+    c.restore()
+    const q = seg(t, m.at + .4, m.at + .75, out)
+    text(m.say, tx, ty + 20 + (1 - q) * 26, 62, { color: '#fff', alpha: q * a, blur: (1 - q) * 8 })
+  }
+}
+
+// ---- act 1: a wish becomes instructions ---------------------------------------------------------------------------
+const SPECS = [['Titles', '28/34 SemiBold'], ['Buttons', 'one solid at a time'], ['Outlines', 'contrast 3:1 or more'], ['Corners', '8 · 12 · 20 · 28'], ['Spacing', 'steps of 4']]
+function wish(t) {
+  const say = [['make it', 330, 470, .1], ['look', 838, 470, .4], ['and', 1000, 660, 1.05]]
+  for (const [s, x, y, at] of say) {
+    const p = seg(t, at, at + .5, out), q = seg(t, 2.05, 2.4, inn)
+    text(s, x, y + (1 - p) * 60 - q * 90, 150, { color: '#e9eaec', alpha: p * (1 - q), blur: (1 - p) * 14 + q * 12 })
+  }
+  const r = runner(t), fly = seg(t, 2.35, 2.95), dive = seg(t, 5.55, 6.6), grow = seg(t, 12.0, 12.85), hit = HITS.premium
+  if (t < hit + 6.2) {
+    const pop = seg(t, .7, 1.25, out), [rx, ry] = scr(r.x, r.y + 30)
+    let x = lerp(645, rx, fly), y = lerp(660 + (1 - pop) * 70, ry, fly), size = lerp(150, 84, fly)
+    x = lerp(lerp(x, 1590, dive), 1330, grow); y = lerp(lerp(y, 170, dive), 560, grow); size = lerp(lerp(size, 110, dive), 205, grow)
+    if (fly > 0 && dive < 1) { const g = c.createRadialGradient(x, y, 0, x, y, 420); g.addColorStop(0, `rgba(255,120,40,${.5 * fly * (1 - dive)})`); g.addColorStop(1, 'rgba(255,90,31,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H) }
+    const tidy = seg(t, hit + .5, hit + 1.05), left = seg(t, 19.2, 19.6, inn)
+    c.font = face(205, 700); c.letterSpacing = '-5.1px'; const half = c.measureText('premium').width / 2
+    metal(t, 'premium', lerp(x, 980 + half * (92 / 205), tidy), lerp(y + (t > hit ? (1 - squashed(t, hit)) * 20 : 0), 300, tidy), lerp(size, 92, tidy), { heat: cool(t, hit), squash: squashed(t, hit), alpha: pop * (1 - left) })
+    const mp = seg(t, 1.25, 1.75, out), mq = seg(t, 2.3, 2.75, inn)
+    metal(t + 2, 'modern', lerp(1560, x, mq), lerp(660 + (1 - mp) * 70, y, mq), lerp(150, 60, mq), { alpha: mp * (1 - mq) })
+  }
+  SPECS.forEach(([k, v], i) => {
+    const at = hit + .75 + i * .17, p = seg(t, at, at + .45, out), q = seg(t, 19.2 + i * .04, 19.6 + i * .04, inn), y = 415 + i * 96, done = seg(t, STEPS[i][0] - .05, STEPS[i][0] + .3, out)
+    if (p <= 0 || q >= 1) return
+    c.save(); c.globalAlpha = p * (1 - q); c.translate(q * 120, (1 - p) * -70)
+    text(k, 980, y, 42, { mono: 1, color: STEEL, weight: 500 })
+    text(v, 1232, y, 42, { mono: 1, weight: 600, color: mix(HOT, INK, seg(t, at + .1, at + .8)) })
+    if (done > 0) { c.strokeStyle = HOT; c.lineWidth = 8; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(922, y - 14); c.lineTo(lerp(922, 934, clamp(done * 2)), lerp(y - 14, y - 2, clamp(done * 2))); if (done > .5) c.lineTo(lerp(934, 956, done * 2 - 1), lerp(y - 2, y - 30, done * 2 - 1)); c.stroke() }
+    c.restore()
+    const f = clamp((t - STEPS[i][0] + .38) / .38)                         // the line goes to work on the screen
+    if (f > 0 && f < 1) {
+      const [hx1, hy1] = scr(home.x + TW / 2, home.y - TH / 2 + TH * (i ? STEPS[i - 1][1] : 0))
+      for (let k = 7; k >= 0; k--) {
+        const g = io(clamp(f - k * .035)), px = lerp(960, hx1, g), py = lerp(y - 14, hy1, g) - Math.sin(Math.PI * g) * 90
+        c.save(); c.globalAlpha = (1 - k / 8) * .9; c.fillStyle = k ? '#ff8a3a' : '#ffd08a'; c.shadowColor = HOT; c.shadowBlur = 24; c.beginPath(); c.arc(px, py, 15 - k * 1.5, 0, 7); c.fill(); c.restore()
+      }
+    }
+  })
+  hammer(t, hit, 1330, 560 - (t > hit ? 62 : 150), 280)
+  sparks(t, hit, 1330, 520)
+}
+function captions(t) {
+  const n = passed.filter(p => p <= t).length, a = seg(t, 2.8, 3.1) - seg(t, 5.6, 5.9)
+  if (a > 0) {
+    c.save(); c.globalAlpha = a; c.textAlign = 'left'
+    text(String(n), 838, 1046, 76, { color: '#ffb066', weight: 700, align: 'right' }); text('real screens read', 860, 1046, 60, { color: '#fff' }); c.restore()
+  }
+  const p = seg(t, 20.9, 21.4, out), q = seg(t, 22.65, 23.0, inn)
+  text('same features, clearer look', W / 2, 1046 + (1 - p) * 40, 64, { align: 'center', alpha: p * (1 - q), blur: (1 - p) * 8 })
+}
+
+// ---- act 2: the same blow in other crafts ---------------------------------------------------------------------------
+const LINE = 740, RX = 2150, LX = 4300                                      // ground line, and where each scene starts
+const pan = t => RX * seg(t, 28.75, 29.5) + (LX - RX) * seg(t, 31.95, 32.9)
+function hills(seed, base, amp, color, dx, zoom, blur = 0) {
+  c.save(); c.translate(W / 2, H / 2); c.scale(zoom, zoom); c.translate(-W / 2 + dx, -H / 2); if (blur) c.filter = `blur(${blur}px)`
+  c.fillStyle = color; c.beginPath(); c.moveTo(-400, H + 400)
+  for (let x = -400; x <= W + 400; x += 24) c.lineTo(x, base - amp * (Math.sin(x * .0031 + seed) + .5 * Math.sin(x * .0083 + seed * 2.3)))
+  c.lineTo(W + 400, H + 400); c.fill(); c.restore()
+}
+function cinematic(t) {
+  const hit = HITS.cinematic
+  if (t < 22.7 || t > 26.75) return
+  const r = seg(t, hit + .06, hit + .8, out) * 1300, d = t - hit, z = 1 + .035 * d
+  const [ox, oy] = scr(CX, GY)
+  if (t < hit + .7) { c.save(); c.translate(ox, oy); c.scale(cam.s, cam.s); metal(t, 'cinematic', 0, 60, 230, { heat: cool(t, hit), squash: squashed(t, hit), light: 1 }); c.restore() }
+  if (r > 0) {
+    c.save(); c.beginPath(); c.arc(W / 2, H / 2, r, 0, 7); c.clip()
+    const s = c.createLinearGradient(0, 100, 0, 800); s.addColorStop(0, '#1d2c44'); s.addColorStop(.55, '#a8566a'); s.addColorStop(1, '#ffb36b'); c.fillStyle = s; c.fillRect(0, 0, W, H)
+    const sx = 430 - d * 8, g = c.createRadialGradient(sx, 610, 0, sx, 610, 900); g.addColorStop(0, 'rgba(255,236,190,1)'); g.addColorStop(.07, 'rgba(255,214,140,.95)'); g.addColorStop(.3, 'rgba(255,150,80,.4)'); g.addColorStop(1, 'rgba(255,120,60,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H)
+    hills(1.2, 690, 46, '#7b4560', 0, 1 + .02 * d)
+    c.save(); c.translate(W / 2, H / 2); c.scale(z * 1.02, z * 1.02)
+    c.font = face(250, 700); c.letterSpacing = '-6px'; c.textAlign = 'center'
+    const k = c.createLinearGradient(-560, 0, 560, 0); k.addColorStop(0, '#fff6e2'); k.addColorStop(.45, '#ffd9ab'); k.addColorStop(1, '#8a5566'); c.fillStyle = k; c.shadowColor = 'rgba(40,15,30,.5)'; c.shadowBlur = 30; c.shadowOffsetX = 16; c.fillText('cinematic', 0, 90); c.restore()
+    hills(4.1, 800, 58, '#3c2a45', -d * 10, z * 1.05); hills(2.6, 960, 80, '#150f1c', -d * 34, z * 1.18, 9)
+    c.restore()
+  }
+  const bar = 132 * seg(t, hit + .1, hit + .5, out) + 410 * seg(t, 26.3, 26.62)
+  c.fillStyle = '#0b0b0d'; c.fillRect(0, 0, W, bar); c.fillRect(0, H - bar, W, bar)
+  text('slow push-in · 85 mm · key light from the left', W / 2, H - 50, 42, { mono: 1, weight: 500, color: '#f3e6d4', align: 'center', alpha: seg(t, hit + .5, hit + .9) * (1 - seg(t, 26.25, 26.4)) })
+  hammer(t, hit, W / 2, t > hit ? 500 : 420, 260); sparks(t, hit, W / 2, 520)
+}
+function craft(t) {
+  if (t < 26.6) return
+  const dx = pan(t), wh = HITS.weighty, rh = HITS.reliable
+  c.save(); c.translate(-dx, 0)
+  // weighty: it floats, then it lands
+  c.strokeStyle = INK; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-200, LINE); c.lineTo(RX + 1010, LINE); c.moveTo(RX + 1210, LINE); c.lineTo(lerp(LX + 250, LX - 900, seg(t, 32.75, 33.5)), LINE); c.stroke()
+  if (dx < RX) {
+    const drop = seg(t, wh - .1, wh, x => x), hang = 470 + Math.sin(t * 2.4) * 34
+    metal(t, 'weighty', 800, lerp(hang, LINE - 6 - 52 * squashed(t, wh), drop), 250, { heat: cool(t, wh), squash: squashed(t, wh), light: 1 })
+    hammer(t, wh - .1, 800, t > wh - .1 ? lerp(290, t < wh + .15 ? LINE - 110 : LINE - 235, drop) : 290, 260)
+    const d = t - wh - .1
+    if (d > 0 && d < 1.3) for (let i = 0; i < 22; i++) { const s = i % 2 ? 1 : -1, v = 260 + 620 * rnd(i), x = 800 + s * (400 + v * (1 - Math.exp(-d * 3))), y = LINE - 14 - 90 * rnd(i * 3) * Math.sin(Math.min(1, d) * Math.PI * .6); c.fillStyle = `rgba(107,112,120,${.3 * (1 - d / 1.3)})`; c.beginPath(); c.arc(x, y, (16 + 34 * rnd(i * 9)) * (.5 + d), 0, 7); c.fill() }
+    sparks(t, wh, 800, LINE - 30, 34, .9)
+    const p = seg(t, wh + .4, wh + .8, out); text('80 ms hit-stop · camera kick · landing dust', 800, LINE + 100 + (1 - p) * 30, 44, { mono: 1, weight: 500, align: 'center', alpha: p })
+  }
+  // the blow sends a message rolling: it fails, waits longer each time, and gets through once
+  const roll = (a, b, e = io) => seg(t, a, b, e), gap = RX + 1010
+  let x = 1420 + 230 * roll(wh + .15, 28.5, out) + (RX + 420 - 1650) * roll(28.75, 29.45), y = LINE - 40 - Math.abs(Math.sin(roll(wh + .15, 28.3, v => v) * Math.PI * 2)) * 120 * (1 - roll(wh + .15, 28.3))
+  const tries = [[29.5, 29.85], [30.55, 30.9]], ok = [31.45, 32.0]
+  let bad = 0
+  for (const [a, b] of tries) { const go = roll(a, b, v => v * v), back = roll(b, b + .32, out); x += (gap - 50 - (RX + 420)) * (go - back); bad = Math.max(bad, (t > b ? 1 : 0) * (1 - roll(b, b + .4))) }
+  const thru = roll(...ok, v => v * v), on = roll(32.0, 32.75)
+  x += (RX + 1290 - (RX + 420)) * thru + (LX + 560 - (RX + 1290)) * on; y -= Math.sin(thru * Math.PI) * 70 * (thru > .55 ? 1 : thru / .55)
+  if (t > rh + .2) { const p = seg(t, 31.3, 31.55, out); c.strokeStyle = HOT; c.lineWidth = 8; c.beginPath(); c.moveTo(gap + 14, LINE); c.lineTo(gap + 14 + 172 * p, LINE); if (p > 0) c.stroke() }
+  for (const [a, b] of [[29.95, 30.5], [31.0, 31.42]]) if (t > a && t < b) { c.strokeStyle = HOT; c.lineWidth = 7; c.beginPath(); c.arc(x, y - 92, 24, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * (t - a) / (b - a)); c.stroke() }
+  if (bad > 0) { c.save(); c.globalAlpha = bad; c.strokeStyle = '#c9230a'; c.lineWidth = 11; const k = 26; c.beginPath(); c.moveTo(gap + 100 - k, LINE - 110 - k); c.lineTo(gap + 100 + k, LINE - 110 + k); c.moveTo(gap + 100 + k, LINE - 110 - k); c.lineTo(gap + 100 - k, LINE - 110 + k); c.stroke(); c.restore() }
+  if (dx > 400 && dx < LX - 100) {
+    metal(t, 'reliable', RX + 960, 470, 240, { heat: cool(t, rh), squash: squashed(t, rh), light: 1 })
+    hammer(t, rh, RX + 960, t > rh ? 395 : 290, 240); sparks(t, rh, RX + 960, 420)
+    const p = seg(t, rh + .35, rh + .75, out); text('retries with backoff · idempotency key', RX + 960, LINE + 120 + (1 - p) * 30, 44, { mono: 1, weight: 500, align: 'center', alpha: p })
+  }
+  const inside = seg(t, 32.6, 32.85)
+  if (t > wh + .15 && inside < 1) { c.save(); c.translate(x, y); c.rotate((x - 1420) / 40 * .5 * (1 - on)); c.scale(1 - inside * .6, 1 - inside * .6); c.globalAlpha = 1 - inside; c.fillStyle = HOT; c.shadowColor = 'rgba(255,90,31,.6)'; c.shadowBlur = 26; rounded(-32, -32, 64, 64, 16); c.fill(); c.restore() }
+  c.restore()
+  // the mark
+  if (dx > RX + 200) {
+    const beat = t > 32.7 ? Math.exp(-(t - 32.7) * 5) * Math.sin((t - 32.7) * 16) : 0, grow = seg(t, 35.55, 36.2, inn), ix = 560 + LX - dx
+    const p = seg(t, 32.85, 33.5, out), q = seg(t, 33.3, 33.8, out), a = 1 - seg(t, 35.45, 35.7)
+    c.save(); c.beginPath(); c.rect(735, 0, W, H); c.clip()
+    text('PromptForge', lerp(330, 760, p) + (t - 33) * 3, 575, 172, { weight: 700, alpha: p * a }); c.restore()
+    text('/technical-prompt', 770 + (t - 33) * 3, 668 + (1 - q) * 24, 54, { mono: 1, weight: 500, color: '#c9400f', alpha: q * a })
+    if (grow > 0) { c.fillStyle = mix('#4d4d4d', '#1a1b20', grow); c.save(); c.beginPath(); c.arc(ix, 560, grow * 2300, 0, 7); c.fill(); c.restore() }
+    drawIcon(ix, 560, 300 * (1 + beat * .14) * (1 + grow * .5), { heat: clamp(beat * 1.5), alpha: 1 - seg(t, 35.85, 36.15) })
+  }
+}
+
+function render(t) {
+  cam = camera(t)
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'
+  const k = kick(t)
+  c.save(); c.translate(W / 2, H / 2 + k); c.scale(1 + Math.abs(k) / 500, 1 + Math.abs(k) / 500); c.translate(-W / 2, -H / 2)
+  ground(t)
+  if (t < 24.2) { wall(t); measure(t); wish(t); captions(t) }
+  cinematic(t); craft(t)
+  if (t > 26.55 && t < 27) { const b = 541 * (1 - seg(t, 26.62, 26.95)); c.fillStyle = '#0b0b0d'; c.fillRect(0, -40, W, b + 40); c.fillRect(0, H - b, W, b + 40) }
+  c.restore()
+}
+
+const ready = Promise.all([...FILES.map(f => new Promise((ok, no) => { const i = img[f] = new Image(); i.onload = ok; i.onerror = no; i.src = `assets/${f}.jpg` })),
+  document.fonts.load('600 60px Archivo'), document.fonts.load('700 60px Archivo'), document.fonts.load('500 40px "IBM Plex Mono"'), document.fonts.load('600 40px "IBM Plex Mono"')])
+const held = new URLSearchParams(location.search).get('t')
+ready.then(() => {
+  if (held !== null) return render(+held)
+  let t0; const tick = now => { t0 ??= now; render((now - t0) / 1000 % DURATION); requestAnimationFrame(tick) }
+  requestAnimationFrame(tick)
+})
+</script>
+</html>
